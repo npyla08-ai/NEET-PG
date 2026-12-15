@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { assetUrl } from '../../lib/assets';
 
 type FocusKey = 'overview' | 'plane' | 'axis' | 'movement';
 
@@ -163,7 +164,7 @@ export function SagittalPlaneInteractiveLab() {
             >
               <video
                 ref={videoRef}
-                src="/media/sagittal_plane_mediolateral_axis.mp4"
+                src={assetUrl('media/sagittal_plane_mediolateral_axis.mp4')}
                 playsInline
                 preload="auto"
                 muted

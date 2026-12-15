@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { assetUrl } from '../../lib/assets';
 import {
   upperLimbSpotters,
   UPPER_LIMB_ATLAS_WIDTH,
@@ -131,7 +132,7 @@ export const UpperLimbSpotterLab: React.FC = () => {
 
           <div ref={viewerRef} className="embedded-spotter-viewport">
             <img
-              src="/medical-assets/upper-limb-atlas-clean.png"
+              src={assetUrl('medical-assets/upper-limb-atlas-clean.png')}
               alt="Upper Limb Anatomy 3D Atlas showing muscles, bones, nerves, and vessels"
               draggable={false}
               style={{

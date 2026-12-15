@@ -135,7 +135,7 @@
 :root[data-theme=study] .login-viewport{background:linear-gradient(135deg,#efe6d5 0%,#f7f1e5 50%,#e6decb 100%)}
 :root[data-theme=dark] .login-viewport{background:linear-gradient(135deg,#08131d 0%,#0f2232 50%,#0b2a2f 100%)}
 .login-bg-stage{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
-.login-bg-band{position:absolute;left:0;width:calc(100vw + 1600px);height:192px;background-image:url('/medical-assets/login_background.webp');background-repeat:repeat-x;background-size:800px 215px;background-position:0 0;opacity:0.45;mix-blend-mode:multiply;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,black 16%,black 84%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,black 16%,black 84%,transparent 100%)}
+.login-bg-band{position:absolute;left:0;width:calc(100vw + 1600px);height:192px;background-image:var(--login-bg-url, url('/medical-assets/login_background.webp'));background-repeat:repeat-x;background-size:800px 215px;background-position:0 0;opacity:0.45;mix-blend-mode:multiply;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,black 16%,black 84%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,black 16%,black 84%,transparent 100%)}
 :root[data-theme=dark] .login-bg-band{opacity:0.22;mix-blend-mode:lighten;filter:invert(1) hue-rotate(180deg) brightness(0.95) contrast(1.1)}
 .login-bg-band-top{top:4%;animation:loginBgGlideLeft 32s linear infinite}
 .login-bg-band-bottom{bottom:4%;animation:loginBgGlideRight 38s linear infinite}

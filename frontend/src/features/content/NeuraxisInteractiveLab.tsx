@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { assetUrl } from '../../lib/assets';
 
 type RegionKey = 'forebrain' | 'brainstem' | 'both';
 type DirectionKey = 'rostral' | 'caudal' | 'dorsal' | 'ventral';
@@ -224,7 +225,7 @@ export function NeuraxisInteractiveLab() {
                 preload="auto"
                 playsInline
                 muted={isMuted}
-                src="/media/neuraxis_directional_terms.mp4"
+                src={assetUrl('media/neuraxis_directional_terms.mp4')}
                 onLoadedMetadata={(e) => {
                   if (Number.isFinite(e.currentTarget.duration)) {
                     setDuration(e.currentTarget.duration);

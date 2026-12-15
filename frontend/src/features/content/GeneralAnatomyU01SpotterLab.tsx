@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { SpotterSet } from './contentLibrary';
 import { LessonSpotterLab } from './LessonSpotterLab';
+import { assetUrl } from '../../lib/assets';
 
 type TopicKey = 't1' | 't2' | 't3a' | 'overview';
 
@@ -607,14 +608,14 @@ export function GeneralAnatomyU01SpotterLab({
                 <img
                   src={
                     topic === 't1'
-                      ? '/media/spotter_standard_position.jpg'
+                      ? assetUrl('media/spotter_standard_position.jpg')
                       : topic === 't2'
                         ? t2Frame === 0
-                          ? '/media/spotter_sagittal_neutral.jpg'
-                          : '/media/spotter_sagittal_flexion.jpg'
+                          ? assetUrl('media/spotter_sagittal_neutral.jpg')
+                          : assetUrl('media/spotter_sagittal_flexion.jpg')
                         : t3aView === 'forebrain'
-                          ? '/media/spotter_neuraxis_forebrain.jpg'
-                          : '/media/spotter_neuraxis_brainstem.jpg'
+                          ? assetUrl('media/spotter_neuraxis_forebrain.jpg')
+                          : assetUrl('media/spotter_neuraxis_brainstem.jpg')
                   }
                   alt={
                     topic === 't1'
