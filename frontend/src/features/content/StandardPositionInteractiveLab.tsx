@@ -178,7 +178,6 @@ export function StandardPositionInteractiveLab() {
     setActiveKey(concept.key);
     setFocusX(concept.focus[0]);
     setFocusY(concept.focus[1]);
-    setZoom(concept.focus[2]);
   }
 
   function handleResetZoom() {
@@ -219,8 +218,8 @@ export function StandardPositionInteractiveLab() {
     }
   }
 
-  const offsetX = zoom * (50 - focusX);
-  const offsetY = zoom * (50 - focusY);
+  const effectiveFocusX = zoom <= 1 ? 50 : focusX;
+  const effectiveFocusY = zoom <= 1 ? 50 : focusY;
   const seekValue = duration > 0 ? Math.round((currentTime / duration) * 1000) : 0;
 
   return (
@@ -232,7 +231,7 @@ export function StandardPositionInteractiveLab() {
           </span>
           <h3>Standard Anatomical Position Explorer</h3>
           <p className="muted">
-            Select a concept to zoom directly to its anatomical region and overlay directional labels on the frontal animation. Patient right and left never switch with the viewer.
+            Select a concept to overlay directional labels on the frontal animation, and use Magnification whenever you want to zoom in. Patient right and left never switch with the viewer.
           </p>
         </div>
         <span className="badge-soft">Google Flow Clip · V2</span>
@@ -248,12 +247,15 @@ export function StandardPositionInteractiveLab() {
           <div className="sp-vid" ref={stageRef}>
             <div
               className="sp-video-frame"
-              style={{ transform: `translate(${offsetX}%, ${offsetY}%) scale(${zoom})` }}
+              style={{
+                transformOrigin: `${effectiveFocusX}% ${effectiveFocusY}%`,
+                transform: `scale(${zoom})`,
+              }}
             >
               <video
                 ref={videoRef}
                 src="/media/standard_anatomical_position.mp4"
-                preload="metadata"
+                preload="auto"
                 playsInline
                 muted
                 loop
@@ -274,8 +276,8 @@ export function StandardPositionInteractiveLab() {
             {showLabels && stageBounds.width > 0 && stageBounds.height > 0 && (
               <div className="sp-overlays" aria-hidden="true">
                 {activeConcept.labels.map(([label, lx, ly, tone], idx) => {
-                  const sx = 50 + zoom * (lx - focusX);
-                  const sy = 50 + zoom * (ly - focusY);
+                  const sx = effectiveFocusX + zoom * (lx - effectiveFocusX);
+                  const sy = effectiveFocusY + zoom * (ly - effectiveFocusY);
                   if (sx < 3 || sx > 97 || sy < 3 || sy > 97) return null;
 
                   const approxWidth = Math.min(stageBounds.width * 0.36, Math.max(72, label.length * 8.5 + 18));
@@ -378,7 +380,7 @@ export function StandardPositionInteractiveLab() {
         <aside className="sp-lab-side" aria-label="Explore anatomical position terminology">
           <h4>Explore the terminology</h4>
           <p className="muted" style={{ margin: '4px 0 12px', fontSize: '13px' }}>
-            Select a concept to focus the region and display on-video labels.
+            Select a concept to display on-video labels. Use Magnification to zoom in.
           </p>
           <div className="sp-terms-grid">
             {CONCEPTS.map((concept) => (

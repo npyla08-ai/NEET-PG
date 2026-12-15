@@ -71,7 +71,7 @@ function formatTime(seconds: number): string {
 }
 
 export function NeuraxisInteractiveLab() {
-  const [region, setRegion] = useState<RegionKey>('forebrain');
+  const [region, setRegion] = useState<RegionKey>('both');
   const [direction, setDirection] = useState<DirectionFilter>('all');
   const [zoom, setZoom] = useState<number>(1);
   const [currentTime, setCurrentTime] = useState<number>(0);
@@ -96,7 +96,9 @@ export function NeuraxisInteractiveLab() {
 
   function handleRegionSelect(nextRegion: RegionKey) {
     setRegion(nextRegion);
-    setZoom(nextRegion === 'both' ? 1 : 1.55);
+    if (nextRegion === 'both') {
+      setZoom(1);
+    }
     jumpToCutawayIfEarly();
   }
 
