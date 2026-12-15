@@ -1,12 +1,11 @@
 import bundledInventory from '../data/anatomy-plan.json';
 import { readAuthSession } from '../features/auth/authStorage';
+import { API_PREFIX, apiUrl } from '../lib/apiBase';
 
 export type PublicCatalog = typeof bundledInventory;
 export type CatalogSource = 'api' | 'offline';
 
-// Same-origin requests are routed by the Vite proxy in development.
-// In production, either deploy /api alongside the website or use the bundled fallback.
-export const API_PREFIX = '/api';
+export { API_PREFIX };
 
 export function validateCatalog(value: unknown): value is PublicCatalog {
   if (!value || typeof value !== 'object') return false;
@@ -43,7 +42,7 @@ export async function verifyUnitPermanently(
   if (session.token) {
     headers.Authorization = `Bearer ${session.token}`;
   }
-  const response = await fetch(`${API_PREFIX}/catalog/verify-unit`, {
+  const response = await fetch(apiUrl(`${API_PREFIX}/catalog/verify-unit`), {
     method: 'POST',
     headers,
     body: JSON.stringify({ unitId, reviewerName, reviewerTitle, notes }),
@@ -55,7 +54,7 @@ export async function verifyUnitPermanently(
 }
 
 export async function fetchCatalog(signal?: AbortSignal): Promise<PublicCatalog> {
-  const response = await fetch(`${API_PREFIX}/catalog`, { signal, cache: 'no-store' });
+  const response = await fetch(apiUrl(`${API_PREFIX}/catalog`), { signal, cache: 'no-store' });
   if (!response.ok) throw new Error(`Catalog service returned HTTP ${response.status}`);
   const value: unknown = await response.json();
   if (!validateCatalog(value)) throw new Error('Catalog service returned an inconsistent syllabus');

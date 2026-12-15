@@ -1,9 +1,13 @@
 import { readAuthSession } from '../auth/authStorage';
+import { apiUrl } from '../../lib/apiBase';
 
 export const STUDENT_PROGRESS_KEY = 'pg-notebook:student-progress:v1';
-const PENDING_SYNC_KEY = 'pg-notebook:progress-pending:v1';
-const CLEARED_AT_KEY = 'pg-notebook:progress-cleared-at:v1';
+export const PENDING_SYNC_KEY = 'pg-notebook:progress-pending:v1';
+export const CLEARED_AT_KEY = 'pg-notebook:progress-cleared-at:v1';
 export const DEFAULT_SUBJECT = 'Anatomy';
+
+const MAX_PENDING_PER_ACCOUNT = 100;
+const MAX_RETRY_ATTEMPTS = 8;
 
 export interface StudyProgressRecord {
   id: string;
@@ -19,6 +23,7 @@ export interface StudyProgressRecord {
   firstVisitedAt: string;
   lastVisitedAt: string;
   completedAt: string;
+  completionUpdatedAt?: string;
 }
 
 export interface QuizAttemptRecord {
@@ -41,6 +46,15 @@ export interface StudentProgressData {
   studentKey: string;
   study: StudyProgressRecord[];
   quizzes: QuizAttemptRecord[];
+}
+
+export interface PendingSyncItem {
+  id: string;
+  studentKey: string;
+  endpoint: '/api/progress/study' | '/api/progress/quiz' | '/api/progress/clear';
+  payload: unknown;
+  queuedAt: string;
+  attempts: number;
 }
 
 export interface SubtopicBreakdown {
@@ -71,6 +85,16 @@ export interface SubjectBreakdown {
   subtopics: SubtopicBreakdown[];
 }
 
+let lastSyncWarning = '';
+
+export function getLastSyncWarning(): string {
+  return lastSyncWarning;
+}
+
+export function clearSyncWarning(): void {
+  lastSyncWarning = '';
+}
+
 export function getActiveStudentKey(session = readAuthSession()): string {
   if (session.user) {
     const id = typeof session.user.id === 'string' ? session.user.id.trim() : '';
@@ -89,22 +113,32 @@ function getLegacyEmailKey(session = readAuthSession()): string | null {
   return legacy !== current ? legacy : null;
 }
 
-function readClearedAt(studentKey: string): string {
+function readJsonMap<T>(storageKey: string): Record<string, T> {
+  const out: Record<string, T> = Object.create(null);
   try {
-    const raw = localStorage.getItem(CLEARED_AT_KEY);
-    if (!raw) return '';
-    const parsed = JSON.parse(raw) as Record<string, string>;
-    return typeof parsed?.[studentKey] === 'string' ? parsed[studentKey] : '';
+    const raw = localStorage.getItem(storageKey);
+    if (!raw) return out;
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return out;
+    for (const [k, v] of Object.entries(parsed as Record<string, T>)) {
+      if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype') {
+        out[k] = v;
+      }
+    }
+    return out;
   } catch {
-    return '';
+    return out;
   }
+}
+
+function readClearedAt(studentKey: string): string {
+  const map = readJsonMap<string>(CLEARED_AT_KEY);
+  return typeof map[studentKey] === 'string' ? map[studentKey] : '';
 }
 
 function writeClearedAt(studentKey: string, iso: string): void {
   try {
-    const raw = localStorage.getItem(CLEARED_AT_KEY);
-    const parsed = raw ? (JSON.parse(raw) as Record<string, string>) : {};
-    const map = parsed && typeof parsed === 'object' ? parsed : {};
+    const map = readJsonMap<string>(CLEARED_AT_KEY);
     map[studentKey] = iso;
     localStorage.setItem(CLEARED_AT_KEY, JSON.stringify(map));
   } catch {
@@ -112,25 +146,111 @@ function writeClearedAt(studentKey: string, iso: string): void {
   }
 }
 
-type PendingSyncItem = { endpoint: string; payload: unknown };
-
-function readPendingSync(): PendingSyncItem[] {
+function readAllPendingQueues(): Record<string, PendingSyncItem[]> {
+  const out: Record<string, PendingSyncItem[]> = Object.create(null);
   try {
     const raw = localStorage.getItem(PENDING_SYNC_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as PendingSyncItem[]) : [];
+    if (!raw) return out;
+    const parsed = JSON.parse(raw) as unknown;
+    // Safely migrate legacy global arrays only if each item has an explicit studentKey
+    if (Array.isArray(parsed)) {
+      for (const item of parsed) {
+        if (item && typeof item === 'object' && typeof (item as PendingSyncItem).studentKey === 'string') {
+          const sk = (item as PendingSyncItem).studentKey;
+          if (!out[sk]) out[sk] = [];
+          out[sk].push(item as PendingSyncItem);
+        }
+      }
+      return out;
+    }
+    if (!parsed || typeof parsed !== 'object') return out;
+    for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+      if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype' && Array.isArray(v)) {
+        out[k] = v.filter(
+          (item): item is PendingSyncItem =>
+            Boolean(item) &&
+            typeof item === 'object' &&
+            (item as PendingSyncItem).studentKey === k &&
+            typeof (item as PendingSyncItem).endpoint === 'string'
+        );
+      }
+    }
+    return out;
   } catch {
-    return [];
+    return out;
   }
 }
 
-function savePendingSync(items: PendingSyncItem[]): void {
+export function getPendingSyncQueue(studentKey = getActiveStudentKey()): PendingSyncItem[] {
+  const queues = readAllPendingQueues();
+  return Array.isArray(queues[studentKey]) ? queues[studentKey] : [];
+}
+
+function savePendingQueueForStudent(studentKey: string, items: PendingSyncItem[]): void {
   try {
-    localStorage.setItem(PENDING_SYNC_KEY, JSON.stringify(items.slice(-50)));
+    const queues = readAllPendingQueues();
+    if (items.length === 0) {
+      delete queues[studentKey];
+    } else {
+      queues[studentKey] = items.slice(-MAX_PENDING_PER_ACCOUNT);
+    }
+    localStorage.setItem(PENDING_SYNC_KEY, JSON.stringify(queues));
   } catch {
     /* storage unavailable */
   }
+}
+
+function enqueuePendingSync(
+  studentKey: string,
+  endpoint: PendingSyncItem['endpoint'],
+  payload: unknown
+): void {
+  if (!studentKey || studentKey === 'guest') return;
+  const current = getPendingSyncQueue(studentKey);
+  const item: PendingSyncItem = {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    studentKey,
+    endpoint,
+    payload,
+    queuedAt: new Date().toISOString(),
+    attempts: 0,
+  };
+  if (endpoint === '/api/progress/clear') {
+    savePendingQueueForStudent(studentKey, [item]);
+    return;
+  }
+  savePendingQueueForStudent(studentKey, [...current, item]);
+}
+
+function readAllBuckets(): Record<string, StudentProgressData> {
+  return readJsonMap<StudentProgressData>(STUDENT_PROGRESS_KEY);
+}
+
+function normalizeBucket(studentKey: string, bucket: StudentProgressData | undefined): StudentProgressData {
+  if (!bucket || typeof bucket !== 'object') {
+    return { studentKey, study: [], quizzes: [] };
+  }
+  return {
+    studentKey,
+    study: Array.isArray(bucket.study) ? bucket.study.filter(isStudyRecord) : [],
+    quizzes: Array.isArray(bucket.quizzes) ? bucket.quizzes.filter(isQuizRecord) : [],
+  };
+}
+
+function updateStudentBucket(
+  studentKey: string,
+  updater: (current: StudentProgressData) => StudentProgressData
+): StudentProgressData {
+  const all = readAllBuckets();
+  const latest = normalizeBucket(studentKey, all[studentKey]);
+  const next = updater(latest);
+  all[studentKey] = next;
+  try {
+    localStorage.setItem(STUDENT_PROGRESS_KEY, JSON.stringify(all));
+  } catch {
+    /* storage unavailable */
+  }
+  return next;
 }
 
 function isStudyRecord(v: unknown): v is StudyProgressRecord {
@@ -170,7 +290,14 @@ function mergeStudyLists(
       subject: typeof raw.subject === 'string' && raw.subject.trim() ? raw.subject : DEFAULT_SUBJECT,
       completed: Boolean(raw.completed),
       completedAt: typeof raw.completedAt === 'string' ? raw.completedAt : '',
-      firstVisitedAt: typeof raw.firstVisitedAt === 'string' && raw.firstVisitedAt ? raw.firstVisitedAt : raw.lastVisitedAt,
+      completionUpdatedAt:
+        typeof raw.completionUpdatedAt === 'string'
+          ? raw.completionUpdatedAt
+          : raw.completed && raw.completedAt
+            ? raw.completedAt
+            : '',
+      firstVisitedAt:
+        typeof raw.firstVisitedAt === 'string' && raw.firstVisitedAt ? raw.firstVisitedAt : raw.lastVisitedAt,
       visits: typeof raw.visits === 'number' && Number.isFinite(raw.visits) ? raw.visits : 1,
     };
     const existing = map.get(item.id);
@@ -178,8 +305,37 @@ function mergeStudyLists(
       map.set(item.id, item);
       continue;
     }
-    const mergedCompleted = Boolean(existing.completed || item.completed);
-    const mergedCompletedAt = existing.completedAt || item.completedAt || '';
+
+    const existingCompTs = existing.completionUpdatedAt || '';
+    const itemCompTs = item.completionUpdatedAt || '';
+    let mergedCompleted: boolean;
+    let mergedCompletedAt: string;
+    let mergedCompletionUpdatedAt: string;
+
+    if (existingCompTs && itemCompTs) {
+      if (itemCompTs >= existingCompTs) {
+        mergedCompleted = item.completed;
+        mergedCompletedAt = item.completed ? item.completedAt || existing.completedAt : '';
+        mergedCompletionUpdatedAt = itemCompTs;
+      } else {
+        mergedCompleted = existing.completed;
+        mergedCompletedAt = existing.completed ? existing.completedAt || item.completedAt : '';
+        mergedCompletionUpdatedAt = existingCompTs;
+      }
+    } else if (existingCompTs && !item.completed && existingCompTs >= item.lastVisitedAt) {
+      mergedCompleted = existing.completed;
+      mergedCompletedAt = existing.completed ? existing.completedAt : '';
+      mergedCompletionUpdatedAt = existingCompTs;
+    } else if (itemCompTs && !existing.completed && itemCompTs >= existing.lastVisitedAt) {
+      mergedCompleted = item.completed;
+      mergedCompletedAt = item.completed ? item.completedAt : '';
+      mergedCompletionUpdatedAt = itemCompTs;
+    } else {
+      mergedCompleted = Boolean(existing.completed || item.completed);
+      mergedCompletedAt = mergedCompleted ? existing.completedAt || item.completedAt || '' : '';
+      mergedCompletionUpdatedAt = existingCompTs || itemCompTs;
+    }
+
     const mergedVisits = Math.max(existing.visits ?? 0, item.visits ?? 0);
     const mergedFirstVisited =
       existing.firstVisitedAt && item.firstVisitedAt
@@ -187,17 +343,20 @@ function mergeStudyLists(
           ? existing.firstVisitedAt
           : item.firstVisitedAt
         : existing.firstVisitedAt || item.firstVisitedAt;
+
     if (item.lastVisitedAt >= existing.lastVisitedAt) {
       map.set(item.id, {
         ...item,
         completed: mergedCompleted,
         completedAt: mergedCompletedAt,
+        completionUpdatedAt: mergedCompletionUpdatedAt,
         firstVisitedAt: mergedFirstVisited,
         visits: mergedVisits,
       });
     } else {
       existing.completed = mergedCompleted;
       existing.completedAt = mergedCompletedAt;
+      existing.completionUpdatedAt = mergedCompletionUpdatedAt;
       existing.firstVisitedAt = mergedFirstVisited;
       existing.visits = mergedVisits;
     }
@@ -225,27 +384,6 @@ function mergeQuizLists(
   return Array.from(map.values()).sort((a, b) => a.startedAt.localeCompare(b.startedAt));
 }
 
-function readAllBuckets(): Record<string, StudentProgressData> {
-  try {
-    const raw = localStorage.getItem(STUDENT_PROGRESS_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === 'object' ? (parsed as Record<string, StudentProgressData>) : {};
-  } catch {
-    return {};
-  }
-}
-
-function writeStudentBucket(key: string, data: StudentProgressData): void {
-  try {
-    const all = readAllBuckets();
-    all[key] = data;
-    localStorage.setItem(STUDENT_PROGRESS_KEY, JSON.stringify(all));
-  } catch {
-    /* storage unavailable */
-  }
-}
-
 export function migrateLocalProgressKey(oldEmailOrKey: string, newIdOrEmail: string): void {
   const srcKey = oldEmailOrKey.startsWith('user:') ? oldEmailOrKey : `user:${oldEmailOrKey.trim().toLowerCase()}`;
   const dstKey = newIdOrEmail.startsWith('user:') ? newIdOrEmail : `user:${newIdOrEmail.trim().toLowerCase()}`;
@@ -253,23 +391,30 @@ export function migrateLocalProgressKey(oldEmailOrKey: string, newIdOrEmail: str
   try {
     const all = readAllBuckets();
     const srcBucket = all[srcKey];
-    if (!srcBucket) return;
-    const dstBucket = all[dstKey] ?? { studentKey: dstKey, study: [], quizzes: [] };
-    all[dstKey] = {
-      studentKey: dstKey,
-      study: mergeStudyLists(
-        Array.isArray(dstBucket.study) ? dstBucket.study : [],
-        Array.isArray(srcBucket.study) ? srcBucket.study : [],
-        dstKey
-      ),
-      quizzes: mergeQuizLists(
-        Array.isArray(dstBucket.quizzes) ? dstBucket.quizzes : [],
-        Array.isArray(srcBucket.quizzes) ? srcBucket.quizzes : [],
-        dstKey
-      ),
-    };
-    delete all[srcKey];
-    localStorage.setItem(STUDENT_PROGRESS_KEY, JSON.stringify(all));
+    if (srcBucket) {
+      const dstBucket = normalizeBucket(dstKey, all[dstKey]);
+      all[dstKey] = {
+        studentKey: dstKey,
+        study: mergeStudyLists(dstBucket.study, Array.isArray(srcBucket.study) ? srcBucket.study.filter(isStudyRecord) : [], dstKey),
+        quizzes: mergeQuizLists(dstBucket.quizzes, Array.isArray(srcBucket.quizzes) ? srcBucket.quizzes.filter(isQuizRecord) : [], dstKey),
+      };
+      delete all[srcKey];
+      localStorage.setItem(STUDENT_PROGRESS_KEY, JSON.stringify(all));
+    }
+
+    const queues = readAllPendingQueues();
+    if (queues[srcKey]?.length) {
+      const moved = queues[srcKey].map((q) => ({ ...q, studentKey: dstKey }));
+      queues[dstKey] = [...(queues[dstKey] || []), ...moved].slice(-MAX_PENDING_PER_ACCOUNT);
+      delete queues[srcKey];
+      localStorage.setItem(PENDING_SYNC_KEY, JSON.stringify(queues));
+    }
+
+    const srcCleared = readClearedAt(srcKey);
+    const dstCleared = readClearedAt(dstKey);
+    if (srcCleared && (!dstCleared || srcCleared > dstCleared)) {
+      writeClearedAt(dstKey, srcCleared);
+    }
   } catch {
     /* storage unavailable */
   }
@@ -285,71 +430,26 @@ export function readLocalStudentProgress(studentKey = getActiveStudentKey()): St
     }
   }
   const all = readAllBuckets();
-  const bucket = all[studentKey];
-  if (!bucket) {
-    return { studentKey, study: [], quizzes: [] };
-  }
-  return {
-    studentKey,
-    study: Array.isArray(bucket.study) ? bucket.study : [],
-    quizzes: Array.isArray(bucket.quizzes) ? bucket.quizzes : [],
-  };
+  return normalizeBucket(studentKey, all[studentKey]);
 }
 
-export async function fetchAndSyncProgress(studentKey = getActiveStudentKey()): Promise<StudentProgressData> {
-  const local = readLocalStudentProgress(studentKey);
-  const session = readAuthSession();
-  if (!session.user || !session.token) {
-    return local;
-  }
-  const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), 2000);
-  try {
-    const response = await fetch(`/api/progress`, {
-      headers: {
-        Authorization: `Bearer ${session.token}`,
-      },
-      signal: controller.signal,
-      cache: 'no-store',
-    });
-    const contentType = response.headers.get('Content-Type') || '';
-    if (!response.ok || !contentType.includes('application/json')) {
-      return local;
-    }
-    const remoteRaw = (await response.json()) as Partial<StudentProgressData>;
-    const clearedAt = readClearedAt(studentKey);
-    const remoteStudy = (Array.isArray(remoteRaw?.study) ? remoteRaw.study : [])
-      .filter(isStudyRecord)
-      .filter((item) => !clearedAt || item.lastVisitedAt > clearedAt);
-    const remoteQuizzes = (Array.isArray(remoteRaw?.quizzes) ? remoteRaw.quizzes : [])
-      .filter(isQuizRecord)
-      .filter((q) => !clearedAt || q.updatedAt > clearedAt);
-
-    // Re-read the latest local bucket immediately before merging so concurrent mutations are preserved.
-    const latestLocal = readLocalStudentProgress(studentKey);
-    const merged: StudentProgressData = {
-      studentKey,
-      study: mergeStudyLists(latestLocal.study, remoteStudy, studentKey),
-      quizzes: mergeQuizLists(latestLocal.quizzes, remoteQuizzes, studentKey),
-    };
-    writeStudentBucket(studentKey, merged);
-    void flushPendingSync();
-    return merged;
-  } catch {
-    return local;
-  } finally {
-    window.clearTimeout(timer);
-  }
-}
+type SyncSendResult =
+  | { kind: 'ok' }
+  | { kind: 'offline' }
+  | { kind: 'retryable'; status: number }
+  | { kind: 'permanent'; status: number };
 
 async function sendSyncRequest(
-  endpoint: string,
-  payload: unknown
-): Promise<'ok' | 'offline' | 'rejected'> {
+  endpoint: PendingSyncItem['endpoint'],
+  payload: unknown,
+  expectedStudentKey: string
+): Promise<SyncSendResult> {
   const session = readAuthSession();
-  if (!session.user || !session.token) return 'offline';
+  if (!session.user || !session.token || getActiveStudentKey(session) !== expectedStudentKey) {
+    return { kind: 'offline' };
+  }
   try {
-    const response = await fetch(endpoint, {
+    const response = await fetch(apiUrl(endpoint), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -359,42 +459,128 @@ async function sendSyncRequest(
     });
     const contentType = response.headers.get('Content-Type') || '';
     if (!contentType.includes('application/json')) {
-      return 'offline';
+      return { kind: 'offline' };
     }
-    if (!response.ok) {
-      return 'rejected';
+    if (response.ok) {
+      return { kind: 'ok' };
     }
-    return 'ok';
+    if (response.status === 401 || response.status === 429 || response.status >= 500) {
+      return { kind: 'retryable', status: response.status };
+    }
+    return { kind: 'permanent', status: response.status };
   } catch {
-    return 'offline';
+    return { kind: 'offline' };
   }
 }
 
-async function flushPendingSync(): Promise<void> {
-  const pending = readPendingSync();
-  if (!pending.length) return;
+export async function flushPendingSync(targetKey = getActiveStudentKey()): Promise<{ flushed: number; remaining: number }> {
+  const session = readAuthSession();
+  if (!session.user || !session.token || getActiveStudentKey(session) !== targetKey) {
+    return { flushed: 0, remaining: getPendingSyncQueue(targetKey).length };
+  }
+  const pending = getPendingSyncQueue(targetKey);
+  if (!pending.length) {
+    return { flushed: 0, remaining: 0 };
+  }
+  let flushed = 0;
   const remaining: PendingSyncItem[] = [];
   for (let i = 0; i < pending.length; i++) {
-    const status = await sendSyncRequest(pending[i].endpoint, pending[i].payload);
-    if (status === 'offline') {
+    const item = pending[i];
+    if (item.studentKey !== targetKey) {
+      continue;
+    }
+    const res = await sendSyncRequest(item.endpoint, item.payload, targetKey);
+    if (res.kind === 'ok') {
+      flushed += 1;
+      lastSyncWarning = '';
+      continue;
+    }
+    if (res.kind === 'permanent') {
+      lastSyncWarning = `Some offline progress could not be synced (HTTP ${res.status}).`;
+      continue;
+    }
+    if (res.kind === 'offline') {
       remaining.push(...pending.slice(i));
       break;
     }
+    const nextAttempts = item.attempts + 1;
+    if (nextAttempts >= MAX_RETRY_ATTEMPTS) {
+      lastSyncWarning = `Progress sync failed after ${MAX_RETRY_ATTEMPTS} attempts (HTTP ${res.status}).`;
+      continue;
+    }
+    lastSyncWarning = `Progress sync deferred (HTTP ${res.status}); will retry automatically.`;
+    remaining.push({ ...item, attempts: nextAttempts }, ...pending.slice(i + 1));
+    break;
   }
-  savePendingSync(remaining);
+  savePendingQueueForStudent(targetKey, remaining);
+  return { flushed, remaining: remaining.length };
 }
 
-async function postProgressSync(endpoint: string, payload: unknown): Promise<boolean> {
-  const status = await sendSyncRequest(endpoint, payload);
-  if (status === 'ok') {
+async function postProgressSync(
+  studentKey: string,
+  endpoint: PendingSyncItem['endpoint'],
+  payload: unknown
+): Promise<boolean> {
+  const res = await sendSyncRequest(endpoint, payload, studentKey);
+  if (res.kind === 'ok') {
+    lastSyncWarning = '';
     return true;
   }
-  if (status === 'offline' || status === 'rejected') {
-    const queue = readPendingSync();
-    queue.push({ endpoint, payload });
-    savePendingSync(queue);
+  if (res.kind === 'offline' || res.kind === 'retryable') {
+    if (res.kind === 'retryable') {
+      lastSyncWarning = `Progress sync deferred (HTTP ${res.status}); queued locally.`;
+    }
+    enqueuePendingSync(studentKey, endpoint, payload);
+  } else {
+    lastSyncWarning = `Progress sync rejected by server (HTTP ${res.status}).`;
   }
   return false;
+}
+
+export async function fetchAndSyncProgress(studentKey = getActiveStudentKey()): Promise<StudentProgressData> {
+  const local = readLocalStudentProgress(studentKey);
+  const session = readAuthSession();
+  if (!session.user || !session.token || getActiveStudentKey(session) !== studentKey) {
+    return local;
+  }
+
+  // Flush this account's pending queue before pulling so remote state reflects local offline changes.
+  await flushPendingSync(studentKey);
+
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 2000);
+  try {
+    const response = await fetch(apiUrl('/api/progress'), {
+      headers: {
+        Authorization: `Bearer ${session.token}`,
+      },
+      signal: controller.signal,
+      cache: 'no-store',
+    });
+    const contentType = response.headers.get('Content-Type') || '';
+    if (!response.ok || !contentType.includes('application/json')) {
+      return readLocalStudentProgress(studentKey);
+    }
+    const remoteRaw = (await response.json()) as Partial<StudentProgressData>;
+    const rawStudy = Array.isArray(remoteRaw?.study) ? remoteRaw.study.filter(isStudyRecord) : [];
+    const rawQuizzes = Array.isArray(remoteRaw?.quizzes) ? remoteRaw.quizzes.filter(isQuizRecord) : [];
+
+    // Re-read clearedAt and latest local bucket inside atomic updater after async fetch completes.
+    return updateStudentBucket(studentKey, (latestLocal) => {
+      const clearedAt = readClearedAt(studentKey);
+      const remoteStudy = rawStudy.filter((item) => !clearedAt || item.lastVisitedAt > clearedAt);
+      const remoteQuizzes = rawQuizzes.filter((q) => !clearedAt || q.updatedAt > clearedAt);
+      return {
+        studentKey,
+        study: mergeStudyLists(latestLocal.study, remoteStudy, studentKey),
+        quizzes: mergeQuizLists(latestLocal.quizzes, remoteQuizzes, studentKey),
+      };
+    });
+  } catch {
+    return readLocalStudentProgress(studentKey);
+  } finally {
+    window.clearTimeout(timer);
+  }
 }
 
 export function recordSubtopicStudy(params: {
@@ -407,60 +593,70 @@ export function recordSubtopicStudy(params: {
   completed?: boolean;
 }): StudyProgressRecord {
   const studentKey = getActiveStudentKey();
-  const data = readLocalStudentProgress(studentKey);
   const now = new Date().toISOString();
   const id = `${studentKey}:${params.unitId}:${params.sessionId}`;
-  const existingIndex = data.study.findIndex(
-    (s) => s.unitId === params.unitId && s.sessionId === params.sessionId
-  );
-  const existing = existingIndex >= 0 ? data.study[existingIndex] : null;
 
-  let completed = existing?.completed ?? false;
-  let completedAt = existing?.completedAt ?? '';
-  if (params.completed === true) {
-    completed = true;
-    completedAt = existing?.completedAt || now;
-  } else if (params.completed === false) {
-    completed = false;
-    completedAt = '';
-  }
+  let savedRecord!: StudyProgressRecord;
+  updateStudentBucket(studentKey, (data) => {
+    const existingIndex = data.study.findIndex((s) => s.id === id);
+    const existing = existingIndex >= 0 ? data.study[existingIndex] : undefined;
 
-  const record: StudyProgressRecord = {
-    id,
-    studentKey,
-    subject: params.subject || DEFAULT_SUBJECT,
-    sectionTitle: params.sectionTitle || '',
-    unitId: params.unitId,
-    unitTitle: params.unitTitle,
-    sessionId: params.sessionId,
-    sessionTitle: params.sessionTitle,
-    completed,
-    visits: (existing?.visits ?? 0) + 1,
-    firstVisitedAt: existing?.firstVisitedAt || now,
-    lastVisitedAt: now,
-    completedAt,
-  };
+    let completed = existing?.completed ?? false;
+    let completedAt = existing?.completedAt ?? '';
+    let completionUpdatedAt = existing?.completionUpdatedAt ?? '';
 
-  if (existingIndex >= 0) {
-    data.study[existingIndex] = record;
-  } else {
-    data.study.unshift(record);
-  }
-  writeStudentBucket(studentKey, data);
+    if (params.completed === true) {
+      completed = true;
+      completedAt = existing?.completedAt || now;
+      completionUpdatedAt = now;
+    } else if (params.completed === false) {
+      completed = false;
+      completedAt = '';
+      completionUpdatedAt = now;
+    }
 
-  void postProgressSync('/api/progress/study', {
-    studentKey,
-    subject: record.subject,
-    sectionTitle: record.sectionTitle,
-    unitId: record.unitId,
-    unitTitle: record.unitTitle,
-    sessionId: record.sessionId,
-    sessionTitle: record.sessionTitle,
-    completed: record.completed,
-    completedAt: record.completedAt,
+    savedRecord = {
+      id,
+      studentKey,
+      subject: params.subject || DEFAULT_SUBJECT,
+      sectionTitle: params.sectionTitle || '',
+      unitId: params.unitId,
+      unitTitle: params.unitTitle,
+      sessionId: params.sessionId,
+      sessionTitle: params.sessionTitle,
+      completed,
+      visits: (existing?.visits ?? 0) + 1,
+      firstVisitedAt: existing?.firstVisitedAt || now,
+      lastVisitedAt: now,
+      completedAt,
+      completionUpdatedAt,
+    };
+
+    const nextStudy = [...data.study];
+    if (existingIndex >= 0) {
+      nextStudy[existingIndex] = savedRecord;
+    } else {
+      nextStudy.unshift(savedRecord);
+    }
+    return { ...data, study: nextStudy };
   });
 
-  return record;
+  const syncPayload: Record<string, unknown> = {
+    studentKey,
+    subject: savedRecord.subject,
+    sectionTitle: savedRecord.sectionTitle,
+    unitId: savedRecord.unitId,
+    unitTitle: savedRecord.unitTitle,
+    sessionId: savedRecord.sessionId,
+    sessionTitle: savedRecord.sessionTitle,
+  };
+  if (params.completed !== undefined || savedRecord.completed || savedRecord.completionUpdatedAt) {
+    syncPayload.completed = savedRecord.completed;
+    syncPayload.completedAt = savedRecord.completedAt;
+  }
+
+  void postProgressSync(studentKey, '/api/progress/study', syncPayload);
+  return savedRecord;
 }
 
 export function upsertQuizAttempt(params: {
@@ -476,7 +672,6 @@ export function upsertQuizAttempt(params: {
   startedAt: string;
 }): QuizAttemptRecord {
   const studentKey = getActiveStudentKey();
-  const data = readLocalStudentProgress(studentKey);
   const now = new Date().toISOString();
   const answered = Math.max(0, params.answeredQuestions);
   const correct = Math.max(0, Math.min(answered, params.correctAnswers));
@@ -498,34 +693,41 @@ export function upsertQuizAttempt(params: {
     updatedAt: now,
   };
 
-  const idx = data.quizzes.findIndex((q) => q.id === params.id);
-  if (idx >= 0) {
-    data.quizzes[idx] = record;
-  } else {
-    data.quizzes.push(record);
-  }
-  writeStudentBucket(studentKey, data);
+  updateStudentBucket(studentKey, (data) => {
+    const nextQuizzes = [...data.quizzes];
+    const idx = nextQuizzes.findIndex((q) => q.id === params.id);
+    if (idx >= 0) {
+      nextQuizzes[idx] = record;
+    } else {
+      nextQuizzes.push(record);
+    }
+    return { ...data, quizzes: nextQuizzes };
+  });
 
-  void postProgressSync('/api/progress/quiz', record);
+  void postProgressSync(studentKey, '/api/progress/quiz', record);
   return record;
 }
 
 export async function clearStudentProgress(studentKey = getActiveStudentKey()): Promise<boolean> {
   const session = readAuthSession();
   const clearTime = new Date().toISOString();
-  if (session.storageMode === 'sqlite' && session.token) {
-    const status = await sendSyncRequest('/api/progress/clear', { studentKey });
-    if (status === 'rejected') {
+  if (session.storageMode === 'sqlite' && session.token && getActiveStudentKey(session) === studentKey) {
+    const res = await sendSyncRequest('/api/progress/clear', { studentKey }, studentKey);
+    if (res.kind === 'permanent' || res.kind === 'retryable') {
+      lastSyncWarning = `Could not clear server progress (HTTP ${res.status}). Local records were kept.`;
       return false;
     }
-    if (status === 'offline') {
-      const queue = readPendingSync();
-      queue.push({ endpoint: '/api/progress/clear', payload: { studentKey } });
-      savePendingSync(queue);
+    if (res.kind === 'offline') {
+      enqueuePendingSync(studentKey, '/api/progress/clear', { studentKey });
+    } else {
+      savePendingQueueForStudent(studentKey, []);
     }
+  } else {
+    savePendingQueueForStudent(studentKey, []);
   }
+  lastSyncWarning = '';
   writeClearedAt(studentKey, clearTime);
-  writeStudentBucket(studentKey, { studentKey, study: [], quizzes: [] });
+  updateStudentBucket(studentKey, () => ({ studentKey, study: [], quizzes: [] }));
   return true;
 }
 

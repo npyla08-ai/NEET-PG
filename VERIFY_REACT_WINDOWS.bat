@@ -16,7 +16,13 @@ if errorlevel 1 (
 )
 python -m playwright install chromium
 if errorlevel 1 goto :fail
-python app\scripts\test-react-browser.py
+set "TEST_SCRIPT=frontend\scripts\test-react-browser.py"
+if not exist "%TEST_SCRIPT%" set "TEST_SCRIPT=app\scripts\test-react-browser.py"
+if not exist "%TEST_SCRIPT%" (
+  echo Browser test script not found in frontend\scripts or app\scripts.
+  goto :fail
+)
+python "%TEST_SCRIPT%"
 if errorlevel 1 goto :fail
 echo.
 echo Browser verification PASSED.

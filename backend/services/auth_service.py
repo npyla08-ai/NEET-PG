@@ -34,7 +34,7 @@ def initialize(path: Path | None = None) -> None:
     with closing(connect(db_path)) as db, db:
         db.execute('''
         CREATE TABLE IF NOT EXISTS users (
-            id TEXT PRIMARY KEY,
+            id TEXT PRIMARY KEY NOT NULL,
             email TEXT NOT NULL UNIQUE,
             name TEXT NOT NULL,
             role TEXT NOT NULL CHECK(role IN ('student', 'faculty')),
@@ -46,7 +46,7 @@ def initialize(path: Path | None = None) -> None:
         ''')
         db.execute('''
         CREATE TABLE IF NOT EXISTS sessions (
-            token TEXT PRIMARY KEY,
+            token TEXT PRIMARY KEY NOT NULL,
             user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
             created_at TEXT NOT NULL,
             expires_at TEXT NOT NULL
@@ -54,6 +54,7 @@ def initialize(path: Path | None = None) -> None:
         ''')
         db.execute('CREATE INDEX IF NOT EXISTS idx_users_email ON users(email)')
         db.execute('CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id)')
+        db.execute('PRAGMA user_version = 1')
 
 
 def _hash_password(password: str, salt_hex: str | None = None) -> str:
@@ -87,6 +88,7 @@ def _create_session(db: sqlite3.Connection, user_id: str) -> str:
     now = datetime.now(timezone.utc)
     expires = now + timedelta(days=SESSION_DAYS)
     token = secrets.token_urlsafe(32)
+    db.execute('DELETE FROM sessions WHERE expires_at <= ?', (now.isoformat(),))
     db.execute(
         'INSERT INTO sessions (token, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)',
         (token, user_id, now.isoformat(), expires.isoformat()),
@@ -122,6 +124,8 @@ def register(data: dict, path: Path | None = None) -> dict:
         raise AuthError(400, 'Name is too long.')
     if len(password) < 6:
         raise AuthError(400, 'Password must be at least 6 characters.')
+    if len(password) > 256:
+        raise AuthError(400, 'Password is too long.')
 
     if role == 'faculty' and not title:
         title = 'MD / MS (Medical Reviewer)'
@@ -157,6 +161,8 @@ def login(data: dict, path: Path | None = None) -> dict:
 
     if not password:
         raise AuthError(400, 'Password is required.')
+    if len(password) > 256:
+        raise AuthError(401, 'Invalid email or password.')
 
     initialize(path)
     with closing(connect(path)) as db, db:
@@ -266,6 +272,8 @@ def update_account(token: str, data: dict, path: Path | None = None) -> dict:
             new_pw_str = str(new_password)
             if len(new_pw_str) < 6:
                 raise AuthError(400, 'New password must be at least 6 characters.')
+            if len(new_pw_str) > 256:
+                raise AuthError(400, 'New password is too long.')
             next_password_hash = _hash_password(new_pw_str)
             changed = True
 

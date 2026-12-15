@@ -1,7 +1,7 @@
--- Public, unverified Anatomy planning catalog bootstrap schema (version 1). Student data is NOT stored here.
+-- Public, unverified Anatomy planning catalog bootstrap schema (version 2). Student data is NOT stored here.
 -- Incremental schema migrations for existing databases are applied in database/database.py.
 PRAGMA foreign_keys = ON;
-PRAGMA user_version = 1;
+PRAGMA user_version = 2;
 CREATE TABLE IF NOT EXISTS sections (
   id TEXT PRIMARY KEY NOT NULL, title TEXT NOT NULL
 );

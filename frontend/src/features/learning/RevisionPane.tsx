@@ -1,7 +1,7 @@
 import type { LearningSession } from './prototypeLessons';
-import { lessonDrafts } from './lessonDrafts';
-export function RevisionPane({ session }: { session: LearningSession }) {
-  const draft = Object.prototype.hasOwnProperty.call(lessonDrafts, session.id) ? lessonDrafts[session.id] : undefined;
+import { getLessonDraft } from './lessonDrafts';
+export function RevisionPane({ session, unitId = '' }: { session: LearningSession; unitId?: string }) {
+  const draft = getLessonDraft(unitId, session.id);
   if (!draft) {
     return (
       <section className="learning-pane" aria-labelledby="revision-pane-title">

@@ -3,7 +3,16 @@ import argparse, csv, hashlib, io, json, re
 from datetime import date
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
+APP_NAME='frontend' if (ROOT/'frontend').is_dir() else 'app'
+APP_DIR=ROOT/APP_NAME
 CHECKS={'accuracy','references','coverage','revisionConsistency','figures','competencyMapping'}
+def resolve_path(rel_path: str) -> Path:
+    candidate = ROOT / rel_path
+    if candidate.exists():
+        return candidate
+    if rel_path.startswith('app/'):
+        return APP_DIR / rel_path.removeprefix('app/')
+    return candidate
 def fingerprint(lesson, figures):
     return hashlib.sha256(json.dumps({'lesson':lesson,'figures':figures},sort_keys=True,ensure_ascii=False).encode()).hexdigest()
 def valid_review(review, unit, version, digest):
@@ -14,10 +23,10 @@ def valid_review(review, unit, version, digest):
     checks=review.get('checks',{})
     return (review.get('unitId')==unit and review.get('version')==version and review.get('contentSha256')==digest and review.get('decision')=='approved' and isinstance(reviewer_id,str) and bool(reviewer_id.strip()) and review.get('credentialCheckConfirmedByOwner') is True and reviewed<=date.today() and isinstance(review.get('evidence'),str) and bool(review['evidence'].strip()) and isinstance(checks,dict) and all(checks.get(k) is True for k in CHECKS))
 def audit():
-    inventory=json.loads((ROOT/'app/src/data/anatomy-plan.json').read_text())
-    drafts=json.loads((ROOT/'app/src/features/content/foundationLessons.json').read_text())
+    inventory=json.loads((APP_DIR/'src/data/anatomy-plan.json').read_text())
+    drafts=json.loads((APP_DIR/'src/features/content/foundationLessons.json').read_text())
     foundation_count=len(drafts)
-    drafts+=json.loads((ROOT/'app/src/features/content/upperLimbLessons.json').read_text())
+    drafts+=json.loads((APP_DIR/'src/features/content/upperLimbLessons.json').read_text())
     figures=json.loads((ROOT/'content/figure-register.json').read_text())
     baseline=json.loads((ROOT/'content/competency-baseline.json').read_text())
     reviews=json.loads((ROOT/'content/reviews.json').read_text())
@@ -26,7 +35,7 @@ def audit():
     assert len({d['unitId'] for d in drafts})==len(drafts), 'Duplicate lesson IDs'
     assert len({f['id'] for f in figures})==len(figures), 'Duplicate figure IDs'
     for f in figures:
-        assert (ROOT/f['path']).is_file(), 'Missing figure '+f['id']
+        assert resolve_path(f['path']).is_file(), 'Missing figure '+f['id']
         assert set(f['unitIds'])<=known
         assert all(f.get(k) for k in ('creator','rights','source','altText','medicalReview','limitations'))
         assert f['source'].startswith('https://')
@@ -48,9 +57,9 @@ def audit():
         attached=[]
         for f in figures:
             if u['id'] in f['unitIds']:
-                attached.append(dict(f,fileSha256=hashlib.sha256((ROOT/f['path']).read_bytes()).hexdigest()))
+                attached.append(dict(f,fileSha256=hashlib.sha256(resolve_path(f['path']).read_bytes()).hexdigest()))
         # Conservatively invalidate both pilot reviews if either shared pilot source changes.
-        source=d if d else ({p:(ROOT/p).read_text() for p in ['app/src/features/learning/lessonDrafts.ts','app/src/features/learning/prototypeLessons.ts','app/src/features/learning/plexusGraph.ts','app/src/features/learning/HistologyLab.tsx']} if pilot else None)
+        source=d if d else ({p:(ROOT/p).read_text() for p in [f'{APP_NAME}/src/features/learning/lessonDrafts.ts',f'{APP_NAME}/src/features/learning/prototypeLessons.ts',f'{APP_NAME}/src/features/learning/plexusGraph.ts',f'{APP_NAME}/src/features/learning/HistologyLab.tsx']} if pilot else None)
         digest=fingerprint(source,attached) if source else ''
         version=d['version'] if d else '0.2.0' if pilot else ''
         gaps=d['coverageGaps'] if d else ['Expand pilot content and validate figures and competency mapping.'] if pilot else ['Author lesson, revision material, references and mapping.']
@@ -64,7 +73,7 @@ def audit():
     return dict(summary=summary,units=rows,sourceBaseline=baseline)
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--check',action='store_true');parser.add_argument('--release',action='store_true');args=parser.parse_args()
-    result=audit();target=ROOT/'app/src/features/content/contentAudit.json'
+    result=audit();target=APP_DIR/'src/features/content/contentAudit.json'
     serialized=json.dumps(result,indent=2,ensure_ascii=False)+'\n'
     if args.check:
         assert target.read_text()==serialized, 'Audit is stale: run python3 scripts/audit_phase3.py'

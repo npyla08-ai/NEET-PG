@@ -16,6 +16,7 @@ const context = {
   require(specifier) {
     if (specifier === '../data/anatomy-plan.json') return bundled;
     if (specifier === '../features/auth/authStorage') return { readAuthSession: () => ({ token: '' }) };
+    if (specifier === '../lib/apiBase') return { API_PREFIX: '/api', apiUrl: p => p };
     throw Error(`Unexpected import ${specifier}`);
   },
   fetch: (...args) => fetchImpl(...args),

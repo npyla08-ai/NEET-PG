@@ -1,4 +1,5 @@
 import { readAuthSession } from '../auth/authStorage';
+import { apiUrl } from '../../lib/apiBase';
 
 export interface AudioDialogueTurn {
   speaker: string;
@@ -32,7 +33,7 @@ function authHeaders(): Record<string, string> {
 }
 
 export async function fetchAudioOverview(unitId: string, signal?: AbortSignal): Promise<AudioOverviewRecord> {
-  const response = await fetch(`/api/audio?unitId=${encodeURIComponent(unitId)}`, {
+  const response = await fetch(apiUrl(`/api/audio?unitId=${encodeURIComponent(unitId)}`), {
     headers: authHeaders(),
     signal,
     cache: 'no-store',
@@ -54,7 +55,7 @@ export async function generateAudioOverview(params: {
   contextText: string;
   forceRegenerate?: boolean;
 }): Promise<AudioOverviewRecord> {
-  const response = await fetch('/api/audio/generate', {
+  const response = await fetch(apiUrl('/api/audio/generate'), {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

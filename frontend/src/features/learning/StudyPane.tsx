@@ -1,9 +1,9 @@
 import type { LearningSession } from './prototypeLessons';
-import { draftMetadata, lessonDrafts } from './lessonDrafts';
+import { draftMetadata, getLessonDraft } from './lessonDrafts';
 import { MedicalValidationCard } from '../review/MedicalValidationCard';
 
 export function StudyPane({ session, unitId = 'PROTOTYPE', unitTitle = 'Editorial Lesson' }: { session: LearningSession; unitId?: string; unitTitle?: string }) {
-  const draft = Object.prototype.hasOwnProperty.call(lessonDrafts, session.id) ? lessonDrafts[session.id] : undefined;
+  const draft = getLessonDraft(unitId, session.id);
   if (!draft) {
     return (
       <section className="learning-pane" aria-labelledby="study-pane-title">

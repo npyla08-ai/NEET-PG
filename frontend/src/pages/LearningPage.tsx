@@ -269,7 +269,7 @@ function PilotLearningPage({ unitId, onBack, authSession, catalog: liveCatalog, 
         {!isGuest && mode !== 'lab' && mode !== 'audio' && mode !== 'spotters' && mode !== 'scenarios' && <div className="workspace-view-controls"><button className="learning-control" aria-pressed={showLab} onClick={() => setShowLab(value => !value)}>{showLab ? 'Hide Medical Lab' : 'Show Medical Lab alongside notes'}</button></div>}
         <div className={`integrated-panes ${!isGuest && mode !== 'lab' && mode !== 'audio' && mode !== 'spotters' && mode !== 'scenarios' && showLab ? 'with-lab' : ''}`}>
           {mode === 'study' && <StudyPane session={session} unitId={unit.id} unitTitle={prototype.label} />}
-          {mode === 'revision' && <RevisionPane session={session} />}
+          {mode === 'revision' && <RevisionPane session={session} unitId={unit.id} />}
           {mode === 'spotters' ? (
             isGuest ? (
               <section className="learning-pane">

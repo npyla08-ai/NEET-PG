@@ -7,8 +7,18 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, unquote
 
-# Only local Vite development pages may read this development API cross-origin.
+# Local Vite development origins plus optional comma-separated CORS_ALLOWED_ORIGINS for deployed frontends.
 DEV_ORIGINS = {"http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:5174", "http://127.0.0.1:5174"}
+
+
+def get_allowed_origins() -> set[str]:
+    extra = os.environ.get('CORS_ALLOWED_ORIGINS', '')
+    origins = set(DEV_ORIGINS)
+    for item in extra.split(','):
+        cleaned = item.strip().rstrip('/')
+        if cleaned:
+            origins.add(cleaned)
+    return origins
 from ..services import catalog_service as svc
 from ..services import practice_service
 from ..services import auth_service
@@ -18,24 +28,42 @@ from ..services import audio_overview_service
 GENERATION_LOCK = threading.BoundedSemaphore(2)
 
 class CatalogHandler(BaseHTTPRequestHandler):
+    def _send_cors_headers(self):
+        origin = self.headers.get('Origin', '').rstrip('/')
+        if origin and origin in get_allowed_origins():
+            self.send_header('Access-Control-Allow-Origin', origin)
+            self.send_header('Vary', 'Origin')
+            self.send_header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+            self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+
     def respond(self, status: int, payload):
         body = json.dumps(payload, ensure_ascii=False).encode('utf-8')
         self.send_response(status)
         self.send_header('Content-Type','application/json; charset=utf-8')
         self.send_header('Content-Length', str(len(body)))
         self.send_header('Cache-Control','no-store')
-        origin = self.headers.get('Origin', '')
-        if origin in DEV_ORIGINS:
-            self.send_header('Access-Control-Allow-Origin', origin)
-            self.send_header('Vary', 'Origin')
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        self.send_header('Referrer-Policy', 'strict-origin-when-cross-origin')
+        self._send_cors_headers()
         self.end_headers()
         self.wfile.write(body)
+
+    def do_OPTIONS(self):
+        origin = self.headers.get('Origin', '').rstrip('/')
+        if origin and origin not in get_allowed_origins():
+            return self.respond(403, {'error': 'Origin not allowed'})
+        self.send_response(204)
+        self.send_header('Content-Length', '0')
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        self._send_cors_headers()
+        self.end_headers()
 
     def respond_audio_file(self, file_path):
         data = file_path.read_bytes()
         total = len(data)
         range_header = self.headers.get('Range', '')
-        origin = self.headers.get('Origin', '')
+        origin = self.headers.get('Origin', '').rstrip('/')
+        allowed = get_allowed_origins()
         if range_header.startswith('bytes='):
             spec = range_header.removeprefix('bytes=').strip()
             parts = spec.split('-', 1)
@@ -55,8 +83,10 @@ class CatalogHandler(BaseHTTPRequestHandler):
             self.send_header('Content-Range', f'bytes {start}-{end}/{total}')
             self.send_header('Content-Length', str(len(chunk)))
             self.send_header('Cache-Control', 'public, max-age=86400')
-            if origin in DEV_ORIGINS:
+            self.send_header('X-Content-Type-Options', 'nosniff')
+            if origin in allowed:
                 self.send_header('Access-Control-Allow-Origin', origin)
+                self.send_header('Vary', 'Origin')
             self.end_headers()
             self.wfile.write(chunk)
             return
@@ -66,8 +96,10 @@ class CatalogHandler(BaseHTTPRequestHandler):
         self.send_header('Accept-Ranges', 'bytes')
         self.send_header('Content-Length', str(total))
         self.send_header('Cache-Control', 'public, max-age=86400')
-        if origin in DEV_ORIGINS:
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        if origin in allowed:
             self.send_header('Access-Control-Allow-Origin', origin)
+            self.send_header('Vary', 'Origin')
         self.end_headers()
         self.wfile.write(data)
 
@@ -148,8 +180,8 @@ class CatalogHandler(BaseHTTPRequestHandler):
         if parsed_path not in allowed_post_paths:
             return self.respond(405, {'error': 'method not allowed'})
         # Local development only; reject cross-site form posts before spending API quota.
-        origin = self.headers.get('Origin')
-        if origin and origin not in {'http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:5174', 'http://127.0.0.1:5174'}:
+        origin = self.headers.get('Origin', '').rstrip('/')
+        if origin and origin not in get_allowed_origins():
             return self.respond(403, {'error': 'Origin not allowed'})
         if self.headers.get('Content-Type', '').split(';')[0] != 'application/json':
             return self.respond(415, {'error': 'Use application/json'})
@@ -263,6 +295,7 @@ if __name__ == '__main__':
     load_env_file()
     from database.seed import seed
     seed()
-    host, port = '127.0.0.1', 8765
+    host = os.environ.get('HOST', '127.0.0.1')
+    port = int(os.environ.get('PORT', '8765'))
     print(f'Public catalog API: http://{host}:{port}/api/health')
     ThreadingHTTPServer((host,port),CatalogHandler).serve_forever()

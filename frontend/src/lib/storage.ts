@@ -1,5 +1,6 @@
 import { readAuthSession } from '../features/auth/authStorage';
 import type { Flashcard } from '../features/practice/practice';
+import { apiUrl } from './apiBase';
 
 export const BOOKMARK_KEY = 'pg-notebook:bookmarks:v1';
 export const RECENT_KEY = 'pg-notebook:recent:v1';
@@ -51,7 +52,7 @@ export async function fetchUserState(): Promise<RemoteUserState | null> {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), 2000);
   try {
-    const response = await fetch('/api/user-state', {
+    const response = await fetch(apiUrl('/api/user-state'), {
       headers: { Authorization: `Bearer ${session.token}` },
       signal: controller.signal,
       cache: 'no-store',
@@ -74,7 +75,7 @@ export async function saveUserStateRemote(patch: {
   const session = readAuthSession();
   if (!session.user || !session.token) return;
   try {
-    await fetch('/api/user-state', {
+    await fetch(apiUrl('/api/user-state'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

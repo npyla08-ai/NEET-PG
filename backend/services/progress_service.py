@@ -20,7 +20,7 @@ def initialize(path: Path | None = None) -> None:
     with closing(connect(db_path)) as db, db:
         db.execute('''
         CREATE TABLE IF NOT EXISTS study_progress (
-            id TEXT PRIMARY KEY,
+            id TEXT PRIMARY KEY NOT NULL,
             student_key TEXT NOT NULL,
             subject TEXT NOT NULL,
             section_title TEXT NOT NULL DEFAULT '',
@@ -41,7 +41,7 @@ def initialize(path: Path | None = None) -> None:
         ''')
         db.execute('''
         CREATE TABLE IF NOT EXISTS quiz_attempts (
-            id TEXT PRIMARY KEY,
+            id TEXT PRIMARY KEY NOT NULL,
             student_key TEXT NOT NULL,
             subject TEXT NOT NULL,
             subtopic TEXT NOT NULL DEFAULT 'General',
@@ -59,13 +59,14 @@ def initialize(path: Path | None = None) -> None:
         db.execute('CREATE INDEX IF NOT EXISTS idx_quiz_student ON quiz_attempts(student_key, updated_at)')
         db.execute('''
         CREATE TABLE IF NOT EXISTS user_state (
-            student_key TEXT PRIMARY KEY,
+            student_key TEXT PRIMARY KEY NOT NULL,
             bookmarks_json TEXT NOT NULL DEFAULT '[]',
             recent_json TEXT NOT NULL DEFAULT '[]',
             wishlist_json TEXT NOT NULL DEFAULT '[]',
             updated_at TEXT NOT NULL
         )
         ''')
+        db.execute('PRAGMA user_version = 1')
 
 
 def _study_to_dict(row: sqlite3.Row) -> dict:

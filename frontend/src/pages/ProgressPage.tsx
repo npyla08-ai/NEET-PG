@@ -5,8 +5,10 @@ import { readAuthSession } from '../features/auth/authStorage';
 import {
   buildSubjectBreakdown,
   clearStudentProgress,
+  clearSyncWarning,
   fetchAndSyncProgress,
   getActiveStudentKey,
+  getLastSyncWarning,
   readLocalStudentProgress,
   type QuizAttemptRecord,
   type StudentProgressData,
@@ -119,15 +121,26 @@ export function ProgressPage({ onBack, isGuest: isGuestProp, onOpenLogin }: Prop
   const [activeTab, setActiveTab] = useState<'subjects' | 'quizzes'>('subjects');
   const [expandedSubjects, setExpandedSubjects] = useState<Record<string, boolean>>({});
   const [confirmClear, setConfirmClear] = useState(false);
+  const [syncError, setSyncError] = useState<string>(() => getLastSyncWarning());
 
   useEffect(() => {
     if (isGuest) return;
     let active = true;
     fetchAndSyncProgress(studentKey).then((synced) => {
-      if (active) setProgress(synced);
+      if (active) {
+        setProgress(synced);
+        setSyncError(getLastSyncWarning());
+      }
     });
+    const onStorage = () => {
+      if (active) {
+        setProgress(readLocalStudentProgress(studentKey));
+      }
+    };
+    window.addEventListener('storage', onStorage);
     return () => {
       active = false;
+      window.removeEventListener('storage', onStorage);
     };
   }, [studentKey, isGuest]);
 
@@ -172,7 +185,11 @@ export function ProgressPage({ onBack, isGuest: isGuestProp, onOpenLogin }: Prop
     }
     const cleared = await clearStudentProgress(studentKey);
     if (cleared) {
+      clearSyncWarning();
+      setSyncError('');
       setProgress({ studentKey, study: [], quizzes: [] });
+    } else {
+      setSyncError(getLastSyncWarning() || 'Unable to clear server progress right now.');
     }
     setConfirmClear(false);
   }
@@ -207,6 +224,11 @@ export function ProgressPage({ onBack, isGuest: isGuestProp, onOpenLogin }: Prop
       </p>
 
       {/* Top Metrics */}
+      {syncError && (
+        <div className="notice" role="alert" style={{ borderLeftColor: '#dc2626', marginBottom: '16px' }}>
+          <strong>Sync Notice:</strong> {syncError}
+        </div>
+      )}
       <div className="stat-row">
         <div className="stat">
           <strong>{overallAverage !== null ? `${overallAverage}%` : '—'}</strong>

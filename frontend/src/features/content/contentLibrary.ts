@@ -2,7 +2,7 @@ import drafts from './foundationLessons.json';
 import upperLimbDrafts from './upperLimbLessons.json';
 import { catalog, locationFor } from '../../lib/catalog';
 import { lessonPrototypes } from '../learning/prototypeLessons';
-import { lessonDrafts, draftMetadata } from '../learning/lessonDrafts';
+import { getLessonDraft, draftMetadata } from '../learning/lessonDrafts';
 
 export type BedsideScenario = {
   id: string;
@@ -110,7 +110,7 @@ export const contentRecords: ContentRecord[] = catalog.units.map(unit => {
     sessionCount: lesson?.sessions.length ?? pilot?.sessions.length ?? 0,
     candidateCompetencies: lesson?.candidateCompetencies ?? [],
     gaps: lesson?.coverageGaps ?? (pilot ? ['Expand pilot content and obtain qualified medical review.','Validate figures and complete competency mapping.'] : ['Author the full lesson, references and revision material.','Map competencies and obtain medical review.']),
-    referenceCount: lesson?.references.length ?? (pilot ? new Set(pilot.sessions.flatMap(session => (Object.prototype.hasOwnProperty.call(lessonDrafts, session.id) ? lessonDrafts[session.id]?.references : undefined)?.map(ref => ref.url) ?? [])).size : 0),
+    referenceCount: lesson?.references.length ?? (pilot ? new Set(pilot.sessions.flatMap(session => getLessonDraft(unit.id, session.id)?.references.map(ref => ref.url) ?? [])).size : 0),
   };
 });
 export function csvCell(value: string | number) {

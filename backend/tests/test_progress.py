@@ -78,6 +78,55 @@ class ProgressServiceTests(unittest.TestCase):
         self.assertEqual(a_data['quizzes'][0]['percentage'], 60.0)
         self.assertEqual(a_data['quizzes'][1]['percentage'], 90.0)
 
+    def test_completion_preserve_reset_and_clear_isolation(self):
+        progress_service.record_study({
+            'studentKey': 'student-x',
+            'subject': 'Anatomy',
+            'unitId': 'ANAT-S01-C01-U01',
+            'unitTitle': 'Anatomical position',
+            'sessionId': 's1',
+            'sessionTitle': 'Position',
+            'completed': True,
+        }, path=self.db_path)
+        progress_service.record_study({
+            'studentKey': 'student-y',
+            'subject': 'Anatomy',
+            'unitId': 'ANAT-S01-C01-U01',
+            'unitTitle': 'Anatomical position',
+            'sessionId': 's1',
+            'sessionTitle': 'Position',
+            'completed': True,
+        }, path=self.db_path)
+
+        # Visit with omitted completed preserves completion
+        keep = progress_service.record_study({
+            'studentKey': 'student-x',
+            'subject': 'Anatomy',
+            'unitId': 'ANAT-S01-C01-U01',
+            'unitTitle': 'Anatomical position',
+            'sessionId': 's1',
+            'sessionTitle': 'Position',
+        }, path=self.db_path)
+        self.assertTrue(keep['item']['completed'])
+
+        # Explicit completed=False resets completion
+        reset = progress_service.record_study({
+            'studentKey': 'student-x',
+            'subject': 'Anatomy',
+            'unitId': 'ANAT-S01-C01-U01',
+            'unitTitle': 'Anatomical position',
+            'sessionId': 's1',
+            'sessionTitle': 'Position',
+            'completed': False,
+        }, path=self.db_path)
+        self.assertFalse(reset['item']['completed'])
+        self.assertEqual(reset['item']['completedAt'], '')
+
+        # Clearing student-x must not affect student-y
+        progress_service.clear_progress('student-x', path=self.db_path)
+        self.assertEqual(len(progress_service.get_progress('student-x', path=self.db_path)['study']), 0)
+        self.assertEqual(len(progress_service.get_progress('student-y', path=self.db_path)['study']), 1)
+
 
 class HttpProgressTests(unittest.TestCase):
     @classmethod

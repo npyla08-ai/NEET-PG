@@ -24,6 +24,7 @@ export function isQuestion(value: unknown): value is Question {
     && Array.isArray(v.options) && v.options.length === 4 && v.options.every(o => typeof o === 'string') && Number.isInteger(v.answerIndex) && v.answerIndex >= 0 && v.answerIndex < 4;
 }
 import { getActiveStudentKey } from '../progress/progressStorage';
+import { apiUrl } from '../../lib/apiBase';
 
 const WISHLIST = 'pg-notebook:flashcard-wishlist:v1';
 export function wishlistKeyForUser(userKey = getActiveStudentKey()): string {
@@ -44,10 +45,14 @@ export function saveWishlist(cards: Flashcard[], userKey = getActiveStudentKey()
 }
 export async function apiJson(path: string, options?: RequestInit) {
   let response: Response;
-  try { response = await fetch(path, options); }
+  try { response = await fetch(apiUrl(path), options); }
   catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
     throw new Error('Cannot reach the backend. Start the Python server and try again.');
+  }
+  const contentType = response.headers.get('Content-Type') || '';
+  if (!contentType.includes('application/json')) {
+    throw new Error('Backend API is unavailable on this deployment. Configure VITE_API_BASE_URL or start the Python server.');
   }
   let body;
   try { body = await response.json(); } catch { throw new Error('The backend is unavailable. Start the Python server and try again.'); }

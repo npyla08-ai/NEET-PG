@@ -103,3 +103,11 @@ export const lessonDrafts: Readonly<Record<string, DraftSession | undefined>> = 
     references: [{ title: 'SIU School of Medicine — Renal System Study Guide', url: 'https://histology.siu.edu/crr/rnguide.htm' }],
   },
 };
+
+export function getLessonDraft(unitId: string, sessionId: string): DraftSession | undefined {
+  const namespaced = `${unitId}:${sessionId}`;
+  if (Object.prototype.hasOwnProperty.call(lessonDrafts, namespaced)) {
+    return lessonDrafts[namespaced];
+  }
+  return Object.prototype.hasOwnProperty.call(lessonDrafts, sessionId) ? lessonDrafts[sessionId] : undefined;
+}
