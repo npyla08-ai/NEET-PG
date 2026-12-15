@@ -1,0 +1,314 @@
+[
+  {
+    "id": "pronation",
+    "title": "Pronation & supination",
+    "subtitle": "Proximal and distal radioulnar joints",
+    "objective": "Identify the elbow region, forearm muscle groups and bones involved in rotation.",
+    "caution": "The generated forearm is a stylized cutaway. The distal radioulnar joint and individual deep muscles are not unambiguously resolved; avoid treating this as a verified dissection.",
+    "imageFile": "spotter_01_pronation.webp",
+    "targets": [
+      {
+        "pin": "A",
+        "x": 21,
+        "y": 44,
+        "ask": "Which articulation is located near A, adjacent to the proximal radius?",
+        "options": [
+          "Proximal radioulnar joint",
+          "First carpometacarpal joint",
+          "Subtalar joint",
+          "Temporomandibular joint"
+        ],
+        "correct": 0,
+        "detail": "The proximal radioulnar joint is a pivot joint. The radial head rotates within the annular ligament during pronation and supination."
+      },
+      {
+        "pin": "B",
+        "x": 34,
+        "y": 48,
+        "ask": "This proximal anterior forearm area contains which muscle that contributes to pronation?",
+        "options": [
+          "Pronator teres",
+          "Infraspinatus",
+          "Gastrocnemius",
+          "Opponens pollicis"
+        ],
+        "correct": 0,
+        "detail": "Pronator teres is a superficial forearm pronator; pronator quadratus is the major deep pronator near the distal radius and ulna. The specific muscle borders here are illustrative."
+      },
+      {
+        "pin": "C",
+        "x": 60,
+        "y": 58,
+        "ask": "Which two forearm bones form the joints responsible for pronation and supination?",
+        "options": [
+          "Radius and ulna",
+          "Humerus and scapula",
+          "Tibia and fibula",
+          "Carpals and metacarpals"
+        ],
+        "correct": 0,
+        "detail": "Pronation and supination primarily occur at both radioulnar joints. During pronation the radius crosses over the ulna."
+      }
+    ]
+  },
+  {
+    "id": "inversion",
+    "title": "Foot inversion & eversion",
+    "subtitle": "Subtalar and transverse tarsal complexes",
+    "objective": "Identify regions related to hindfoot and midfoot inversion and eversion.",
+    "caution": "The tendons in this generated cutaway are stylized. Do not use it to pinpoint individual tibialis posterior or fibularis tendon insertions without an independently validated reference.",
+    "imageFile": "spotter_02_inversion.webp",
+    "targets": [
+      {
+        "pin": "A",
+        "x": 63,
+        "y": 49,
+        "ask": "Which region near A is an important site of inversion and eversion?",
+        "options": [
+          "Subtalar joint complex",
+          "Humeroulnar joint",
+          "Radiocarpal joint",
+          "Metacarpophalangeal joint"
+        ],
+        "correct": 0,
+        "detail": "Inversion and eversion occur chiefly across the subtalar and transverse tarsal joints, rather than as pure movements of the talocrural ankle hinge."
+      },
+      {
+        "pin": "B",
+        "x": 64,
+        "y": 62,
+        "ask": "Which large hindfoot bone forms the heel and participates in the subtalar joint?",
+        "options": [
+          "Calcaneus",
+          "Cuboid",
+          "Navicular",
+          "Patella"
+        ],
+        "correct": 0,
+        "detail": "The calcaneus articulates superiorly with the talus at the subtalar joint. The pin is in the hindfoot region; fine borders in this render should be verified."
+      },
+      {
+        "pin": "C",
+        "x": 46,
+        "y": 77,
+        "ask": "Movement of the sole toward the midline is termed what?",
+        "options": [
+          "Inversion",
+          "Eversion",
+          "Dorsiflexion",
+          "Plantarflexion"
+        ],
+        "correct": 0,
+        "detail": "Inversion directs the sole medially; tibialis anterior and posterior are important inverters. Eversion directs it laterally; fibularis longus and brevis are important evertors."
+      }
+    ]
+  },
+  {
+    "id": "opposition",
+    "title": "Thumb opposition",
+    "subtitle": "First carpometacarpal saddle joint",
+    "objective": "Identify the thumb base, thenar region, and functional thumb-to-fingertip contact.",
+    "caution": "The model shows a cutaway of the thumb base, but precise thenar muscle boundaries and bony geometry cannot be validated from this generated image. The fingertip contact should not be used as proof of full little-finger opposition.",
+    "imageFile": "spotter_03_opposition.webp",
+    "targets": [
+      {
+        "pin": "A",
+        "x": 34,
+        "y": 49,
+        "ask": "Which muscle group occupies the fleshy region at the base of the thumb near A?",
+        "options": [
+          "Thenar muscles",
+          "Hypothenar muscles",
+          "Interossei of the foot",
+          "Hamstrings"
+        ],
+        "correct": 0,
+        "detail": "The thenar group includes opponens pollicis, abductor pollicis brevis and flexor pollicis brevis. Some muscles are deep and should not be individually pinpointed here."
+      },
+      {
+        "pin": "B",
+        "x": 35,
+        "y": 36,
+        "ask": "Which joint at the thumb base produces the crucial rotation component of opposition?",
+        "options": [
+          "First carpometacarpal joint",
+          "Distal radioulnar joint",
+          "Humeroulnar joint",
+          "Second metatarsophalangeal joint"
+        ],
+        "correct": 0,
+        "detail": "The trapeziometacarpal (first CMC) saddle joint permits combined movements including abduction, flexion and axial rotation of the first metacarpal."
+      },
+      {
+        "pin": "C",
+        "x": 61,
+        "y": 44,
+        "ask": "What functional action is demonstrated by thumb-to-fingertip contact near C?",
+        "options": [
+          "Opposition",
+          "Forearm supination",
+          "Elbow extension",
+          "Scapular elevation"
+        ],
+        "correct": 0,
+        "detail": "Opposition enables the thumb pulp to meet a finger pulp. A thumb-to-little-finger touch illustrates a large opposition excursion; this image alone does not verify which finger is contacted."
+      }
+    ]
+  },
+  {
+    "id": "jaw_open",
+    "title": "Mandibular elevation & depression",
+    "subtitle": "Temporomandibular joint · Mouth opening",
+    "objective": "Identify the superficial muscles of mastication and TMJ region.",
+    "caution": "The condyle and disc are partly obscured by a generated cutaway. A still image cannot establish the exact rotation-to-translation transition during opening.",
+    "imageFile": "spotter_04_jaw_open.webp",
+    "targets": [
+      {
+        "pin": "A",
+        "x": 49,
+        "y": 28,
+        "ask": "Which broad fan-shaped muscle above the zygomatic arch is marked A?",
+        "options": [
+          "Temporalis",
+          "Masseter",
+          "Serratus anterior",
+          "Pronator quadratus"
+        ],
+        "correct": 0,
+        "detail": "Temporalis elevates the mandible; its posterior fibers also contribute to retrusion."
+      },
+      {
+        "pin": "B",
+        "x": 54,
+        "y": 65,
+        "ask": "Which powerful mandibular elevator lies over the lateral ramus near B?",
+        "options": [
+          "Masseter",
+          "Supinator",
+          "Tibialis posterior",
+          "Biceps brachii"
+        ],
+        "correct": 0,
+        "detail": "Masseter elevates the mandible along with temporalis and medial pterygoid."
+      },
+      {
+        "pin": "C",
+        "x": 47,
+        "y": 50,
+        "ask": "Which joint controls mandibular opening and closing near C?",
+        "options": [
+          "Temporomandibular joint",
+          "Atlantoaxial joint",
+          "Acromioclavicular joint",
+          "Subtalar joint"
+        ],
+        "correct": 0,
+        "detail": "The TMJ uses rotation, particularly early in opening, and translation during larger opening."
+      }
+    ]
+  },
+  {
+    "id": "jaw_protrude",
+    "title": "Mandibular protrusion & retrusion",
+    "subtitle": "TMJ · Translational jaw movement",
+    "objective": "Recognize the deep muscle region and mandible structures contributing to protrusion.",
+    "caution": "This AI-generated deep jaw cutaway has uncertain muscle orientations and joint proportions. Pins therefore target broad regions, not asserted individual pterygoid bellies or articular-disc margins.",
+    "imageFile": "spotter_05_jaw_protrude.webp",
+    "targets": [
+      {
+        "pin": "A",
+        "x": 23,
+        "y": 32,
+        "ask": "What joint region is shown just anterior to the ear near A?",
+        "options": [
+          "Temporomandibular joint",
+          "Sternoclavicular joint",
+          "Radioulnar joint",
+          "Talonavicular joint"
+        ],
+        "correct": 0,
+        "detail": "Protrusion involves anterior translation of the mandibular condyles relative to the temporal bones."
+      },
+      {
+        "pin": "B",
+        "x": 34,
+        "y": 36,
+        "ask": "Which deep muscle is the main protractor of the mandible, represented in this region?",
+        "options": [
+          "Lateral pterygoid",
+          "Infraspinatus",
+          "Brachialis",
+          "Tibialis anterior"
+        ],
+        "correct": 0,
+        "detail": "Bilateral lateral pterygoid action advances the mandible; the image is illustrative rather than an independently validated rendering of the exact muscle attachments."
+      },
+      {
+        "pin": "C",
+        "x": 38,
+        "y": 65,
+        "ask": "What bone forms the lower jaw visible at C?",
+        "options": [
+          "Mandible",
+          "Maxilla",
+          "Zygomatic bone",
+          "Temporal bone"
+        ],
+        "correct": 0,
+        "detail": "The mandible moves forward during protrusion and backward toward neutral during retrusion, with contributions from posterior temporalis during retrusion."
+      }
+    ]
+  },
+  {
+    "id": "scapula",
+    "title": "Scapular protraction & winging",
+    "subtitle": "Scapulothoracic gliding and serratus anterior",
+    "objective": "Locate scapular landmarks and explain the relationship between serratus anterior and medial winging.",
+    "caution": "The generated image is a stylized anatomical cutaway. Medial scapular winging and the exact anterior attachment of serratus anterior cannot be verified from this single still.",
+    "imageFile": "spotter_06_scapula.webp",
+    "targets": [
+      {
+        "pin": "A",
+        "x": 45,
+        "y": 48,
+        "ask": "Which broad triangular bone occupies the central marked region?",
+        "options": [
+          "Scapula",
+          "Sternum",
+          "Sacrum",
+          "Humerus"
+        ],
+        "correct": 0,
+        "detail": "The scapula moves around the rib cage during protraction and upward rotation. The scapulothoracic interface is a functional gliding articulation."
+      },
+      {
+        "pin": "B",
+        "x": 27,
+        "y": 30,
+        "ask": "Which broad superficial upper-back muscle is represented near B?",
+        "options": [
+          "Trapezius",
+          "Pronator teres",
+          "Opponens pollicis",
+          "Temporalis"
+        ],
+        "correct": 0,
+        "detail": "Trapezius stabilizes and rotates the scapula; it is not the principal scapular protractor."
+      },
+      {
+        "pin": "C",
+        "x": 52,
+        "y": 75,
+        "ask": "Which muscle is primarily responsible for scapular protraction and prevention of medial winging?",
+        "options": [
+          "Serratus anterior",
+          "Biceps brachii",
+          "Masseter",
+          "Tibialis posterior"
+        ],
+        "correct": 0,
+        "detail": "Serratus anterior, supplied by the long thoracic nerve (C5–C7), holds the scapula against the thoracic wall. Weakness produces medial winging. This is an action question, not a claim that the full muscle is visibly isolated."
+      }
+    ]
+  }
+]

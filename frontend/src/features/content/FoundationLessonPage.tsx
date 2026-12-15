@@ -9,6 +9,7 @@ import { StandardPositionInteractiveLab } from './StandardPositionInteractiveLab
 import { SagittalPlaneInteractiveLab } from './SagittalPlaneInteractiveLab';
 import { NeuraxisInteractiveLab } from './NeuraxisInteractiveLab';
 import { JointMovementsInteractiveLab } from './JointMovementsInteractiveLab';
+import { SpecialCompoundInteractiveLab } from './SpecialCompoundInteractiveLab';
 import { LessonSpotterLab } from './LessonSpotterLab';
 import { GeneralAnatomyU01SpotterLab, U01_TOTAL_SPOTTERS_COUNT } from './GeneralAnatomyU01SpotterLab';
 import { JointMovementsSpotterLab, U02_TOTAL_SPOTTERS_COUNT } from './JointMovementsSpotterLab';
@@ -394,7 +395,10 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
                   {current.id === 'ANAT-S01-C01-U01-s2' && <SagittalPlaneInteractiveLab />}
                   {current.id === 'ANAT-S01-C01-U01-s3' && <NeuraxisInteractiveLab />}
                   {current.id === 'ANAT-S01-C01-U02-s1' && <JointMovementsInteractiveLab />}
-                  {lesson.unitId.startsWith('ANAT-S01-') && current.id !== 'ANAT-S01-C01-U02-s1' && (
+                  {current.id === 'ANAT-S01-C01-U02-s2' && <SpecialCompoundInteractiveLab />}
+                  {lesson.unitId.startsWith('ANAT-S01-') &&
+                    current.id !== 'ANAT-S01-C01-U02-s1' &&
+                    current.id !== 'ANAT-S01-C01-U02-s2' && (
                     <GeneralAnatomyVisual unitId={lesson.unitId} sessionId={current.id} />
                   )}
                 </>
@@ -447,6 +451,7 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
               <JointMovementsSpotterLab
                 unitId={lesson.unitId}
                 unitTitle={lesson.title}
+                sessionId={current.id}
                 spotterSet={lesson.spotterSet}
               />
             </section>
