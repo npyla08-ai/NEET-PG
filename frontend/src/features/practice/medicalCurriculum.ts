@@ -24,27 +24,30 @@ export const NEET_PG_SUBJECTS = [
 
 export type NeetPgSubject = typeof NEET_PG_SUBJECTS[number];
 
-// Grouped anatomy curriculum derived from official syllabus
+// Grouped anatomy curriculum derived from the unverified planning catalog (`anatomy-plan.json`).
 export type AnatomySectionGroup = {
   sectionId: string;
   sectionTitle: string;
   units: Array<{ id: string; title: string }>;
 };
 
-export const ANATOMY_GROUPS: AnatomySectionGroup[] = catalog.sections.map(section => {
-  const chapterIds = new Set(section.chapterIds);
-  const units = catalog.units
-    .filter(u => chapterIds.has(u.chapterId))
-    .map(u => ({ id: u.id, title: u.title }));
-  return {
+const unitsByChapter = new Map<string, Array<{ id: string; title: string }>>();
+for (const u of catalog.units) {
+  const list = unitsByChapter.get(u.chapterId) ?? [];
+  list.push({ id: u.id, title: u.title });
+  unitsByChapter.set(u.chapterId, list);
+}
+
+export const ANATOMY_GROUPS: AnatomySectionGroup[] = catalog.sections
+  .map(section => ({
     sectionId: section.id,
     sectionTitle: section.title,
-    units,
-  };
-});
+    units: section.chapterIds.flatMap(chapterId => unitsByChapter.get(chapterId) ?? []),
+  }))
+  .filter(group => group.units.length > 0);
 
 // Curated high-yield NEET-PG subtopics for other subjects
-export const HIGH_YIELD_SUBJECT_MODULES: Record<string, string[]> = {
+const HIGH_YIELD_MODULES_MAP = {
   Physiology: [
     'General & Cellular Physiology',
     'Nerve & Muscle Physiology',
@@ -57,7 +60,7 @@ export const HIGH_YIELD_SUBJECT_MODULES: Record<string, string[]> = {
   ],
   Biochemistry: [
     'Enzymes & Enzyme Kinetics',
-    'Carbohydrate Metabolism & Glycolysis/Kreb Cycle',
+    'Carbohydrate Metabolism & Glycolysis/Krebs Cycle',
     'Lipid Metabolism, Ketogenesis & Lipoproteins',
     'Amino Acid & Protein Metabolism',
     'Molecular Biology, DNA Replication & Transcription',
@@ -114,7 +117,7 @@ export const HIGH_YIELD_SUBJECT_MODULES: Record<string, string[]> = {
   ],
   ENT: [
     'Diseases of the External & Middle Ear',
-    'Otosclerosis, Meniere Disease & Sensorineural Hearing Loss',
+    "Otosclerosis, Ménière's Disease & Sensorineural Hearing Loss",
     'Diseases of the Nose & Paranasal Sinuses (Sinusitis, Polyps)',
     'Epistaxis & Nasopharyngeal Carcinoma',
     'Diseases of the Pharynx & Tonsillitis',
@@ -177,7 +180,7 @@ export const HIGH_YIELD_SUBJECT_MODULES: Record<string, string[]> = {
     'Pediatric Fractures & Epiphyseal Injuries (Salter-Harris)',
     'Infections of Bone & Joint: Osteomyelitis & Septic Arthritis',
     'Bone Tumors: Benign & Malignant Lesions',
-    'Spinal Disorders: TB Spine (Pott Disease) & Disc Prolapse',
+    "Spinal Disorders: TB Spine (Pott's Disease) & Disc Prolapse",
   ],
   Dermatology: [
     'Psoriasis, Lichen Planus & Papulosquamous Disorders',
@@ -211,4 +214,6 @@ export const HIGH_YIELD_SUBJECT_MODULES: Record<string, string[]> = {
     'Spinal & Epidural Anesthesia Techniques & Complications',
     'Cardiopulmonary Resuscitation: BLS & ACLS Guidelines',
   ],
-};
+} satisfies Record<Exclude<NeetPgSubject, 'Anatomy'>, string[]>;
+
+export const HIGH_YIELD_SUBJECT_MODULES: Record<string, string[]> = HIGH_YIELD_MODULES_MAP;

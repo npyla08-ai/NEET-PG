@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { apiUrl } from '../../lib/apiBase';
 import { GuestLockCard } from '../../components/GuestLockNotice';
 import {
   fetchAudioOverview,
@@ -234,7 +235,7 @@ export function AudioOverviewPanel({
                 ref={audioRef}
                 controls
                 className="audio-html-player"
-                src={`${record.audioUrl}?v=${audioTick}`}
+                src={apiUrl(`${record.audioUrl}?v=${audioTick}`)}
               >
                 Your browser does not support audio playback.
               </audio>

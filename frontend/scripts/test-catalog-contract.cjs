@@ -13,13 +13,18 @@ const exportsObject = {};
 let fetchImpl;
 const context = {
   exports: exportsObject,
-  require(specifier) { if (specifier === '../data/anatomy-plan.json') return bundled; throw Error(`Unexpected import ${specifier}`); },
+  require(specifier) {
+    if (specifier === '../data/anatomy-plan.json') return bundled;
+    if (specifier === '../features/auth/authStorage') return { readAuthSession: () => ({ token: '' }) };
+    if (specifier === '../lib/apiBase') return { API_PREFIX: '/api', apiUrl: p => p };
+    throw Error(`Unexpected import ${specifier}`);
+  },
   fetch: (...args) => fetchImpl(...args),
   AbortController,
   Error,
 };
 vm.runInNewContext(compiled.outputText, context, {filename: 'catalogApi.cjs'});
-const {validateCatalog, fetchCatalog} = exportsObject;
+const {API_PREFIX, validateCatalog, fetchCatalog} = exportsObject;
 function copy() { return structuredClone(bundled); }
 (async () => {
   let checks = 0;
@@ -31,10 +36,14 @@ function copy() { return structuredClone(bundled); }
   sample = copy(); sample.units[0].status = 'medically-approved'; check(validateCatalog(sample), false, 'Never accept unreviewed content as approved');
   sample = copy(); sample.sections[0].chapterIds = ['missing-chapter']; check(validateCatalog(sample), false, 'Reject missing section links');
   let requestedUrl;
-  fetchImpl = async url => {requestedUrl = url; return {ok:true,json:async()=>copy()};};
-  const catalog = await fetchCatalog();
-  check(catalog.units.length, 293, 'API catalog accepted');
-  check(requestedUrl, '/api/catalog', 'Use same-origin API path');
+  let requestedOptions;
+  fetchImpl = async (url, options) => {requestedUrl = url; requestedOptions = options; return {ok:true,json:async()=>copy()};};
+  const controller = new AbortController();
+  const catalog = await fetchCatalog(controller.signal);
+  check(catalog.units.length, bundled.units.length, 'API catalog accepted');
+  check(requestedUrl, `${API_PREFIX}/catalog`, 'Use same-origin API path');
+  check(requestedOptions?.cache, 'no-store', 'Catalog fetch disables caching');
+  check(requestedOptions?.signal, controller.signal, 'Catalog fetch forwards AbortSignal');
   fetchImpl = async () => ({ok:false,status:503});
   await assert.rejects(fetchCatalog(), /503/); checks++;
   fetchImpl = async () => ({ok:true,json:async()=>({sections:[],chapters:[],units:[]})});

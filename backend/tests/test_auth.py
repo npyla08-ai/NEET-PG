@@ -124,6 +124,32 @@ class AuthServiceTests(unittest.TestCase):
         logged = auth_service.login({'email': 'rohan.new@example.com', 'password': 'newpassword99'}, path=self.db_path)
         self.assertEqual(logged['user']['name'], 'Rohan Kumar Mehta')
 
+    def test_password_max_length_and_expired_session_cleanup(self):
+        with self.assertRaises(auth_service.AuthError) as ctx:
+            auth_service.register({
+                'email': 'longpw@example.com',
+                'password': 'a' * 257,
+                'name': 'Long PW',
+                'role': 'student',
+            }, path=self.db_path)
+        self.assertEqual(ctx.exception.status, 400)
+
+        user = auth_service.register({
+            'email': 'cleanup@example.com',
+            'password': 'validpassword',
+            'name': 'Cleanup User',
+            'role': 'student',
+        }, path=self.db_path)
+        with auth_service.connect(self.db_path) as db, db:
+            db.execute(
+                "INSERT INTO sessions (token, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)",
+                ('expired-tok', user['user']['id'], '2020-01-01T00:00:00+00:00', '2020-01-02T00:00:00+00:00'),
+            )
+        auth_service.login({'email': 'cleanup@example.com', 'password': 'validpassword'}, path=self.db_path)
+        with auth_service.connect(self.db_path) as db:
+            row = db.execute("SELECT token FROM sessions WHERE token = 'expired-tok'").fetchone()
+            self.assertIsNone(row)
+
 
 class HttpAuthApiTests(unittest.TestCase):
     @classmethod

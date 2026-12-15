@@ -1,7 +1,16 @@
 import type { LearningSession } from './prototypeLessons';
-import { lessonDrafts } from './lessonDrafts';
-export function RevisionPane({ session }: { session: LearningSession }) {
-  const draft = lessonDrafts[session.id];
+import { getLessonDraft } from './lessonDrafts';
+export function RevisionPane({ session, unitId = '' }: { session: LearningSession; unitId?: string }) {
+  const draft = getLessonDraft(unitId, session.id);
+  if (!draft) {
+    return (
+      <section className="learning-pane" aria-labelledby="revision-pane-title">
+        <div className="eyebrow">QUICK REVISION · EDITORIAL DRAFT</div>
+        <h2 id="revision-pane-title">{session.heading}</h2>
+        <p className="draft-status">Revision recall points for this session are not available yet.</p>
+      </section>
+    );
+  }
   return <section className="learning-pane" aria-labelledby="revision-pane-title">
     <div className="eyebrow">QUICK REVISION · EDITORIAL DRAFT</div>
     <h2 id="revision-pane-title">{session.heading}</h2>

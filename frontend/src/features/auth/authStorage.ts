@@ -1,5 +1,6 @@
 import { saveReviewerProfile } from '../review/medicalValidationStorage';
 import { migrateLocalProgressKey } from '../progress/progressStorage';
+import { apiUrl } from '../../lib/apiBase';
 
 export const AUTH_SESSION_KEY = 'pg-notebook:auth-session:v1';
 export const LOCAL_USERS_KEY = 'pg-notebook:local-users:v1';
@@ -95,7 +96,7 @@ export async function signOutAuth(): Promise<AuthSession> {
   const current = readAuthSession();
   if (current.token && current.storageMode === 'sqlite') {
     try {
-      await fetch('/api/auth/logout', {
+      await fetch(apiUrl('/api/auth/logout'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -117,21 +118,87 @@ export async function signOutAuth(): Promise<AuthSession> {
   return next;
 }
 
-async function hashLocalPassword(password: string, salt: string): Promise<string> {
-  const input = `${salt}:${password}`;
-  if (typeof crypto !== 'undefined' && crypto.subtle) {
-    const bytes = new TextEncoder().encode(input);
-    const digest = await crypto.subtle.digest('SHA-256', bytes);
-    return Array.from(new Uint8Array(digest))
-      .map((b) => b.toString(16).padStart(2, '0'))
-      .join('');
+function bytesToHex(bytes: Uint8Array): string {
+  return Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+function hexToBytes(hex: string): Uint8Array {
+  const clean = hex.length % 2 === 0 ? hex : `0${hex}`;
+  const out = new Uint8Array(clean.length / 2);
+  for (let i = 0; i < out.length; i++) {
+    out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
   }
-  // Fallback deterministic digest when SubtleCrypto is unavailable
-  let acc = 0;
-  for (let i = 0; i < input.length; i += 1) {
-    acc = (acc * 31 + input.charCodeAt(i)) >>> 0;
+  return out;
+}
+
+function constantTimeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   }
-  return acc.toString(16);
+  return diff === 0;
+}
+
+const LOCAL_PBKDF2_ITERATIONS = 100_000;
+
+async function hashLocalPassword(password: string, existingSaltHex?: string): Promise<{ hash: string; salt: string }> {
+  if (typeof crypto === 'undefined' || !crypto.subtle) {
+    throw new Error('Secure Web Crypto API is required for browser-local password authentication.');
+  }
+  const saltBytes = existingSaltHex ? hexToBytes(existingSaltHex) : crypto.getRandomValues(new Uint8Array(16));
+  const salt = bytesToHex(saltBytes);
+  const keyMaterial = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(password),
+    'PBKDF2',
+    false,
+    ['deriveBits']
+  );
+  const derived = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt: saltBytes.buffer as ArrayBuffer, iterations: LOCAL_PBKDF2_ITERATIONS, hash: 'SHA-256' },
+    keyMaterial,
+    256
+  );
+  const hashHex = bytesToHex(new Uint8Array(derived));
+  return { hash: `pbkdf2$${LOCAL_PBKDF2_ITERATIONS}$${salt}$${hashHex}`, salt };
+}
+
+async function verifyLocalPassword(password: string, storedHash: string, legacySalt: string): Promise<{ valid: boolean; needsUpgrade: boolean }> {
+  if (typeof crypto === 'undefined' || !crypto.subtle) {
+    return { valid: false, needsUpgrade: false };
+  }
+  if (storedHash.startsWith('pbkdf2$')) {
+    const parts = storedHash.split('$');
+    if (parts.length !== 4) return { valid: false, needsUpgrade: false };
+    const iterations = Number(parts[1]);
+    const saltHex = parts[2];
+    const expectedHex = parts[3];
+    if (!Number.isFinite(iterations) || iterations < 10_000 || !saltHex || !expectedHex) {
+      return { valid: false, needsUpgrade: false };
+    }
+    const saltBytes = hexToBytes(saltHex);
+    const keyMaterial = await crypto.subtle.importKey(
+      'raw',
+      new TextEncoder().encode(password),
+      'PBKDF2',
+      false,
+      ['deriveBits']
+    );
+    const derived = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', salt: saltBytes.buffer as ArrayBuffer, iterations, hash: 'SHA-256' },
+      keyMaterial,
+      256
+    );
+    const candidateHex = bytesToHex(new Uint8Array(derived));
+    return { valid: constantTimeEqual(candidateHex, expectedHex), needsUpgrade: iterations < LOCAL_PBKDF2_ITERATIONS };
+  }
+  // Legacy SHA-256 verification path (auto-upgraded to PBKDF2 on sign-in)
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${legacySalt}:${password}`));
+  const legacyHex = bytesToHex(new Uint8Array(digest));
+  return { valid: constantTimeEqual(legacyHex, storedHash), needsUpgrade: true };
 }
 
 function readLocalUsers(): LocalStoredUser[] {
@@ -153,15 +220,15 @@ function saveLocalUsers(users: LocalStoredUser[]): void {
   }
 }
 
-async function mirrorUserLocally(user: AuthUser, password: string): Promise<void> {
+async function saveLocalAccountRecord(user: AuthUser, password: string): Promise<void> {
   const email = user.email.trim().toLowerCase();
-  const passwordHash = await hashLocalPassword(password, email);
+  const { hash, salt } = await hashLocalPassword(password);
   const users = readLocalUsers().filter((u) => u.email.toLowerCase() !== email);
   users.push({
     ...user,
     email,
-    passwordHash,
-    passwordSalt: email,
+    passwordHash: hash,
+    passwordSalt: salt,
     createdAt: new Date().toISOString(),
   });
   saveLocalUsers(users);
@@ -174,7 +241,7 @@ async function postAuthApi(
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), 2500);
   try {
-    const response = await fetch(endpoint, {
+    const response = await fetch(apiUrl(endpoint), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -234,7 +301,12 @@ export async function registerAccount(params: {
   });
 
   if (apiResult.ok) {
-    await mirrorUserLocally(apiResult.user, params.password);
+    const prevLocal = readLocalUsers().find((u) => u.email.toLowerCase() === email);
+    if (prevLocal?.id && prevLocal.id !== apiResult.user.id) {
+      migrateLocalProgressKey(prevLocal.id, apiResult.user.id);
+    }
+    // Do not persist password hashes for backend-authenticated accounts in browser storage.
+    saveLocalUsers(readLocalUsers().filter((u) => u.email.toLowerCase() !== email));
     const session: AuthSession = {
       hasEntered: true,
       isGuest: false,
@@ -264,7 +336,7 @@ export async function registerAccount(params: {
     title,
     specialty,
   };
-  await mirrorUserLocally(newUser, params.password);
+  await saveLocalAccountRecord(newUser, params.password);
   const session: AuthSession = {
     hasEntered: true,
     isGuest: false,
@@ -295,7 +367,12 @@ export async function signInAccount(params: {
   });
 
   if (apiResult.ok) {
-    await mirrorUserLocally(apiResult.user, params.password);
+    const prevLocal = readLocalUsers().find((u) => u.email.toLowerCase() === email);
+    if (prevLocal?.id && prevLocal.id !== apiResult.user.id) {
+      migrateLocalProgressKey(prevLocal.id, apiResult.user.id);
+    }
+    // Do not persist password hashes for backend-authenticated accounts in browser storage.
+    saveLocalUsers(readLocalUsers().filter((u) => u.email.toLowerCase() !== email));
     const session: AuthSession = {
       hasEntered: true,
       isGuest: false,
@@ -314,10 +391,15 @@ export async function signInAccount(params: {
   // Fallback to browser-local sign-in when backend is offline
   const users = readLocalUsers();
   const match = users.find((u) => u.email.toLowerCase() === email);
-  const salt = match?.passwordSalt || email;
-  const candidateHash = await hashLocalPassword(params.password, salt);
-  if (!match || match.passwordHash !== candidateHash) {
+  if (!match) {
     throw new Error('Invalid email or password.');
+  }
+  const verified = await verifyLocalPassword(params.password, match.passwordHash, match.passwordSalt || email);
+  if (!verified.valid) {
+    throw new Error('Invalid email or password.');
+  }
+  if (verified.needsUpgrade) {
+    await saveLocalAccountRecord(match, params.password);
   }
   if (match.role !== params.role) {
     const label = match.role === 'faculty' ? 'Medical Reviewer / Faculty' : 'Student';
@@ -376,7 +458,7 @@ export async function updateAccountCredentials(params: {
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 3000);
     try {
-      const response = await fetch('/api/auth/update', {
+      const response = await fetch(apiUrl('/api/auth/update'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -400,20 +482,8 @@ export async function updateAccountCredentials(params: {
           const users = readLocalUsers();
           const idx = users.findIndex((u) => u.email.toLowerCase() === oldEmail);
           if (idx >= 0) {
-            const existing = users[idx];
-            const nextSalt = params.newPassword ? body.user.email : existing.passwordSalt || oldEmail;
-            const nextHash = params.newPassword
-              ? await hashLocalPassword(params.newPassword, nextSalt)
-              : existing.passwordHash;
-            users[idx] = {
-              ...existing,
-              ...body.user,
-              passwordHash: nextHash,
-              passwordSalt: nextSalt,
-            };
-            saveLocalUsers(users);
-          } else if (params.newPassword) {
-            await mirrorUserLocally(body.user, params.newPassword);
+            // Do not keep redundant password hashes for server-backed accounts.
+            saveLocalUsers(users.filter((u) => u.email.toLowerCase() !== oldEmail));
           }
           if (oldEmail !== body.user.email.toLowerCase()) {
             migrateLocalProgressKey(oldEmail, body.user.email);
@@ -444,17 +514,22 @@ export async function updateAccountCredentials(params: {
   }
 
   let nextHash = idx >= 0 ? users[idx].passwordHash : '';
-  let nextSalt = idx >= 0 ? users[idx].passwordSalt || oldEmail : oldEmail;
+  let nextSalt = idx >= 0 ? users[idx].passwordSalt || oldEmail : '';
 
   if (params.newPassword) {
     if (idx >= 0) {
-      const checkHash = await hashLocalPassword(params.currentPassword || '', nextSalt);
-      if (checkHash !== users[idx].passwordHash) {
+      const check = await verifyLocalPassword(
+        params.currentPassword || '',
+        users[idx].passwordHash,
+        users[idx].passwordSalt || oldEmail
+      );
+      if (!check.valid) {
         throw new Error('Current password is incorrect.');
       }
     }
-    nextSalt = nextEmail;
-    nextHash = await hashLocalPassword(params.newPassword, nextSalt);
+    const hashed = await hashLocalPassword(params.newPassword);
+    nextSalt = hashed.salt;
+    nextHash = hashed.hash;
   }
 
   const updatedUser: AuthUser = {

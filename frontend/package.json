@@ -5,12 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test:data": "node scripts/verify-content.mjs",
     "test:contract": "node scripts/test-catalog-contract.cjs",
     "test:live": "node scripts/check-live-app.mjs",
     "test:phase2": "node scripts/test-learning-position.mjs && node scripts/test-practice.mjs && node scripts/test-practice-feedback.mjs && node scripts/test-lab-sync.mjs && node scripts/check-learning-prototypes.mjs && node scripts/test-lesson-content.mjs",
+    "test:progress": "node scripts/test-progress-regression.mjs",
     "test:phase3": "python3 ../scripts/audit_phase3.py --check && python3 -m unittest discover -s ../content/tests -v"
   },
   "dependencies": {

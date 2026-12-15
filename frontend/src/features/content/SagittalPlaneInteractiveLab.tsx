@@ -6,9 +6,8 @@ type FocusPreset = {
   key: FocusKey;
   buttonLabel: string;
   t: number;
-  scale: number;
-  x: number;
-  y: number;
+  originX: number;
+  originY: number;
   title: string;
   text: string;
   rule: string;
@@ -19,9 +18,8 @@ const FOCUS_PRESETS: FocusPreset[] = [
     key: 'overview',
     buttonLabel: 'Full animation overview',
     t: 0,
-    scale: 1,
-    x: 0,
-    y: 0,
+    originX: 50,
+    originY: 50,
     title: 'Complete orientation',
     text: 'Watch how the anatomical plane appears, then how the axis and example movement are introduced.',
     rule: 'Plane and axis are different geometric concepts',
@@ -30,9 +28,8 @@ const FOCUS_PRESETS: FocusPreset[] = [
     key: 'plane',
     buttonLabel: '1 · Sagittal plane',
     t: 2.2,
-    scale: 1.35,
-    x: -8,
-    y: 5,
+    originX: 56,
+    originY: 42,
     title: 'Midsagittal plane',
     text: 'A vertical anteroposterior sheet passes through the median line and divides the body into equal right and left halves.',
     rule: 'Sagittal plane: front–back + vertical dimensions',
@@ -41,9 +38,8 @@ const FOCUS_PRESETS: FocusPreset[] = [
     key: 'axis',
     buttonLabel: '2 · Mediolateral axis',
     t: 4.0,
-    scale: 1.65,
-    x: -7,
-    y: 12,
+    originX: 56,
+    originY: 36,
     title: 'Mediolateral (transverse) axis',
     text: 'The horizontal line across the body illustrates the side-to-side direction of the axis perpendicular to the sagittal plane.',
     rule: 'Axis direction = left–right',
@@ -52,9 +48,8 @@ const FOCUS_PRESETS: FocusPreset[] = [
     key: 'movement',
     buttonLabel: '3 · Shoulder flexion',
     t: 6.5,
-    scale: 1.7,
-    x: -12,
-    y: 14,
+    originX: 60,
+    originY: 34,
     title: 'Shoulder flexion',
     text: 'The arm moves anteriorly in an example of motion in the sagittal plane. The relevant joint rotation is around a mediolateral axis.',
     rule: 'Movement IN the plane, AROUND its perpendicular axis',
@@ -74,7 +69,7 @@ function formatTime(seconds: number): string {
 
 export function SagittalPlaneInteractiveLab() {
   const [focused, setFocused] = useState<FocusKey>('overview');
-  const [overrideScale, setOverrideScale] = useState<number | null>(null);
+  const [scale, setScale] = useState<number>(1);
   const [currentTime, setCurrentTime] = useState<number>(0);
   const [duration, setDuration] = useState<number>(7.93);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
@@ -85,12 +80,13 @@ export function SagittalPlaneInteractiveLab() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const preset = FOCUS_PRESETS.find((p) => p.key === focused) ?? FOCUS_PRESETS[0];
-  const scale = overrideScale ?? preset.scale;
 
   function selectFocus(key: FocusKey) {
     const next = FOCUS_PRESETS.find((p) => p.key === key) ?? FOCUS_PRESETS[0];
     setFocused(key);
-    setOverrideScale(null);
+    if (key === 'overview') {
+      setScale(1);
+    }
     setCurrentTime(next.t);
     if (videoRef.current) {
       videoRef.current.currentTime = next.t;
@@ -144,7 +140,7 @@ export function SagittalPlaneInteractiveLab() {
           </span>
           <h3>Sagittal Plane &amp; Mediolateral Axis</h3>
           <p className="muted">
-            Explore the vertical sagittal sheet, its perpendicular mediolateral axis, and anterior shoulder flexion in motion. Select a concept to seek and focus the clip automatically.
+            Explore the vertical sagittal sheet, its perpendicular mediolateral axis, and anterior shoulder flexion in motion. Select a concept to seek the clip; use Manual zoom whenever you want to zoom in.
           </p>
         </div>
         <span className="badge-soft">Google Flow Clip · Sagittal</span>
@@ -161,8 +157,8 @@ export function SagittalPlaneInteractiveLab() {
             <div
               className="sp-video-frame"
               style={{
-                transformOrigin: 'center center',
-                transform: `translate(${preset.x}%, ${preset.y}%) scale(${scale})`,
+                transformOrigin: scale <= 1 ? '50% 50%' : `${preset.originX}% ${preset.originY}%`,
+                transform: `scale(${scale})`,
               }}
             >
               <video
@@ -238,7 +234,7 @@ export function SagittalPlaneInteractiveLab() {
                 max={2.5}
                 step={0.1}
                 value={Math.max(1, Math.min(2.5, scale))}
-                onChange={(e) => setOverrideScale(Number(e.target.value))}
+                onChange={(e) => setScale(Number(e.target.value))}
               />
               <span className="sp-zoom-value">{scale.toFixed(1)}×</span>
               <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
@@ -260,7 +256,7 @@ export function SagittalPlaneInteractiveLab() {
         <aside className="sp-lab-side" aria-label="Explore sagittal plane and axis concepts">
           <h4>Explore a concept</h4>
           <p className="muted" style={{ margin: '4px 0 12px', fontSize: '13px' }}>
-            Choose a concept to focus the animation onto the plane, axis, or flexion arc.
+            Choose a concept to seek the animation onto the plane, axis, or flexion arc. Use Manual zoom to zoom in.
           </p>
           <div className="sg-choices-col">
             {FOCUS_PRESETS.map((item) => (

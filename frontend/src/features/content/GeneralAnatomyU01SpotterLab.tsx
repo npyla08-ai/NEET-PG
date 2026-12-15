@@ -324,45 +324,45 @@ export function GeneralAnatomyU01SpotterLab({
   const [t3aDone, setT3aDone] = useState<Set<string>>(() => new Set());
   const [t3aRevealed, setT3aRevealed] = useState(false);
 
-  const [scale, setScale] = useState<number>(T1_STANDARD_POSITION_SPOTTERS[0].zoom);
-  const [viewX, setViewX] = useState<number>(() =>
-    clamp((50 - T1_STANDARD_POSITION_SPOTTERS[0].x) * (T1_STANDARD_POSITION_SPOTTERS[0].zoom - 1), -38, 38),
-  );
-  const [viewY, setViewY] = useState<number>(() =>
-    clamp((50 - T1_STANDARD_POSITION_SPOTTERS[0].y) * (T1_STANDARD_POSITION_SPOTTERS[0].zoom - 1), -33, 33),
-  );
-  const [t3aFocus, setT3aFocus] = useState<{ x: number; y: number }>({
-    x: T3A_NEURAXIS_SPOTTERS[0].x,
-    y: T3A_NEURAXIS_SPOTTERS[0].y,
-  });
+  const [scale, setScale] = useState<number>(1);
+  const [viewX, setViewX] = useState<number>(0);
+  const [viewY, setViewY] = useState<number>(0);
+  const [t3aFocus, setT3aFocus] = useState<{ x: number; y: number }>({ x: 50, y: 50 });
 
-  function focusItem(item: SpotterItem, maxX = 38, maxY = 33) {
-    setScale(item.zoom);
-    setViewX(clamp((50 - item.x) * (item.zoom - 1), -maxX, maxX));
-    setViewY(clamp((50 - item.y) * (item.zoom - 1), -maxY, maxY));
+  function panToItemAtScale(item: SpotterItem, targetScale: number, maxX = 38, maxY = 33) {
+    if (targetScale <= 1) {
+      setViewX(0);
+      setViewY(0);
+      return;
+    }
+    setViewX(clamp((50 - item.x) * (targetScale - 1), -maxX, maxX));
+    setViewY(clamp((50 - item.y) * (targetScale - 1), -maxY, maxY));
+  }
+
+  function resetView() {
+    setScale(1);
+    setViewX(0);
+    setViewY(0);
+    setT3aFocus({ x: 50, y: 50 });
   }
 
   function switchTopic(nextTopic: TopicKey) {
     setTopic(nextTopic);
+    resetView();
     if (nextTopic === 't1') {
-      const s = T1_STANDARD_POSITION_SPOTTERS[t1Index];
       setT1Revealed(false);
-      focusItem(s, 38, 33);
     } else if (nextTopic === 't2') {
       const s = T2_SAGITTAL_SPOTTERS[t2Index];
       setT2Revealed(false);
       setT2Frame((s.imageIndex ?? 0) as 0 | 1);
-      focusItem(s, 40, 34);
     } else if (nextTopic === 't3a') {
       const s = T3A_NEURAXIS_SPOTTERS.find((p) => p.id === t3aSelectedId) ?? T3A_NEURAXIS_SPOTTERS[0];
       setT3aRevealed(false);
       setT3aView(s.view ?? 'forebrain');
-      setScale(1.45);
-      setT3aFocus({ x: s.x, y: s.y });
     }
   }
 
-  // Re-sync initial focus when topic changes from sessionId prop
+  // Re-sync initial view when topic changes from sessionId prop
   useEffect(() => {
     switchTopic(topicForSession(sessionId));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -373,7 +373,7 @@ export function GeneralAnatomyU01SpotterLab({
     const s = T1_STANDARD_POSITION_SPOTTERS[nextIdx];
     setT1Index(nextIdx);
     setT1Revealed(false);
-    focusItem(s, 38, 33);
+    panToItemAtScale(s, scale, 38, 33);
   }
 
   function selectT2(idx: number) {
@@ -382,7 +382,7 @@ export function GeneralAnatomyU01SpotterLab({
     setT2Index(nextIdx);
     setT2Frame((s.imageIndex ?? 0) as 0 | 1);
     setT2Revealed(false);
-    focusItem(s, 40, 34);
+    panToItemAtScale(s, scale, 40, 34);
   }
 
   function selectT3a(id: string) {
@@ -390,14 +390,16 @@ export function GeneralAnatomyU01SpotterLab({
     setT3aSelectedId(s.id);
     if (s.view) setT3aView(s.view);
     setT3aRevealed(false);
-    setScale(1.45);
-    setT3aFocus({ x: s.x, y: s.y });
+    setT3aFocus(scale > 1 ? { x: s.x, y: s.y } : { x: 50, y: 50 });
   }
 
   function switchT3aView(view: 'forebrain' | 'brainstem') {
-    setT3aView(view);
     const firstId = view === 'forebrain' ? 'A' : 'E';
-    selectT3a(firstId);
+    const s = T3A_NEURAXIS_SPOTTERS.find((p) => p.id === firstId) ?? T3A_NEURAXIS_SPOTTERS[0];
+    setT3aView(view);
+    setT3aSelectedId(s.id);
+    setT3aRevealed(false);
+    resetView();
   }
 
   const activeT1 = T1_STANDARD_POSITION_SPOTTERS[t1Index];
@@ -416,23 +418,23 @@ export function GeneralAnatomyU01SpotterLab({
   function adjustZoom(delta: number) {
     const next = clamp(scale + delta, 1, topic === 't3a' ? 3 : 2.7);
     setScale(next);
-    if (topic === 't3a') return;
-    if (next === 1) {
+    if (next <= 1) {
       setViewX(0);
       setViewY(0);
-    } else {
-      const maxX = topic === 't2' ? 40 : 38;
-      const maxY = topic === 't2' ? 34 : 33;
-      setViewX(clamp((50 - currentZoomList.x) * (next - 1), -maxX, maxX));
-      setViewY(clamp((50 - currentZoomList.y) * (next - 1), -maxY, maxY));
+      setT3aFocus({ x: 50, y: 50 });
+      return;
     }
+    if (topic === 't3a') {
+      setT3aFocus({ x: activeT3a.x, y: activeT3a.y });
+      return;
+    }
+    const maxX = topic === 't2' ? 40 : 38;
+    const maxY = topic === 't2' ? 34 : 33;
+    panToItemAtScale(currentZoomList, next, maxX, maxY);
   }
 
   function handleFitImage() {
-    setScale(1);
-    setViewX(0);
-    setViewY(0);
-    setT3aFocus({ x: 50, y: 50 });
+    resetView();
   }
 
   function handleResetProgress() {
@@ -757,7 +759,7 @@ export function GeneralAnatomyU01SpotterLab({
                 >
                   +
                 </button>
-                {topic === 't3a' && (
+                {scale > 1 && (
                   <button type="button" className="u01-subview-btn" onClick={handleFitImage}>
                     Reset view
                   </button>

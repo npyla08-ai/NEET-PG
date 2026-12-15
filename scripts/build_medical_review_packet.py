@@ -2,12 +2,13 @@
 from pathlib import Path
 import csv, html, io, json
 ROOT=Path(__file__).resolve().parents[1]
+APP_DIR=ROOT/('frontend' if (ROOT/'frontend').is_dir() else 'app')
 DEST=ROOT.parent/'phase3 report';DEST.mkdir(exist_ok=True)
 e=lambda value:html.escape(str(value))
-foundations=json.loads((ROOT/'app/src/features/content/foundationLessons.json').read_text())
-foundations+=json.loads((ROOT/'app/src/features/content/upperLimbLessons.json').read_text())
+foundations=json.loads((APP_DIR/'src/features/content/foundationLessons.json').read_text())
+foundations+=json.loads((APP_DIR/'src/features/content/upperLimbLessons.json').read_text())
 pilots=json.loads((ROOT/'content/review-packet/pilot-drafts.json').read_text())
-audit=json.loads((ROOT/'app/src/features/content/contentAudit.json').read_text())
+audit=json.loads((APP_DIR/'src/features/content/contentAudit.json').read_text())
 records={r['unitId']:r for r in audit['units']}
 figures=json.loads((ROOT/'content/figure-register.json').read_text())
 parts=[]
