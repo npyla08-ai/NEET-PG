@@ -165,13 +165,15 @@ export function ProgressPage({ onBack, isGuest: isGuestProp, onOpenLogin }: Prop
     setExpandedSubjects((prev) => ({ ...prev, [subjectName]: !currentExpanded }));
   }
 
-  function handleClear() {
+  async function handleClear() {
     if (!confirmClear) {
       setConfirmClear(true);
       return;
     }
-    clearStudentProgress(studentKey);
-    setProgress({ studentKey, study: [], quizzes: [] });
+    const cleared = await clearStudentProgress(studentKey);
+    if (cleared) {
+      setProgress({ studentKey, study: [], quizzes: [] });
+    }
     setConfirmClear(false);
   }
 

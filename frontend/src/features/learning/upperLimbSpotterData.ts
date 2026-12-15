@@ -1,18 +1,23 @@
+export type UpperLimbSpotterId = 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
+export type UpperLimbSpotterKind = 'BONE' | 'MUSCLE' | 'MUSCLE REGION' | 'MUSCLE GROUP' | 'WRIST STRUCTURE';
+
 export interface UpperLimbSpotter {
-  id: string; // 'A', 'B', 'C', 'D', 'E', 'F'
-  name: string;
-  region: string;
-  kind: string;
-  x: number;
-  y: number;
-  question: string;
-  answer: string;
-  facts: string[];
-  tip: string;
-  referenceTitle: string;
-  referenceUrl: string;
+  readonly id: UpperLimbSpotterId;
+  readonly name: string;
+  readonly region: string;
+  readonly kind: UpperLimbSpotterKind;
+  /** Pixel offsets relative to the top-left origin of the 1679x937 atlas image. */
+  readonly x: number;
+  readonly y: number;
+  readonly question: string;
+  readonly answer: string;
+  readonly facts: readonly string[];
+  readonly tip: string;
+  readonly referenceTitle: string;
+  readonly referenceUrl: string;
 }
 
+/** Pixel dimensions and center anchor of `/medical-assets/upper-limb-atlas-clean.png`. */
 export const UPPER_LIMB_ATLAS_WIDTH = 1679;
 export const UPPER_LIMB_ATLAS_HEIGHT = 937;
 export const UPPER_LIMB_ATLAS_ANCHOR_X = 840;
@@ -30,7 +35,7 @@ export const upperLimbSpotters: UpperLimbSpotter[] = [
     answer: 'The clavicle. Its lateral end meets the acromion at the acromioclavicular (AC) joint.',
     facts: [
       'Links the upper limb to the axial skeleton at the sternoclavicular joint.',
-      'The medial end articulates with the sternum and is the only bony attachment of the arm to the trunk.',
+      'Acts as a horizontal strut holding the scapula laterally so the arm can move freely away from the trunk.',
       'The junction of medial two-thirds and lateral one-third is the most common site of fracture.'
     ],
     tip: 'Locate the whole bone before naming either end; remember it has no medullary cavity.',
@@ -45,13 +50,13 @@ export const upperLimbSpotters: UpperLimbSpotter[] = [
     x: 811,
     y: 153,
     question: 'Identify the large muscle covering the shoulder. Name its main action and nerve supply.',
-    answer: 'Deltoid. Its multipennate middle fibres abduct the arm from 15° to 90°; it is supplied by the axillary nerve (C5, C6).',
+    answer: 'Deltoid. Its multipennate middle fibers abduct the arm from 15° to 90°; it is supplied by the axillary nerve (C5, C6).',
     facts: [
       'Forms the rounded contour of the shoulder; atrophy causes loss of shoulder roundness.',
-      'Anterior fibres flex & internally rotate; posterior fibres extend & externally rotate.',
+      'Anterior fibers flex & internally rotate; posterior fibers extend & externally rotate.',
       'Intramuscular injections are administered into the bulky middle fibers to avoid the axillary nerve.'
     ],
-    tip: 'For active arm abduction between 15° and 90°, focus on the multipennate middle fibres.',
+    tip: 'For active arm abduction between 15° and 90°, focus on the multipennate middle fibers.',
     referenceTitle: 'StatPearls — Deltoid Muscle',
     referenceUrl: 'https://www.ncbi.nlm.nih.gov/books/NBK537056/'
   },

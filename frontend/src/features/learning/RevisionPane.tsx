@@ -1,7 +1,16 @@
 import type { LearningSession } from './prototypeLessons';
 import { lessonDrafts } from './lessonDrafts';
 export function RevisionPane({ session }: { session: LearningSession }) {
-  const draft = lessonDrafts[session.id];
+  const draft = Object.prototype.hasOwnProperty.call(lessonDrafts, session.id) ? lessonDrafts[session.id] : undefined;
+  if (!draft) {
+    return (
+      <section className="learning-pane" aria-labelledby="revision-pane-title">
+        <div className="eyebrow">QUICK REVISION · EDITORIAL DRAFT</div>
+        <h2 id="revision-pane-title">{session.heading}</h2>
+        <p className="draft-status">Revision recall points for this session are not available yet.</p>
+      </section>
+    );
+  }
   return <section className="learning-pane" aria-labelledby="revision-pane-title">
     <div className="eyebrow">QUICK REVISION · EDITORIAL DRAFT</div>
     <h2 id="revision-pane-title">{session.heading}</h2>

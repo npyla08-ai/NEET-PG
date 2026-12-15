@@ -1,13 +1,27 @@
 /** Original editorial drafts. References support authoring, not medical sign-off. */
-export type DraftSession = {
-  objectives: string[];
-  sections: { title: string; text: string }[];
-  takeaways: string[];
-  recall: { question: string; answer: string };
-  references: { title: string; url: string }[];
+export type DraftSection = { title: string; text: string };
+export type RecallPrompt = { question: string; answer: string };
+export type DraftReference = { title: string; url: string };
+export type DraftMetadata = {
+  version: string;
+  authoredOn: string;
+  reviewStatus: string;
+  reviewer: string | null;
 };
-export const draftMetadata = { version: '0.2.0', authoredOn: '2026-11-19', reviewStatus: 'Awaiting qualified medical review', reviewer: null };
-export const lessonDrafts: Record<string, DraftSession> = {
+export type DraftSession = {
+  objectives: readonly string[];
+  sections: readonly DraftSection[];
+  takeaways: readonly string[];
+  recall: RecallPrompt;
+  references: readonly DraftReference[];
+};
+export const draftMetadata: DraftMetadata = {
+  version: '0.2.0',
+  authoredOn: '2026-11-19',
+  reviewStatus: 'Awaiting qualified medical review',
+  reviewer: null,
+};
+export const lessonDrafts: Readonly<Record<string, DraftSession | undefined>> = {
   foundations: {
     objectives: ['Distinguish plexus roots from spinal nerve roots.', 'Reconstruct the usual trunk pattern.'],
     sections: [

@@ -1,6 +1,9 @@
 import { readAuthSession } from '../auth/authStorage';
 
 export const STUDENT_PROGRESS_KEY = 'pg-notebook:student-progress:v1';
+const PENDING_SYNC_KEY = 'pg-notebook:progress-pending:v1';
+const CLEARED_AT_KEY = 'pg-notebook:progress-cleared-at:v1';
+export const DEFAULT_SUBJECT = 'Anatomy';
 
 export interface StudyProgressRecord {
   id: string;
@@ -70,16 +73,156 @@ export interface SubjectBreakdown {
 
 export function getActiveStudentKey(session = readAuthSession()): string {
   if (session.user) {
-    return `user:${session.user.id || session.user.email.toLowerCase()}`;
+    const id = typeof session.user.id === 'string' ? session.user.id.trim() : '';
+    const email = typeof session.user.email === 'string' ? session.user.email.trim().toLowerCase() : '';
+    const identity = id || email;
+    return identity ? `user:${identity}` : 'guest';
   }
   return 'guest';
 }
 
 function getLegacyEmailKey(session = readAuthSession()): string | null {
-  if (!session.user?.email) return null;
-  const legacy = `user:${session.user.email.toLowerCase()}`;
+  const email = typeof session.user?.email === 'string' ? session.user.email.trim().toLowerCase() : '';
+  if (!email) return null;
+  const legacy = `user:${email}`;
   const current = getActiveStudentKey(session);
   return legacy !== current ? legacy : null;
+}
+
+function readClearedAt(studentKey: string): string {
+  try {
+    const raw = localStorage.getItem(CLEARED_AT_KEY);
+    if (!raw) return '';
+    const parsed = JSON.parse(raw) as Record<string, string>;
+    return typeof parsed?.[studentKey] === 'string' ? parsed[studentKey] : '';
+  } catch {
+    return '';
+  }
+}
+
+function writeClearedAt(studentKey: string, iso: string): void {
+  try {
+    const raw = localStorage.getItem(CLEARED_AT_KEY);
+    const parsed = raw ? (JSON.parse(raw) as Record<string, string>) : {};
+    const map = parsed && typeof parsed === 'object' ? parsed : {};
+    map[studentKey] = iso;
+    localStorage.setItem(CLEARED_AT_KEY, JSON.stringify(map));
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+type PendingSyncItem = { endpoint: string; payload: unknown };
+
+function readPendingSync(): PendingSyncItem[] {
+  try {
+    const raw = localStorage.getItem(PENDING_SYNC_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as PendingSyncItem[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function savePendingSync(items: PendingSyncItem[]): void {
+  try {
+    localStorage.setItem(PENDING_SYNC_KEY, JSON.stringify(items.slice(-50)));
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+function isStudyRecord(v: unknown): v is StudyProgressRecord {
+  if (!v || typeof v !== 'object') return false;
+  const r = v as Partial<StudyProgressRecord>;
+  return (
+    typeof r.id === 'string' &&
+    typeof r.unitId === 'string' &&
+    typeof r.unitTitle === 'string' &&
+    typeof r.sessionId === 'string' &&
+    typeof r.lastVisitedAt === 'string'
+  );
+}
+
+function isQuizRecord(v: unknown): v is QuizAttemptRecord {
+  if (!v || typeof v !== 'object') return false;
+  const r = v as Partial<QuizAttemptRecord>;
+  return (
+    typeof r.id === 'string' &&
+    typeof r.subject === 'string' &&
+    typeof r.subtopic === 'string' &&
+    typeof r.startedAt === 'string' &&
+    typeof r.updatedAt === 'string'
+  );
+}
+
+function mergeStudyLists(
+  base: StudyProgressRecord[],
+  incoming: StudyProgressRecord[],
+  targetKey?: string
+): StudyProgressRecord[] {
+  const map = new Map<string, StudyProgressRecord>();
+  for (const raw of [...base, ...incoming]) {
+    const item: StudyProgressRecord = {
+      ...raw,
+      studentKey: targetKey ?? raw.studentKey,
+      subject: typeof raw.subject === 'string' && raw.subject.trim() ? raw.subject : DEFAULT_SUBJECT,
+      completed: Boolean(raw.completed),
+      completedAt: typeof raw.completedAt === 'string' ? raw.completedAt : '',
+      firstVisitedAt: typeof raw.firstVisitedAt === 'string' && raw.firstVisitedAt ? raw.firstVisitedAt : raw.lastVisitedAt,
+      visits: typeof raw.visits === 'number' && Number.isFinite(raw.visits) ? raw.visits : 1,
+    };
+    const existing = map.get(item.id);
+    if (!existing) {
+      map.set(item.id, item);
+      continue;
+    }
+    const mergedCompleted = Boolean(existing.completed || item.completed);
+    const mergedCompletedAt = existing.completedAt || item.completedAt || '';
+    const mergedVisits = Math.max(existing.visits ?? 0, item.visits ?? 0);
+    const mergedFirstVisited =
+      existing.firstVisitedAt && item.firstVisitedAt
+        ? existing.firstVisitedAt <= item.firstVisitedAt
+          ? existing.firstVisitedAt
+          : item.firstVisitedAt
+        : existing.firstVisitedAt || item.firstVisitedAt;
+    if (item.lastVisitedAt >= existing.lastVisitedAt) {
+      map.set(item.id, {
+        ...item,
+        completed: mergedCompleted,
+        completedAt: mergedCompletedAt,
+        firstVisitedAt: mergedFirstVisited,
+        visits: mergedVisits,
+      });
+    } else {
+      existing.completed = mergedCompleted;
+      existing.completedAt = mergedCompletedAt;
+      existing.firstVisitedAt = mergedFirstVisited;
+      existing.visits = mergedVisits;
+    }
+  }
+  return Array.from(map.values()).sort((a, b) => b.lastVisitedAt.localeCompare(a.lastVisitedAt));
+}
+
+function mergeQuizLists(
+  base: QuizAttemptRecord[],
+  incoming: QuizAttemptRecord[],
+  targetKey?: string
+): QuizAttemptRecord[] {
+  const map = new Map<string, QuizAttemptRecord>();
+  for (const raw of [...base, ...incoming]) {
+    const item: QuizAttemptRecord = {
+      ...raw,
+      studentKey: targetKey ?? raw.studentKey,
+      subject: typeof raw.subject === 'string' && raw.subject.trim() ? raw.subject : DEFAULT_SUBJECT,
+    };
+    const existing = map.get(item.id);
+    if (!existing || item.updatedAt >= existing.updatedAt) {
+      map.set(item.id, item);
+    }
+  }
+  return Array.from(map.values()).sort((a, b) => a.startedAt.localeCompare(b.startedAt));
 }
 
 function readAllBuckets(): Record<string, StudentProgressData> {
@@ -112,18 +255,18 @@ export function migrateLocalProgressKey(oldEmailOrKey: string, newIdOrEmail: str
     const srcBucket = all[srcKey];
     if (!srcBucket) return;
     const dstBucket = all[dstKey] ?? { studentKey: dstKey, study: [], quizzes: [] };
-    const studyById = new Map<string, StudyProgressRecord>();
-    for (const s of [...dstBucket.study, ...srcBucket.study]) {
-      studyById.set(s.id, { ...s, studentKey: dstKey });
-    }
-    const quizById = new Map<string, QuizAttemptRecord>();
-    for (const q of [...dstBucket.quizzes, ...srcBucket.quizzes]) {
-      quizById.set(q.id, { ...q, studentKey: dstKey });
-    }
     all[dstKey] = {
       studentKey: dstKey,
-      study: Array.from(studyById.values()),
-      quizzes: Array.from(quizById.values()),
+      study: mergeStudyLists(
+        Array.isArray(dstBucket.study) ? dstBucket.study : [],
+        Array.isArray(srcBucket.study) ? srcBucket.study : [],
+        dstKey
+      ),
+      quizzes: mergeQuizLists(
+        Array.isArray(dstBucket.quizzes) ? dstBucket.quizzes : [],
+        Array.isArray(srcBucket.quizzes) ? srcBucket.quizzes : [],
+        dstKey
+      ),
     };
     delete all[srcKey];
     localStorage.setItem(STUDENT_PROGRESS_KEY, JSON.stringify(all));
@@ -173,31 +316,24 @@ export async function fetchAndSyncProgress(studentKey = getActiveStudentKey()): 
     if (!response.ok || !contentType.includes('application/json')) {
       return local;
     }
-    const remote = (await response.json()) as StudentProgressData;
-    // Merge remote & local keeping latest updated records
-    const studyMap = new Map<string, StudyProgressRecord>();
-    for (const item of [...local.study, ...(remote.study || [])]) {
-      const existing = studyMap.get(item.id);
-      if (!existing || item.lastVisitedAt >= existing.lastVisitedAt) {
-        studyMap.set(item.id, {
-          ...item,
-          completed: Boolean(item.completed || existing?.completed),
-        });
-      }
-    }
-    const quizMap = new Map<string, QuizAttemptRecord>();
-    for (const q of [...local.quizzes, ...(remote.quizzes || [])]) {
-      const existing = quizMap.get(q.id);
-      if (!existing || q.updatedAt >= existing.updatedAt) {
-        quizMap.set(q.id, q);
-      }
-    }
+    const remoteRaw = (await response.json()) as Partial<StudentProgressData>;
+    const clearedAt = readClearedAt(studentKey);
+    const remoteStudy = (Array.isArray(remoteRaw?.study) ? remoteRaw.study : [])
+      .filter(isStudyRecord)
+      .filter((item) => !clearedAt || item.lastVisitedAt > clearedAt);
+    const remoteQuizzes = (Array.isArray(remoteRaw?.quizzes) ? remoteRaw.quizzes : [])
+      .filter(isQuizRecord)
+      .filter((q) => !clearedAt || q.updatedAt > clearedAt);
+
+    // Re-read the latest local bucket immediately before merging so concurrent mutations are preserved.
+    const latestLocal = readLocalStudentProgress(studentKey);
     const merged: StudentProgressData = {
       studentKey,
-      study: Array.from(studyMap.values()).sort((a, b) => b.lastVisitedAt.localeCompare(a.lastVisitedAt)),
-      quizzes: Array.from(quizMap.values()).sort((a, b) => a.startedAt.localeCompare(b.startedAt)),
+      study: mergeStudyLists(latestLocal.study, remoteStudy, studentKey),
+      quizzes: mergeQuizLists(latestLocal.quizzes, remoteQuizzes, studentKey),
     };
     writeStudentBucket(studentKey, merged);
+    void flushPendingSync();
     return merged;
   } catch {
     return local;
@@ -206,11 +342,14 @@ export async function fetchAndSyncProgress(studentKey = getActiveStudentKey()): 
   }
 }
 
-async function postProgressSync(endpoint: string, payload: unknown): Promise<void> {
+async function sendSyncRequest(
+  endpoint: string,
+  payload: unknown
+): Promise<'ok' | 'offline' | 'rejected'> {
   const session = readAuthSession();
-  if (!session.user || !session.token) return;
+  if (!session.user || !session.token) return 'offline';
   try {
-    await fetch(endpoint, {
+    const response = await fetch(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -218,9 +357,44 @@ async function postProgressSync(endpoint: string, payload: unknown): Promise<voi
       },
       body: JSON.stringify(payload),
     });
+    const contentType = response.headers.get('Content-Type') || '';
+    if (!contentType.includes('application/json')) {
+      return 'offline';
+    }
+    if (!response.ok) {
+      return 'rejected';
+    }
+    return 'ok';
   } catch {
-    /* backend offline; local storage already updated */
+    return 'offline';
   }
+}
+
+async function flushPendingSync(): Promise<void> {
+  const pending = readPendingSync();
+  if (!pending.length) return;
+  const remaining: PendingSyncItem[] = [];
+  for (let i = 0; i < pending.length; i++) {
+    const status = await sendSyncRequest(pending[i].endpoint, pending[i].payload);
+    if (status === 'offline') {
+      remaining.push(...pending.slice(i));
+      break;
+    }
+  }
+  savePendingSync(remaining);
+}
+
+async function postProgressSync(endpoint: string, payload: unknown): Promise<boolean> {
+  const status = await sendSyncRequest(endpoint, payload);
+  if (status === 'ok') {
+    return true;
+  }
+  if (status === 'offline' || status === 'rejected') {
+    const queue = readPendingSync();
+    queue.push({ endpoint, payload });
+    savePendingSync(queue);
+  }
+  return false;
 }
 
 export function recordSubtopicStudy(params: {
@@ -254,7 +428,7 @@ export function recordSubtopicStudy(params: {
   const record: StudyProgressRecord = {
     id,
     studentKey,
-    subject: params.subject || 'Anatomy',
+    subject: params.subject || DEFAULT_SUBJECT,
     sectionTitle: params.sectionTitle || '',
     unitId: params.unitId,
     unitTitle: params.unitTitle,
@@ -282,7 +456,8 @@ export function recordSubtopicStudy(params: {
     unitTitle: record.unitTitle,
     sessionId: record.sessionId,
     sessionTitle: record.sessionTitle,
-    completed: params.completed,
+    completed: record.completed,
+    completedAt: record.completedAt,
   });
 
   return record;
@@ -310,7 +485,7 @@ export function upsertQuizAttempt(params: {
   const record: QuizAttemptRecord = {
     id: params.id,
     studentKey,
-    subject: params.subject || 'Anatomy',
+    subject: params.subject || DEFAULT_SUBJECT,
     subtopic: params.subtopic.trim() || 'General',
     unitId: params.unitId || '',
     difficulty: params.difficulty || 'moderate',
@@ -335,9 +510,23 @@ export function upsertQuizAttempt(params: {
   return record;
 }
 
-export function clearStudentProgress(studentKey = getActiveStudentKey()): void {
+export async function clearStudentProgress(studentKey = getActiveStudentKey()): Promise<boolean> {
+  const session = readAuthSession();
+  const clearTime = new Date().toISOString();
+  if (session.storageMode === 'sqlite' && session.token) {
+    const status = await sendSyncRequest('/api/progress/clear', { studentKey });
+    if (status === 'rejected') {
+      return false;
+    }
+    if (status === 'offline') {
+      const queue = readPendingSync();
+      queue.push({ endpoint: '/api/progress/clear', payload: { studentKey } });
+      savePendingSync(queue);
+    }
+  }
+  writeClearedAt(studentKey, clearTime);
   writeStudentBucket(studentKey, { studentKey, study: [], quizzes: [] });
-  void postProgressSync('/api/progress/clear', { studentKey });
+  return true;
 }
 
 export function buildSubjectBreakdown(data: StudentProgressData): SubjectBreakdown[] {
@@ -350,7 +539,7 @@ export function buildSubjectBreakdown(data: StudentProgressData): SubjectBreakdo
   >();
 
   const ensureSubject = (subj: string) => {
-    const key = subj.trim() || 'Anatomy';
+    const key = (typeof subj === 'string' ? subj.trim() : '') || DEFAULT_SUBJECT;
     if (!subjectsMap.has(key)) {
       subjectsMap.set(key, { studyItems: [], quizItems: [] });
     }

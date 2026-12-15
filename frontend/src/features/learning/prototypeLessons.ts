@@ -38,4 +38,6 @@ export const lessonPrototypes: Record<string, LessonPrototype> = {
     ]
   }
 };
-export function getLessonPrototype(unitId: string): LessonPrototype | undefined { return lessonPrototypes[unitId]; }
+export function getLessonPrototype(unitId: string): LessonPrototype | undefined {
+  return Object.prototype.hasOwnProperty.call(lessonPrototypes, unitId) ? lessonPrototypes[unitId] : undefined;
+}

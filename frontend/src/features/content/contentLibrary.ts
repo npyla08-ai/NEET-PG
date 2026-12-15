@@ -2,7 +2,7 @@ import drafts from './foundationLessons.json';
 import upperLimbDrafts from './upperLimbLessons.json';
 import { catalog, locationFor } from '../../lib/catalog';
 import { lessonPrototypes } from '../learning/prototypeLessons';
-import { lessonDrafts } from '../learning/lessonDrafts';
+import { lessonDrafts, draftMetadata } from '../learning/lessonDrafts';
 
 export type BedsideScenario = {
   id: string;
@@ -36,7 +36,8 @@ export type SpotterStation = {
 export type SpotterSet = {
   diagramTitle: string;
   diagramDescription: string;
-  diagramType: 'svg-axilla' | 'image' | string;
+  /** Renderer identifier (for example 'svg-axilla', 'svg-planes', or 'image'). */
+  diagramType: string;
   imageUrl?: string;
   pins: SpotterPin[];
   stations: SpotterStation[];
@@ -105,11 +106,11 @@ export const contentRecords: ContentRecord[] = catalog.units.map(unit => {
   const pilot = lessonPrototypes[unit.id];
   return {
     unitId: unit.id, title: unit.title, sectionId: locationFor(unit).section?.id ?? '', chapterId: unit.chapterId,
-    status: lesson || pilot ? 'draft' : 'not-drafted', version: lesson?.version ?? (pilot ? '0.2.0' : ''),
+    status: lesson || pilot ? 'draft' : 'not-drafted', version: lesson?.version ?? (pilot ? draftMetadata.version : ''),
     sessionCount: lesson?.sessions.length ?? pilot?.sessions.length ?? 0,
     candidateCompetencies: lesson?.candidateCompetencies ?? [],
     gaps: lesson?.coverageGaps ?? (pilot ? ['Expand pilot content and obtain qualified medical review.','Validate figures and complete competency mapping.'] : ['Author the full lesson, references and revision material.','Map competencies and obtain medical review.']),
-    referenceCount: lesson?.references.length ?? (pilot ? new Set(pilot.sessions.flatMap(session => lessonDrafts[session.id].references.map(ref => ref.url))).size : 0),
+    referenceCount: lesson?.references.length ?? (pilot ? new Set(pilot.sessions.flatMap(session => (Object.prototype.hasOwnProperty.call(lessonDrafts, session.id) ? lessonDrafts[session.id]?.references : undefined)?.map(ref => ref.url) ?? [])).size : 0),
   };
 });
 export function csvCell(value: string | number) {
@@ -122,6 +123,15 @@ export function coverageCsv(records = contentRecords) {
 }
 export function downloadCoverage() {
   const url = URL.createObjectURL(new Blob(['\uFEFF' + coverageCsv()], {type:'text/csv;charset=utf-8'}));
-  const link = document.createElement('a'); link.href = url; link.download = 'pg-notebook-anatomy-coverage.csv'; link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'pg-notebook-anatomy-coverage.csv';
+  link.style.display = 'none';
+  document.body.appendChild(link);
+  try {
+    link.click();
+  } finally {
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 }

@@ -234,6 +234,10 @@ export async function registerAccount(params: {
   });
 
   if (apiResult.ok) {
+    const prevLocal = readLocalUsers().find((u) => u.email.toLowerCase() === email);
+    if (prevLocal?.id && prevLocal.id !== apiResult.user.id) {
+      migrateLocalProgressKey(prevLocal.id, apiResult.user.id);
+    }
     await mirrorUserLocally(apiResult.user, params.password);
     const session: AuthSession = {
       hasEntered: true,
@@ -295,6 +299,10 @@ export async function signInAccount(params: {
   });
 
   if (apiResult.ok) {
+    const prevLocal = readLocalUsers().find((u) => u.email.toLowerCase() === email);
+    if (prevLocal?.id && prevLocal.id !== apiResult.user.id) {
+      migrateLocalProgressKey(prevLocal.id, apiResult.user.id);
+    }
     await mirrorUserLocally(apiResult.user, params.password);
     const session: AuthSession = {
       hasEntered: true,

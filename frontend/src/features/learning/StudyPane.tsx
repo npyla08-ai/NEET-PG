@@ -3,7 +3,17 @@ import { draftMetadata, lessonDrafts } from './lessonDrafts';
 import { MedicalValidationCard } from '../review/MedicalValidationCard';
 
 export function StudyPane({ session, unitId = 'PROTOTYPE', unitTitle = 'Editorial Lesson' }: { session: LearningSession; unitId?: string; unitTitle?: string }) {
-  const draft = lessonDrafts[session.id];
+  const draft = Object.prototype.hasOwnProperty.call(lessonDrafts, session.id) ? lessonDrafts[session.id] : undefined;
+  if (!draft) {
+    return (
+      <section className="learning-pane" aria-labelledby="study-pane-title">
+        <div className="eyebrow">DETAILED STUDY · EDITORIAL DRAFT</div>
+        <h2 id="study-pane-title">{session.heading}</h2>
+        <p className="lead">{session.focus}</p>
+        <p className="draft-status">Draft notes for this session are not available yet.</p>
+      </section>
+    );
+  }
   return <section className="learning-pane" aria-labelledby="study-pane-title">
     <div className="eyebrow">DETAILED STUDY · EDITORIAL DRAFT</div>
     <h2 id="study-pane-title">{session.heading}</h2>
