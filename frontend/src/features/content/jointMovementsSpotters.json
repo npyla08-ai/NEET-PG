@@ -1,0 +1,314 @@
+[
+  {
+    "id": "elbow",
+    "title": "Elbow flexion & extension",
+    "subtitle": "Upper limb · Joint and flexor anatomy",
+    "objective": "Identify the relevant visible muscle groups and the elbow region.",
+    "caution": "This is a static generated illustration. It cannot demonstrate contraction, and individual deep muscle planes are not fully verified.",
+    "imageFile": "spotter_01_elbow.webp",
+    "targets": [
+      {
+        "pin": "A",
+        "x": 55,
+        "y": 32,
+        "ask": "Identify the prominent upper-arm flexor muscle region marked A.",
+        "options": [
+          "Biceps brachii",
+          "Triceps brachii",
+          "Pronator quadratus",
+          "Deltoid"
+        ],
+        "correct": 0,
+        "detail": "Biceps brachii contributes to elbow flexion and is a powerful forearm supinator. The deep brachialis is another major elbow flexor."
+      },
+      {
+        "pin": "B",
+        "x": 62.7,
+        "y": 66.1,
+        "ask": "Which joint region is marked B?",
+        "options": [
+          "Elbow joint",
+          "Wrist joint",
+          "Glenohumeral joint",
+          "Proximal tibiofibular joint"
+        ],
+        "correct": 0,
+        "detail": "Elbow flexion and extension occur primarily at the humeroulnar and humeroradial articulations."
+      },
+      {
+        "pin": "C",
+        "x": 40.2,
+        "y": 74.2,
+        "ask": "Which region is marked C?",
+        "options": [
+          "Proximal forearm musculature",
+          "Thenar eminence",
+          "Anterior thigh",
+          "Rotator cuff"
+        ],
+        "correct": 0,
+        "detail": "The visible forearm musculature supports elbow, wrist and finger actions. Do not infer a specific deep forearm muscle from this surface area alone."
+      }
+    ]
+  },
+  {
+    "id": "knee",
+    "title": "Knee flexion & extension",
+    "subtitle": "Lower limb · Modified hinge joint",
+    "objective": "Locate the knee and identify the large anterior thigh muscle region.",
+    "caution": "The oblique figure illustrates muscle groups but does not allow precise identification of each hamstring head or small tendon.",
+    "imageFile": "spotter_02_knee.webp",
+    "targets": [
+      {
+        "pin": "A",
+        "x": 54.7,
+        "y": 27.5,
+        "ask": "What major muscle group is shown on the anterior thigh at A?",
+        "options": [
+          "Quadriceps femoris",
+          "Triceps surae",
+          "Rotator cuff",
+          "Biceps brachii"
+        ],
+        "correct": 0,
+        "detail": "Quadriceps femoris is the principal knee extensor. Its four heads converge via the quadriceps tendon and patellar mechanism."
+      },
+      {
+        "pin": "B",
+        "x": 62.1,
+        "y": 44,
+        "ask": "What sesamoid bone is located at the anterior knee near B?",
+        "options": [
+          "Patella",
+          "Talus",
+          "Fibular head",
+          "Calcaneus"
+        ],
+        "correct": 0,
+        "detail": "The patella lies in the quadriceps tendon, improving the extensor mechanism’s leverage."
+      },
+      {
+        "pin": "C",
+        "x": 52.3,
+        "y": 66.6,
+        "ask": "What general anatomical region is marked C?",
+        "options": [
+          "Posterior leg / calf",
+          "Anterior arm",
+          "Palm",
+          "Supraspinous fossa"
+        ],
+        "correct": 0,
+        "detail": "The calf contains gastrocnemius and soleus; gastrocnemius can assist knee flexion, whereas quadriceps extends the knee."
+      }
+    ]
+  },
+  {
+    "id": "abduction",
+    "title": "Shoulder abduction & adduction",
+    "subtitle": "Upper limb · Movement in the coronal plane",
+    "objective": "Recognize shoulder and chest muscles represented in the abduction image.",
+    "caution": "This still depicts an abducted arm, not the entire movement. Supraspinatus is deep and should not be identified confidently from the exposed surface.",
+    "imageFile": "spotter_03_abduction.webp",
+    "targets": [
+      {
+        "pin": "A",
+        "x": 46.5,
+        "y": 41.6,
+        "ask": "Which rounded shoulder muscle region is marked A?",
+        "options": [
+          "Deltoid",
+          "Masseter",
+          "Tibialis anterior",
+          "Brachialis"
+        ],
+        "correct": 0,
+        "detail": "Middle deltoid is a key shoulder abductor. Supraspinatus also contributes, but sits deep to superficial muscle layers."
+      },
+      {
+        "pin": "B",
+        "x": 59.7,
+        "y": 53.4,
+        "ask": "Which large chest muscle is marked B?",
+        "options": [
+          "Pectoralis major",
+          "Infraspinatus",
+          "Gluteus medius",
+          "Temporalis"
+        ],
+        "correct": 0,
+        "detail": "Pectoralis major contributes to adduction and medial rotation of the humerus."
+      },
+      {
+        "pin": "C",
+        "x": 54.2,
+        "y": 66.6,
+        "ask": "Which muscle group has characteristic slips along the lateral rib cage near C?",
+        "options": [
+          "Serratus anterior",
+          "Pronator teres",
+          "Semitendinosus",
+          "Triceps surae"
+        ],
+        "correct": 0,
+        "detail": "Serratus anterior protracts and upwardly rotates the scapula. Its slips are shown along the lateral thoracic wall."
+      }
+    ]
+  },
+  {
+    "id": "circumduction",
+    "title": "Shoulder circumduction",
+    "subtitle": "Upper limb · Combined angular movements",
+    "objective": "Identify the anatomical structures involved in a circumduction pose.",
+    "caution": "A still image cannot establish a cone-shaped movement path. Circumduction combines flexion, abduction, extension and adduction, best understood using the separate motion clip.",
+    "imageFile": "spotter_04_circumduction.webp",
+    "targets": [
+      {
+        "pin": "A",
+        "x": 47.4,
+        "y": 29.7,
+        "ask": "Identify the rounded shoulder muscle at A.",
+        "options": [
+          "Deltoid",
+          "Biceps femoris",
+          "Masseter",
+          "Flexor hallucis longus"
+        ],
+        "correct": 0,
+        "detail": "Deltoid contributes across multiple shoulder movement phases, depending on the participating fibers."
+      },
+      {
+        "pin": "B",
+        "x": 63.4,
+        "y": 44,
+        "ask": "What broad anterior chest muscle is marked B?",
+        "options": [
+          "Pectoralis major",
+          "Infraspinatus",
+          "Soleus",
+          "Trapezius"
+        ],
+        "correct": 0,
+        "detail": "Pectoralis major contributes to flexion, adduction and internal rotation components of shoulder movement."
+      },
+      {
+        "pin": "C",
+        "x": 41,
+        "y": 49,
+        "ask": "What upper-arm muscle region is marked C?",
+        "options": [
+          "Biceps brachii region",
+          "Quadriceps femoris",
+          "Triceps surae",
+          "Tibialis posterior"
+        ],
+        "correct": 0,
+        "detail": "The image exposes anterior upper-arm muscle fibers. The joint responsible for circumduction is the multiaxial glenohumeral joint, not the elbow."
+      }
+    ]
+  },
+  {
+    "id": "rotation",
+    "title": "Medial & lateral shoulder rotation",
+    "subtitle": "Upper limb · Posterior shoulder",
+    "objective": "Identify visible posterior scapular muscle regions associated with humeral rotation.",
+    "caution": "These are generated muscle representations. Fine boundaries between teres minor and teres major are not dependable enough here for high-stakes exact pinpointing.",
+    "imageFile": "spotter_05_rotation.webp",
+    "targets": [
+      {
+        "pin": "A",
+        "x": 43,
+        "y": 42.9,
+        "ask": "Which large muscle occupies the infraspinous fossa at A?",
+        "options": [
+          "Infraspinatus",
+          "Subscapularis",
+          "Pectoralis major",
+          "Tibialis posterior"
+        ],
+        "correct": 0,
+        "detail": "Infraspinatus is a rotator cuff muscle that externally rotates the humerus. It lies below the spine of the scapula."
+      },
+      {
+        "pin": "B",
+        "x": 42.8,
+        "y": 25,
+        "ask": "Which bony landmark crosses the posterior scapula near B?",
+        "options": [
+          "Spine of scapula",
+          "Coracoid process",
+          "Medial epicondyle",
+          "Iliac crest"
+        ],
+        "correct": 0,
+        "detail": "The scapular spine separates supraspinous and infraspinous fossae."
+      },
+      {
+        "pin": "C",
+        "x": 63,
+        "y": 28.7,
+        "ask": "What superficial muscle covers the lateral shoulder at C?",
+        "options": [
+          "Posterior deltoid",
+          "Masseter",
+          "Pronator quadratus",
+          "Vastus medialis"
+        ],
+        "correct": 0,
+        "detail": "Posterior deltoid contributes to shoulder extension and can assist external rotation."
+      }
+    ]
+  },
+  {
+    "id": "elevation",
+    "title": "Shoulder elevation above 90°",
+    "subtitle": "Shoulder girdle · Scapulohumeral coordination",
+    "objective": "Identify the scapula and muscles relevant to overhead elevation.",
+    "caution": "Upward rotation is inferred from the raised-limb pose; one still does not demonstrate the scapulohumeral rhythm. Serratus anterior is only partially exposed and should not be over-identified.",
+    "imageFile": "spotter_06_elevation.webp",
+    "targets": [
+      {
+        "pin": "A",
+        "x": 46.8,
+        "y": 46,
+        "ask": "Which flat triangular bone is prominently exposed at A?",
+        "options": [
+          "Scapula",
+          "Sternum",
+          "Radius",
+          "Talus"
+        ],
+        "correct": 0,
+        "detail": "The scapula rotates upward during elevation; the glenoid reorients as the arm rises."
+      },
+      {
+        "pin": "B",
+        "x": 37.6,
+        "y": 25.7,
+        "ask": "Which broad posterior neck/upper-back muscle region is near B?",
+        "options": [
+          "Trapezius",
+          "Biceps brachii",
+          "Rectus femoris",
+          "Pronator teres"
+        ],
+        "correct": 0,
+        "detail": "Upper and lower trapezius work with serratus anterior to produce scapular upward rotation."
+      },
+      {
+        "pin": "C",
+        "x": 59,
+        "y": 73.2,
+        "ask": "Which important scapular upward rotator has slips along the lateral rib cage near C?",
+        "options": [
+          "Serratus anterior",
+          "Supinator",
+          "Brachialis",
+          "Vastus lateralis"
+        ],
+        "correct": 0,
+        "detail": "Serratus anterior helps upwardly rotate and stabilize the scapula. The illustration is stylized; the slips may not be distinct enough to identify individually."
+      }
+    ]
+  }
+]

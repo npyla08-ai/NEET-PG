@@ -35,6 +35,7 @@ __pycache__/
 !frontend/public/media/standard_anatomical_position.mp4
 !frontend/public/media/sagittal_plane_mediolateral_axis.mp4
 !frontend/public/media/neuraxis_directional_terms.mp4
+!frontend/public/media/joint_movements/*.mp4
 *.dmg
 *.zip
 *.zip.sha256

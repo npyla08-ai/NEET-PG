@@ -1,6 +1,13 @@
 import { saveReviewerProfile } from '../review/medicalValidationStorage';
 import { migrateLocalProgressKey } from '../progress/progressStorage';
 import { apiUrl } from '../../lib/apiBase';
+import {
+  bytesToHex,
+  derivePbkdf2Sha256Hex,
+  hexToBytes,
+  randomBytes,
+  sha256Hex,
+} from '../../lib/localCrypto';
 
 export const AUTH_SESSION_KEY = 'pg-notebook:auth-session:v1';
 export const LOCAL_USERS_KEY = 'pg-notebook:local-users:v1';
@@ -118,20 +125,7 @@ export async function signOutAuth(): Promise<AuthSession> {
   return next;
 }
 
-function bytesToHex(bytes: Uint8Array): string {
-  return Array.from(bytes)
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
-}
-
-function hexToBytes(hex: string): Uint8Array {
-  const clean = hex.length % 2 === 0 ? hex : `0${hex}`;
-  const out = new Uint8Array(clean.length / 2);
-  for (let i = 0; i < out.length; i++) {
-    out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
-  }
-  return out;
-}
+const LOCAL_PBKDF2_ITERATIONS = 100_000;
 
 function constantTimeEqual(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
@@ -142,34 +136,14 @@ function constantTimeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
-const LOCAL_PBKDF2_ITERATIONS = 100_000;
-
 async function hashLocalPassword(password: string, existingSaltHex?: string): Promise<{ hash: string; salt: string }> {
-  if (typeof crypto === 'undefined' || !crypto.subtle) {
-    throw new Error('Secure Web Crypto API is required for browser-local password authentication.');
-  }
-  const saltBytes = existingSaltHex ? hexToBytes(existingSaltHex) : crypto.getRandomValues(new Uint8Array(16));
+  const saltBytes = existingSaltHex ? hexToBytes(existingSaltHex) : randomBytes(16);
   const salt = bytesToHex(saltBytes);
-  const keyMaterial = await crypto.subtle.importKey(
-    'raw',
-    new TextEncoder().encode(password),
-    'PBKDF2',
-    false,
-    ['deriveBits']
-  );
-  const derived = await crypto.subtle.deriveBits(
-    { name: 'PBKDF2', salt: saltBytes.buffer as ArrayBuffer, iterations: LOCAL_PBKDF2_ITERATIONS, hash: 'SHA-256' },
-    keyMaterial,
-    256
-  );
-  const hashHex = bytesToHex(new Uint8Array(derived));
+  const hashHex = await derivePbkdf2Sha256Hex(password, saltBytes, LOCAL_PBKDF2_ITERATIONS);
   return { hash: `pbkdf2$${LOCAL_PBKDF2_ITERATIONS}$${salt}$${hashHex}`, salt };
 }
 
 async function verifyLocalPassword(password: string, storedHash: string, legacySalt: string): Promise<{ valid: boolean; needsUpgrade: boolean }> {
-  if (typeof crypto === 'undefined' || !crypto.subtle) {
-    return { valid: false, needsUpgrade: false };
-  }
   if (storedHash.startsWith('pbkdf2$')) {
     const parts = storedHash.split('$');
     if (parts.length !== 4) return { valid: false, needsUpgrade: false };
@@ -179,25 +153,11 @@ async function verifyLocalPassword(password: string, storedHash: string, legacyS
     if (!Number.isFinite(iterations) || iterations < 10_000 || !saltHex || !expectedHex) {
       return { valid: false, needsUpgrade: false };
     }
-    const saltBytes = hexToBytes(saltHex);
-    const keyMaterial = await crypto.subtle.importKey(
-      'raw',
-      new TextEncoder().encode(password),
-      'PBKDF2',
-      false,
-      ['deriveBits']
-    );
-    const derived = await crypto.subtle.deriveBits(
-      { name: 'PBKDF2', salt: saltBytes.buffer as ArrayBuffer, iterations, hash: 'SHA-256' },
-      keyMaterial,
-      256
-    );
-    const candidateHex = bytesToHex(new Uint8Array(derived));
+    const candidateHex = await derivePbkdf2Sha256Hex(password, hexToBytes(saltHex), iterations);
     return { valid: constantTimeEqual(candidateHex, expectedHex), needsUpgrade: iterations < LOCAL_PBKDF2_ITERATIONS };
   }
   // Legacy SHA-256 verification path (auto-upgraded to PBKDF2 on sign-in)
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${legacySalt}:${password}`));
-  const legacyHex = bytesToHex(new Uint8Array(digest));
+  const legacyHex = await sha256Hex(`${legacySalt}:${password}`);
   return { valid: constantTimeEqual(legacyHex, storedHash), needsUpgrade: true };
 }
 

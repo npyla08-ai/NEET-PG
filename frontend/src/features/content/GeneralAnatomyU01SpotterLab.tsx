@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import type { SpotterSet } from './contentLibrary';
 import { LessonSpotterLab } from './LessonSpotterLab';
 import { assetUrl } from '../../lib/assets';
@@ -594,15 +594,17 @@ export function GeneralAnatomyU01SpotterLab({
               <div
                 className="u01-atlas-canvas"
                 style={
-                  topic === 't3a'
+                  (topic === 't3a'
                     ? {
                         transformOrigin: `${t3aFocus.x}% ${t3aFocus.y}%`,
                         transform: `scale(${scale})`,
+                        '--u01-scale': scale,
                       }
                     : {
                         transformOrigin: '50% 50%',
                         transform: `translate(${viewX}%, ${viewY}%) scale(${scale})`,
-                      }
+                        '--u01-scale': scale,
+                      }) as CSSProperties & { '--u01-scale': number }
                 }
               >
                 <img

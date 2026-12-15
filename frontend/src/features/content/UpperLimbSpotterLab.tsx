@@ -160,30 +160,11 @@ export const UpperLimbSpotterLab: React.FC = () => {
                   onClick={() => selectSpotter(idx)}
                   title={`Spotter Pin ${spot.id}`}
                   aria-label={`Interactive spotter pin ${spot.id}`}
+                  aria-pressed={isSelected}
+                  className={`spotter-pin-dot ${seenIds.has(spot.id) ? 'visited' : ''} ${isSelected ? 'selected' : ''}`}
                   style={{
-                    position: 'absolute',
                     left: `${pinLeft}px`,
                     top: `${pinTop}px`,
-                    transform: `translate(-50%, -50%) scale(${isSelected ? 1.15 : 1})`,
-                    width: '20px',
-                    height: '20px',
-                    padding: 0,
-                    lineHeight: 1,
-                    borderRadius: '50%',
-                    background: isSelected ? '#2dd4bf' : 'rgba(4, 47, 46, 0.9)',
-                    border: '1.5px solid #5eead4',
-                    color: isSelected ? '#042f2e' : '#ffffff',
-                    fontSize: '10px',
-                    fontWeight: 800,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    boxShadow: isSelected
-                      ? '0 0 0 3px rgba(45, 212, 191, 0.45), 0 2px 6px rgba(0, 0, 0, 0.65)'
-                      : '0 0 0 1.5px rgba(45, 212, 191, 0.25), 0 1px 4px rgba(0, 0, 0, 0.5)',
-                    transition: 'all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1)',
-                    zIndex: isSelected ? 15 : 10,
                   }}
                 >
                   {spot.id}
