@@ -101,24 +101,12 @@ export function LessonSpotterLab({ unitId, unitTitle, spotterSet }: LessonSpotte
                     key={pin.id}
                     type="button"
                     aria-label={`Select Spotter Pin ${pin.label}`}
+                    aria-pressed={isSelected}
                     onClick={() => selectStation(idx)}
+                    className={`spotter-pin-dot ${isVisited ? 'visited' : ''} ${isSelected ? 'selected' : ''}`}
                     style={{
-                      position: 'absolute',
                       left: `${pin.x}%`,
                       top: `${pin.y}%`,
-                      transform: isSelected ? 'translate(-50%, -50%) scale(1.16)' : 'translate(-50%, -50%)',
-                      width: '32px',
-                      height: '32px',
-                      borderRadius: '50%',
-                      border: isSelected ? '2.5px solid #ffffff' : '2px solid #5eead4',
-                      background: isSelected ? '#0f766e' : isVisited ? '#115e59' : 'rgba(13, 23, 30, 0.88)',
-                      color: '#ffffff',
-                      fontWeight: 800,
-                      fontSize: '13px',
-                      cursor: 'pointer',
-                      boxShadow: isSelected ? '0 0 0 5px rgba(94, 234, 212, 0.35)' : '0 4px 10px rgba(0, 0, 0, 0.45)',
-                      zIndex: isSelected ? 4 : 2,
-                      transition: 'transform 0.15s ease, box-shadow 0.15s ease',
                     }}
                   >
                     {pin.label}

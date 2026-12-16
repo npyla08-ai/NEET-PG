@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, type CSSProperties } from 'react';
+import { assetUrl } from '../../lib/assets';
 import {
   enterAsGuest,
   registerAccount,
@@ -76,7 +77,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   return (
     <div className="login-viewport">
       {/* Moving animated medical illustration background layers */}
-      <div className="login-bg-stage" aria-hidden="true">
+      <div
+        className="login-bg-stage"
+        aria-hidden="true"
+        style={{ '--login-bg-url': `url("${assetUrl('medical-assets/login_background.webp')}")` } as CSSProperties}
+      >
         <div className="login-bg-band login-bg-band-top" />
         <div className="login-bg-band login-bg-band-bottom" />
       </div>

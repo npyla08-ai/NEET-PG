@@ -19,8 +19,10 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 import wave
 
-DB_PATH = Path(__file__).resolve().parents[2] / 'database' / 'audio_library.sqlite3'
-AUDIO_DIR = Path(__file__).resolve().parents[1] / 'media' / 'audio'
+_CUSTOM_DB_DIR = os.environ.get('PG_DB_DIR', '').strip()
+_CUSTOM_AUDIO_DIR = os.environ.get('PG_AUDIO_DIR', '').strip()
+DB_PATH = (Path(_CUSTOM_DB_DIR) if _CUSTOM_DB_DIR else Path(__file__).resolve().parents[2] / 'database') / 'audio_library.sqlite3'
+AUDIO_DIR = Path(_CUSTOM_AUDIO_DIR) if _CUSTOM_AUDIO_DIR else Path(__file__).resolve().parents[1] / 'media' / 'audio'
 
 DEFAULT_SCRIPT_MODEL = 'gemini-2.5-flash'
 DEFAULT_TTS_MODEL = 'gemini-2.5-flash-preview-tts'

@@ -6,12 +6,14 @@ to be generated and appended to the topic's collection on demand.
 from contextlib import closing
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 import random
 import sqlite3
 import uuid
 
-DB_PATH = Path(__file__).resolve().parents[2] / 'database' / 'question_bank.sqlite3'
+_CUSTOM_DB_DIR = os.environ.get('PG_DB_DIR', '').strip()
+DB_PATH = (Path(_CUSTOM_DB_DIR) if _CUSTOM_DB_DIR else Path(__file__).resolve().parents[2] / 'database') / 'question_bank.sqlite3'
 
 
 def connect(path: Path = DB_PATH) -> sqlite3.Connection:

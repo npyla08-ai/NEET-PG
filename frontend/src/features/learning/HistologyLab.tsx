@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { assetUrl } from '../../lib/assets';
 const slides = {
   cortex: { title: 'Human kidney cortex', file: 'kidney-cortex.jpg', source: 'https://commons.wikimedia.org/wiki/File:Kidney-Cortex.JPG', guide: 'Survey the field for a rounded renal corpuscle and compare the surrounding tubular profiles. Confirm your interpretation with the Detailed Study references.' },
   medulla: { title: 'Human kidney medulla', file: 'kidney-medulla.jpg', source: 'https://commons.wikimedia.org/wiki/File:Kidney-medulla.JPG', guide: 'Look for grouped tubular profiles and compare their lining and orientation. Do not use colour alone to name a tubule.' },
@@ -12,7 +13,7 @@ function Slide({ region, guides }: { region: Region; guides: boolean }) {
     <figcaption><strong>{slide.title}</strong></figcaption>
     <label className="visual-field">Digital zoom: {zoom.toFixed(1)}×<input aria-label={`${slide.title} zoom`} type="range" min={1} max={3} step={.25} value={zoom} onChange={e => setZoom(Number(e.target.value))} /></label>
     <div className="slide-viewport" tabIndex={0} role="region" aria-label={`${slide.title}: scroll to pan when zoomed`}>
-      {failed ? <p>Image unavailable. Use the source link below and the text lesson.</p> : <img src={`/medical-assets/${slide.file}`} alt={`${slide.title}, microscopy photograph by Jpogi; identification requires medical review`} style={{ width: `${zoom * 100}%` }} loading="lazy" onError={() => setFailed(true)} />}
+      {failed ? <p>Image unavailable. Use the source link below and the text lesson.</p> : <img src={assetUrl(`medical-assets/${slide.file}`)} alt={`${slide.title}, microscopy photograph by Jpogi; identification requires medical review`} style={{ width: `${zoom * 100}%` }} loading="lazy" onError={() => setFailed(true)} />}
     </div>
     {guides && <p className="observation-guide">{slide.guide}</p>}
     <p className="draft-status"><a href={slide.source} target="_blank" rel="noreferrer">Source and public-domain declaration</a> · Jpogi; colour revision by Tilifa Ocaufa. Image stored unchanged. No calibrated scale or stain metadata is asserted.</p>

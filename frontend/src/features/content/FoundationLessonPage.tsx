@@ -8,8 +8,11 @@ import { GeneralAnatomyVisual } from './GeneralAnatomyVisual';
 import { StandardPositionInteractiveLab } from './StandardPositionInteractiveLab';
 import { SagittalPlaneInteractiveLab } from './SagittalPlaneInteractiveLab';
 import { NeuraxisInteractiveLab } from './NeuraxisInteractiveLab';
+import { JointMovementsInteractiveLab } from './JointMovementsInteractiveLab';
+import { SpecialCompoundInteractiveLab } from './SpecialCompoundInteractiveLab';
 import { LessonSpotterLab } from './LessonSpotterLab';
 import { GeneralAnatomyU01SpotterLab, U01_TOTAL_SPOTTERS_COUNT } from './GeneralAnatomyU01SpotterLab';
+import { JointMovementsSpotterLab, U02_TOTAL_SPOTTERS_COUNT } from './JointMovementsSpotterLab';
 import { UpperLimbSpotterLab } from './UpperLimbSpotterLab';
 import { upperLimbSpotters } from '../learning/upperLimbSpotterData';
 import { BedsideScenarioCard } from './BedsideScenarioCard';
@@ -230,7 +233,7 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
           <button aria-pressed={mode === 'spotters'} className={mode === 'spotters' ? 'selected' : ''} onClick={() => update(current.id, 'spotters')}>
             {isGuest ? '🔒 ' : '🎯 '}Visual Spotters (OSPE)
             {lesson.spotterSet
-              ? ` (${lesson.unitId === 'ANAT-S02-C02-U01' ? upperLimbSpotters.length : lesson.unitId === 'ANAT-S01-C01-U01' ? U01_TOTAL_SPOTTERS_COUNT : lesson.spotterSet.stations.length})`
+              ? ` (${lesson.unitId === 'ANAT-S02-C02-U01' ? upperLimbSpotters.length : lesson.unitId === 'ANAT-S01-C01-U01' ? U01_TOTAL_SPOTTERS_COUNT : lesson.unitId === 'ANAT-S01-C01-U02' ? U02_TOTAL_SPOTTERS_COUNT : lesson.spotterSet.stations.length})`
               : ''}
           </button>
           <button aria-pressed={mode === 'scenarios'} className={mode === 'scenarios' ? 'selected' : ''} onClick={() => update(current.id, 'scenarios')}>
@@ -391,7 +394,11 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
                 <>
                   {current.id === 'ANAT-S01-C01-U01-s2' && <SagittalPlaneInteractiveLab />}
                   {current.id === 'ANAT-S01-C01-U01-s3' && <NeuraxisInteractiveLab />}
-                  {lesson.unitId.startsWith('ANAT-S01-') && (
+                  {current.id === 'ANAT-S01-C01-U02-s1' && <JointMovementsInteractiveLab />}
+                  {current.id === 'ANAT-S01-C01-U02-s2' && <SpecialCompoundInteractiveLab />}
+                  {lesson.unitId.startsWith('ANAT-S01-') &&
+                    current.id !== 'ANAT-S01-C01-U02-s1' &&
+                    current.id !== 'ANAT-S01-C01-U02-s2' && (
                     <GeneralAnatomyVisual unitId={lesson.unitId} sessionId={current.id} />
                   )}
                 </>
@@ -433,6 +440,15 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
           ) : lesson.unitId === 'ANAT-S01-C01-U01' && lesson.spotterSet ? (
             <section className="learning-pane" style={{ padding: 0, overflow: 'hidden' }} aria-label="Practical exam spotter stations">
               <GeneralAnatomyU01SpotterLab
+                unitId={lesson.unitId}
+                unitTitle={lesson.title}
+                sessionId={current.id}
+                spotterSet={lesson.spotterSet}
+              />
+            </section>
+          ) : lesson.unitId === 'ANAT-S01-C01-U02' && lesson.spotterSet ? (
+            <section className="learning-pane" style={{ padding: 0, overflow: 'hidden' }} aria-label="Practical exam spotter stations">
+              <JointMovementsSpotterLab
                 unitId={lesson.unitId}
                 unitTitle={lesson.title}
                 sessionId={current.id}

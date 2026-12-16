@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { assetUrl } from '../../lib/assets';
 
 type LabelTone = '' | 'blue' | 'gold';
 
@@ -254,7 +255,7 @@ export function StandardPositionInteractiveLab() {
             >
               <video
                 ref={videoRef}
-                src="/media/standard_anatomical_position.mp4"
+                src={assetUrl('media/standard_anatomical_position.mp4')}
                 preload="auto"
                 playsInline
                 muted

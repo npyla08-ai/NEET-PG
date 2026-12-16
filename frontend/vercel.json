@@ -3,7 +3,31 @@
   "framework": "vite",
   "rewrites": [
     {
-      "source": "/((?!api/).*)",
+      "source": "/NEET-PG",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/NEET-PG/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/NEET-PG/assets/:path*",
+      "destination": "/assets/:path*"
+    },
+    {
+      "source": "/NEET-PG/media/:path*",
+      "destination": "/media/:path*"
+    },
+    {
+      "source": "/NEET-PG/medical-assets/:path*",
+      "destination": "/medical-assets/:path*"
+    },
+    {
+      "source": "/NEET-PG/favicon.svg",
+      "destination": "/favicon.svg"
+    },
+    {
+      "source": "/((?!api/|NEET-PG/).*)",
       "destination": "/index.html"
     }
   ]
