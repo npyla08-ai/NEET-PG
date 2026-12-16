@@ -11,6 +11,7 @@ import {
 
 export const AUTH_SESSION_KEY = 'pg-notebook:auth-session:v1';
 export const LOCAL_USERS_KEY = 'pg-notebook:local-users:v1';
+export const SQLITE_HINTS_KEY = 'pg-notebook:sqlite-hints:v1';
 
 export type UserRole = 'student' | 'faculty';
 export type AuthStorageMode = 'sqlite' | 'browser' | 'guest';
@@ -180,6 +181,33 @@ function saveLocalUsers(users: LocalStoredUser[]): void {
   }
 }
 
+type SqliteAccountHint = { email: string; role: UserRole };
+
+function readSqliteHints(): SqliteAccountHint[] {
+  try {
+    const raw = localStorage.getItem(SQLITE_HINTS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function recordSqliteHint(email: string, role: UserRole, previousEmail?: string): void {
+  const cleanEmail = email.trim().toLowerCase();
+  const prevClean = previousEmail?.trim().toLowerCase();
+  const next = readSqliteHints().filter(
+    (h) => h.email.toLowerCase() !== cleanEmail && (!prevClean || h.email.toLowerCase() !== prevClean)
+  );
+  next.push({ email: cleanEmail, role });
+  try {
+    localStorage.setItem(SQLITE_HINTS_KEY, JSON.stringify(next));
+  } catch {
+    /* storage unavailable */
+  }
+}
+
 async function saveLocalAccountRecord(user: AuthUser, password: string): Promise<void> {
   const email = user.email.trim().toLowerCase();
   const { hash, salt } = await hashLocalPassword(password);
@@ -267,6 +295,7 @@ export async function registerAccount(params: {
     }
     // Do not persist password hashes for backend-authenticated accounts in browser storage.
     saveLocalUsers(readLocalUsers().filter((u) => u.email.toLowerCase() !== email));
+    recordSqliteHint(apiResult.user.email, apiResult.user.role);
     const session: AuthSession = {
       hasEntered: true,
       isGuest: false,
@@ -333,6 +362,7 @@ export async function signInAccount(params: {
     }
     // Do not persist password hashes for backend-authenticated accounts in browser storage.
     saveLocalUsers(readLocalUsers().filter((u) => u.email.toLowerCase() !== email));
+    recordSqliteHint(apiResult.user.email, apiResult.user.role);
     const session: AuthSession = {
       hasEntered: true,
       isGuest: false,
@@ -344,15 +374,73 @@ export async function signInAccount(params: {
     return session;
   }
 
+  // Fallback to browser-local users when backend is offline OR when user created the account while offline
+  const users = readLocalUsers();
+  const match = users.find((u) => u.email.toLowerCase() === email);
+
   if (!apiResult.unreachable) {
+    if (match) {
+      const verifiedLocal = await verifyLocalPassword(params.password, match.passwordHash, match.passwordSalt || email);
+      if (verifiedLocal.valid) {
+        if (match.role !== params.role) {
+          const label = match.role === 'faculty' ? 'Medical Reviewer / Faculty' : 'Student';
+          throw new Error(`This email is registered as ${label}. Please switch tabs to sign in.`);
+        }
+        // Account was registered locally while backend was offline; promote it cleanly into SQLite now.
+        const syncResult = await postAuthApi('/api/auth/register', {
+          email: match.email,
+          password: params.password,
+          name: match.name,
+          role: match.role,
+          title: match.title,
+          specialty: match.specialty || '',
+        });
+        if (syncResult.ok) {
+          if (match.id !== syncResult.user.id) {
+            migrateLocalProgressKey(match.id, syncResult.user.id);
+          }
+          saveLocalUsers(readLocalUsers().filter((u) => u.email.toLowerCase() !== email));
+          recordSqliteHint(syncResult.user.email, syncResult.user.role);
+          const syncedSession: AuthSession = {
+            hasEntered: true,
+            isGuest: false,
+            user: syncResult.user,
+            token: syncResult.token,
+            storageMode: 'sqlite',
+          };
+          saveAuthSession(syncedSession);
+          return syncedSession;
+        }
+        if (syncResult.unreachable) {
+          const fallbackSession: AuthSession = {
+            hasEntered: true,
+            isGuest: false,
+            user: {
+              id: match.id,
+              email: match.email,
+              name: match.name,
+              role: match.role,
+              title: match.title,
+              specialty: match.specialty,
+            },
+            storageMode: 'browser',
+          };
+          saveAuthSession(fallbackSession);
+          return fallbackSession;
+        }
+      }
+    }
     throw new Error(apiResult.error);
   }
 
-  // Fallback to browser-local sign-in when backend is offline
-  const users = readLocalUsers();
-  const match = users.find((u) => u.email.toLowerCase() === email);
   if (!match) {
-    throw new Error('Invalid email or password.');
+    const sqliteHint = readSqliteHints().find((h) => h.email.toLowerCase() === email);
+    if (sqliteHint) {
+      throw new Error(
+        'This account is saved on your local Python SQLite server, which is currently offline. Start the Python backend to sign in.'
+      );
+    }
+    throw new Error('No account found for this email in this browser. Check your email or click Create Account.');
   }
   const verified = await verifyLocalPassword(params.password, match.passwordHash, match.passwordSalt || email);
   if (!verified.valid) {
@@ -448,6 +536,7 @@ export async function updateAccountCredentials(params: {
           if (oldEmail !== body.user.email.toLowerCase()) {
             migrateLocalProgressKey(oldEmail, body.user.email);
           }
+          recordSqliteHint(body.user.email, body.user.role, oldEmail);
           const updatedSession: AuthSession = {
             ...current,
             user: body.user,
