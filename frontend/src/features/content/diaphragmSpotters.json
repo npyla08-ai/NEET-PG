@@ -1,0 +1,203 @@
+[
+  {
+    "id": "caval",
+    "title": "Caval opening",
+    "subtitle": "Illustrated axial section, patient right on image left",
+    "objective": "Find the inferior vena cava",
+    "caution": "Teaching illustration. The vertebral level is a classical reference.",
+    "imageFile": "spotter_01_caval.webp",
+    "targets": [
+      {
+        "pin": "A",
+        "x": 45,
+        "y": 53,
+        "ask": "Which structure is shown at pin A?",
+        "options": [
+          "Inferior vena cava",
+          "Stomach",
+          "Vertebral canal",
+          "Oesophagus"
+        ],
+        "correct": 0,
+        "detail": "The venous lumen on the patient’s right is the IVC. Its diaphragmatic opening lies in the central tendon."
+      },
+      {
+        "pin": "B",
+        "x": 65,
+        "y": 44,
+        "ask": "Which structure is shown at pin B?",
+        "options": [
+          "Inferior vena cava",
+          "Stomach",
+          "Vertebral canal",
+          "Oesophagus"
+        ],
+        "correct": 1,
+        "detail": "Trace the outline of the stomach on the patient's left."
+      },
+      {
+        "pin": "C",
+        "x": 50,
+        "y": 75,
+        "ask": "Which structure is shown at pin C?",
+        "options": [
+          "Inferior vena cava",
+          "Stomach",
+          "Vertebral canal",
+          "Oesophagus"
+        ],
+        "correct": 2,
+        "detail": "Look for the canal behind the vertebral body."
+      }
+    ],
+    "level": "T8",
+    "tab": "T8 · IVC",
+    "explanation": "The inferior vena cava (IVC) passes through the central tendon on the patient’s right. T8 is the classical reference level.",
+    "hint": "Look on the patient’s right, next to the liver.",
+    "primaryTarget": 0,
+    "relation": {
+      "question": "Which tissue does the IVC pass through?",
+      "options": [
+        "Right crus",
+        "Central tendon",
+        "Median arcuate ligament"
+      ],
+      "answer": 1
+    },
+    "clipFile": "01_caval.mp4"
+  },
+  {
+    "id": "oesophageal",
+    "title": "Oesophageal hiatus",
+    "subtitle": "Anterior torso illustration",
+    "objective": "Find the oesophagus above the diaphragm",
+    "caution": "Teaching illustration. The vertebral level is a classical reference.",
+    "imageFile": "spotter_02_oesophageal.webp",
+    "targets": [
+      {
+        "pin": "A",
+        "x": 29.4,
+        "y": 56,
+        "ask": "Which structure is shown at pin A?",
+        "options": [
+          "Oesophagus",
+          "Stomach",
+          "Aorta",
+          "Inferior vena cava"
+        ],
+        "correct": 3,
+        "detail": "Follow the vessel ascending on the patient's right."
+      },
+      {
+        "pin": "B",
+        "x": 33.5,
+        "y": 22,
+        "ask": "Which structure is shown at pin B?",
+        "options": [
+          "Oesophagus",
+          "Stomach",
+          "Aorta",
+          "Inferior vena cava"
+        ],
+        "correct": 0,
+        "detail": "The midline tube superior to the diaphragm is the oesophagus. At the crossing, fibres mainly from the right crus form its muscular surround."
+      },
+      {
+        "pin": "C",
+        "x": 42.5,
+        "y": 62,
+        "ask": "Which structure is shown at pin C?",
+        "options": [
+          "Oesophagus",
+          "Stomach",
+          "Aorta",
+          "Inferior vena cava"
+        ],
+        "correct": 1,
+        "detail": "Trace the outline of the stomach on the patient's left."
+      }
+    ],
+    "level": "T10",
+    "tab": "T10 · Oesophagus",
+    "explanation": "Fibres mainly from the right crus form a muscular sling around the oesophagus. T10 is the classical reference level.",
+    "hint": "Trace the tube that continues toward the stomach.",
+    "primaryTarget": 1,
+    "relation": {
+      "question": "Which structure supplies most fibres of the muscular sling?",
+      "options": [
+        "Left crus",
+        "Central tendon",
+        "Right crus"
+      ],
+      "answer": 2
+    },
+    "clipFile": "02_oesophageal.mp4"
+  },
+  {
+    "id": "aortic",
+    "title": "Aortic hiatus",
+    "subtitle": "Illustrated axial section, patient right on image left",
+    "objective": "Find the descending aorta",
+    "caution": "Teaching illustration. The vertebral level is a classical reference.",
+    "imageFile": "spotter_03_aortic.webp",
+    "targets": [
+      {
+        "pin": "A",
+        "x": 34,
+        "y": 37,
+        "ask": "Which structure is shown at pin A?",
+        "options": [
+          "Descending aorta",
+          "Stomach",
+          "Liver",
+          "Vertebral body"
+        ],
+        "correct": 2,
+        "detail": "The liver occupies much of the patient's right upper abdomen."
+      },
+      {
+        "pin": "B",
+        "x": 49.5,
+        "y": 69,
+        "ask": "Which structure is shown at pin B?",
+        "options": [
+          "Descending aorta",
+          "Stomach",
+          "Liver",
+          "Vertebral body"
+        ],
+        "correct": 3,
+        "detail": "The vertebral body is the bony landmark immediately behind the aorta."
+      },
+      {
+        "pin": "C",
+        "x": 54,
+        "y": 55,
+        "ask": "Which structure is shown at pin C?",
+        "options": [
+          "Descending aorta",
+          "Stomach",
+          "Liver",
+          "Vertebral body"
+        ],
+        "correct": 0,
+        "detail": "The aorta is the round lumen just anterior to the vertebral body. At the classical T12 crossing it runs posterior to the diaphragm."
+      }
+    ],
+    "level": "T12",
+    "tab": "T12 · Aorta",
+    "explanation": "The aorta passes posterior to the diaphragm, between the crura and anterior to the vertebral body. T12 is the classical reference level.",
+    "hint": "Find the round arterial lumen just anterior to the vertebral body.",
+    "primaryTarget": 2,
+    "relation": {
+      "question": "Where does the aorta pass relative to the diaphragm?",
+      "options": [
+        "Posterior to it, between the crura",
+        "Through the central tendon",
+        "Through the muscular oesophageal sling"
+      ],
+      "answer": 0
+    },
+    "clipFile": "03_aortic.mp4"
+  }
+]
