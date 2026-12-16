@@ -173,12 +173,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="login-form">
+        <form onSubmit={handleSubmit} className="login-form" autoComplete="on">
           {authMode === 'signup' && (
             <>
               <label className="login-field">
                 <span>{role === 'faculty' ? "Doctor's Full Name" : 'Full Name'}</span>
                 <input
+                  id="login-name"
+                  name="name"
                   type="text"
                   required
                   value={name}
@@ -224,6 +226,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           <label className="login-field">
             <span>Email Address</span>
             <input
+              id="login-email"
+              name="email"
               type="email"
               required
               value={email}
@@ -236,6 +240,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           <label className="login-field">
             <span>Password</span>
             <input
+              id="login-password"
+              name="password"
               type="password"
               required
               minLength={6}
@@ -274,7 +280,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
         </button>
 
         <p className="login-storage-note">
-          Synced with local SQLite server when running locally, with seamless browser-local persistence offline.
+          Synced with local SQLite when Python is running locally. In browser-only / static mode, accounts stay saved in this browser&apos;s storage (avoid Incognito or clearing site data).
         </p>
       </main>
     </div>
