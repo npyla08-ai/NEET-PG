@@ -18,6 +18,10 @@ def get_allowed_origins() -> set[str]:
         cleaned = item.strip().rstrip('/')
         if cleaned:
             origins.add(cleaned)
+    for vercel_env in ('VERCEL_URL', 'VERCEL_BRANCH_URL', 'VERCEL_PROJECT_PRODUCTION_URL'):
+        host = os.environ.get(vercel_env, '').strip().rstrip('/')
+        if host:
+            origins.add(host if host.startswith(('http://', 'https://')) else f'https://{host}')
     return origins
 from ..services import catalog_service as svc
 from ..services import practice_service
@@ -28,9 +32,17 @@ from ..services import audio_overview_service
 GENERATION_LOCK = threading.BoundedSemaphore(2)
 
 class CatalogHandler(BaseHTTPRequestHandler):
+    def _is_allowed_origin(self, origin: str) -> bool:
+        if not origin:
+            return True
+        if origin in get_allowed_origins():
+            return True
+        req_host = self.headers.get('Host', '').strip().lower()
+        return bool(req_host and urlparse(origin).netloc.lower() == req_host)
+
     def _send_cors_headers(self):
         origin = self.headers.get('Origin', '').rstrip('/')
-        if origin and origin in get_allowed_origins():
+        if origin and self._is_allowed_origin(origin):
             self.send_header('Access-Control-Allow-Origin', origin)
             self.send_header('Vary', 'Origin')
             self.send_header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
@@ -50,7 +62,7 @@ class CatalogHandler(BaseHTTPRequestHandler):
 
     def do_OPTIONS(self):
         origin = self.headers.get('Origin', '').rstrip('/')
-        if origin and origin not in get_allowed_origins():
+        if origin and not self._is_allowed_origin(origin):
             return self.respond(403, {'error': 'Origin not allowed'})
         self.send_response(204)
         self.send_header('Content-Length', '0')
@@ -181,7 +193,7 @@ class CatalogHandler(BaseHTTPRequestHandler):
             return self.respond(405, {'error': 'method not allowed'})
         # Local development only; reject cross-site form posts before spending API quota.
         origin = self.headers.get('Origin', '').rstrip('/')
-        if origin and origin not in get_allowed_origins():
+        if origin and not self._is_allowed_origin(origin):
             return self.respond(403, {'error': 'Origin not allowed'})
         if self.headers.get('Content-Type', '').split(';')[0] != 'application/json':
             return self.respond(415, {'error': 'Use application/json'})

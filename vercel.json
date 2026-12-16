@@ -6,6 +6,10 @@
   "framework": "vite",
   "rewrites": [
     {
+      "source": "/api/(?!index$)(.*)",
+      "destination": "/api/index?__path=$1"
+    },
+    {
       "source": "/NEET-PG",
       "destination": "/index.html"
     },

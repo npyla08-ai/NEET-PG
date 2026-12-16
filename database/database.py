@@ -1,9 +1,11 @@
 from contextlib import closing
 """SQLite connection and versioned migrations for the public syllabus planning catalog."""
+import os
 from pathlib import Path
 import sqlite3
 
-DB_PATH = Path(__file__).parent / 'catalog.sqlite3'
+_CUSTOM_DB_DIR = os.environ.get('PG_DB_DIR', '').strip()
+DB_PATH = (Path(_CUSTOM_DB_DIR) if _CUSTOM_DB_DIR else Path(__file__).parent) / 'catalog.sqlite3'
 SCHEMA_PATH = Path(__file__).parent / 'schema.sql'
 SCHEMA_VERSION = 2
 
