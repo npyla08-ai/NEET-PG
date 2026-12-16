@@ -3,48 +3,35 @@
   "version": 2,
   "builds": [
     {
-      "src": "frontend/package.json",
+      "src": "package.json",
       "use": "@vercel/static-build",
-      "config": { "distDir": "dist" }
+      "config": {
+        "distDir": "frontend/dist"
+      }
     },
     {
       "src": "api/index.py",
       "use": "@vercel/python",
-      "config": { "includeFiles": "{backend,database,content}/**" }
+      "config": {
+        "includeFiles": "{backend,database,content}/**"
+      }
     }
   ],
-  "rewrites": [
+  "routes": [
     {
-      "source": "/api/((?!index).*)",
-      "destination": "/api/index?__path=$1"
+      "src": "/api/(.*)",
+      "dest": "/api/index.py?__path=$1"
     },
     {
-      "source": "/NEET-PG",
-      "destination": "/index.html"
+      "src": "/NEET-PG/((?:assets|media|medical-assets)/.*|favicon[.]svg)",
+      "dest": "/$1"
     },
     {
-      "source": "/NEET-PG/",
-      "destination": "/index.html"
+      "handle": "filesystem"
     },
     {
-      "source": "/NEET-PG/assets/:path*",
-      "destination": "/assets/:path*"
-    },
-    {
-      "source": "/NEET-PG/media/:path*",
-      "destination": "/media/:path*"
-    },
-    {
-      "source": "/NEET-PG/medical-assets/:path*",
-      "destination": "/medical-assets/:path*"
-    },
-    {
-      "source": "/NEET-PG/favicon.svg",
-      "destination": "/favicon.svg"
-    },
-    {
-      "source": "/((?!api/|NEET-PG/).*)",
-      "destination": "/index.html"
+      "src": "/(.*)",
+      "dest": "/index.html"
     }
   ]
 }

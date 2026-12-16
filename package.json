@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.3.0",
   "scripts": {
+    "vercel-build": "npm --prefix frontend ci --include=dev && npm run build",
     "dev": "node scripts/dev.mjs",
     "dev:frontend": "npm --prefix frontend run dev -- --port 5174 --strictPort",
     "dev:backend": "python -m backend.api.server",
