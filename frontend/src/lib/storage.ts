@@ -1,5 +1,5 @@
 import { readAuthSession } from '../features/auth/authStorage';
-import type { Flashcard } from '../features/practice/practice';
+import type { Flashcard, Question } from '../features/practice/practice';
 import { apiUrl } from './apiBase';
 
 export const BOOKMARK_KEY = 'pg-notebook:bookmarks:v1';
@@ -43,6 +43,7 @@ export interface RemoteUserState {
   bookmarks: string[];
   recent: string[];
   wishlist: Flashcard[];
+  mcqWishlist: Question[];
   updatedAt: string;
 }
 
@@ -71,6 +72,7 @@ export async function saveUserStateRemote(patch: {
   bookmarks?: string[];
   recent?: string[];
   wishlist?: Flashcard[];
+  mcqWishlist?: Question[];
 }): Promise<void> {
   const session = readAuthSession();
   if (!session.user || !session.token) return;

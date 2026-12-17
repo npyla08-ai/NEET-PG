@@ -1,17 +1,36 @@
 import { useRef, useState } from 'react';
 import type { Flashcard, Question } from './practice';
+export function SaveHeartButton({
+  saved,
+  label,
+  onToggle,
+}: {
+  saved: boolean;
+  label: string;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      className="flashcard-heart"
+      type="button"
+      aria-pressed={saved}
+      aria-label={`${saved ? 'Remove from' : 'Add to'} ${label}`}
+      title={saved ? `Remove from ${label}` : `Save to ${label}`}
+      onClick={onToggle}
+    >
+      <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true" focusable="false">
+        <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" />
+      </svg>
+    </button>
+  );
+}
+
 export function FlashcardView({ card, saved, toggle }: { card: Flashcard; saved: boolean; toggle: () => void }) {
   const [flipped, setFlipped] = useState(false);
   return <article className="practice-card flip-card">
     <header className="flashcard-header">
       <p className="practice-meta">{card.subject}{card.module && ` / ${card.module}`} · {card.difficulty}</p>
-      <button className="flashcard-heart" type="button" aria-pressed={saved}
-        aria-label={`${saved ? 'Remove from' : 'Add to'} wishlist: ${card.front}`}
-        title={saved ? 'Remove from wishlist' : 'Add to wishlist'} onClick={toggle}>
-        <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true" focusable="false">
-          <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" />
-        </svg>
-      </button>
+      <SaveHeartButton saved={saved} label={`wishlist: ${card.front}`} onToggle={toggle} />
     </header>
     <button type="button" className={`flashcard-flip ${flipped ? 'is-flipped' : ''}`}
       aria-pressed={flipped} onClick={() => setFlipped(value => !value)}>
@@ -47,17 +66,36 @@ export function QuestionOptions({ question: q, choice, select }: { question: Que
   </fieldset>;
 }
 
-export function QuestionView({ question: q, index, onAnswer }: { question: Question; index: number; onAnswer: (correct: boolean) => void }) {
+export function QuestionView({
+  question: q,
+  index,
+  onAnswer,
+  saved = false,
+  toggleSaved,
+}: {
+  question: Question;
+  index: number;
+  onAnswer: (correct: boolean, selectedIndex: number) => void;
+  saved?: boolean;
+  toggleSaved?: () => void;
+}) {
   const [choice, setChoice] = useState<number | null>(null);
   const answered = useRef(false);
   function select(option: number) {
     if (answered.current) return;
     answered.current = true;
     setChoice(option);
-    onAnswer(option === q.answerIndex);
+    onAnswer(option === q.answerIndex, option);
   }
   return <article className="practice-card">
-    <p className="practice-meta">Question {index + 1} · {q.type === 'image' ? 'Image-based' : q.type} · {q.difficulty}</p>
+    <header className="mcq-card-header">
+      <p className="practice-meta">
+        Question {index + 1} · {q.subject}{q.module ? ` / ${q.module}` : ''} · {q.type === 'image' ? 'Image-based' : q.type} · {q.difficulty}
+      </p>
+      {toggleSaved && (
+        <SaveHeartButton saved={saved} label={`saved MCQs: ${q.question}`} onToggle={toggleSaved} />
+      )}
+    </header>
     <QuestionOptions question={q} choice={choice} select={select} />
     {choice === null && <p className="practice-meta">Select one answer to check it immediately.</p>}
     {choice !== null && <div className="practice-answer" role="status"><strong>{choice === q.answerIndex ? 'Correct.' : 'Incorrect.'} Answer: {String.fromCharCode(65 + q.answerIndex)}. {q.options[q.answerIndex]}</strong><p>{q.explanation}</p></div>}

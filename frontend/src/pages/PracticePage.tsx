@@ -1,6 +1,20 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { apiJson, automaticMix, isFlashcard, isQuestion, readWishlist, saveWishlist, type Flashcard, type Kind, type Mix, type Question } from '../features/practice/practice';
+import {
+  apiJson,
+  automaticMix,
+  isFlashcard,
+  isQuestion,
+  readMcqWishlist,
+  readWishlist,
+  saveMcqWishlist,
+  saveWishlist,
+  type Flashcard,
+  type Kind,
+  type Mix,
+  type Question,
+} from '../features/practice/practice';
 import { FlashcardView, QuestionView } from '../features/practice/PracticeCards';
+import { SavedPracticeBrowser } from '../features/practice/SavedPracticeBrowser';
 import { unitsById } from '../lib/catalog';
 import { navigate } from '../lib/routes';
 import { foundationById } from '../features/content/contentLibrary';
@@ -8,10 +22,17 @@ import { getLessonPrototype } from '../features/learning/prototypeLessons';
 import { NEET_PG_SUBJECTS, ANATOMY_GROUPS, HIGH_YIELD_SUBJECT_MODULES } from '../features/practice/medicalCurriculum';
 import { BackButton } from '../components/BackButton';
 import { GuestLockCard } from '../components/GuestLockNotice';
-import { getActiveStudentKey, upsertQuizAttempt } from '../features/progress/progressStorage';
+import { getActiveStudentKey, recordQuestionAttempt, upsertQuizAttempt } from '../features/progress/progressStorage';
+import { readAuthSession } from '../features/auth/authStorage';
 import { fetchUserState, saveUserStateRemote } from '../lib/storage';
 
-type BankStats = { total: number; clinical: number; theoretical: number };
+type BankStats = { total: number; clinical: number; theoretical: number; difficulty?: string };
+type PendingGenerationPrompt = {
+  message: string;
+  availableCount: number;
+  neededCount: number;
+  items: Array<Question | Flashcard>;
+};
 
 function isModuleInCurriculum(subj: string, mod: string): boolean {
   if (!mod.trim()) return true;
@@ -55,6 +76,9 @@ export function PracticePage({
   const [cards, setCards] = useState<Flashcard[]>([]);
   const activeUserKey = getActiveStudentKey();
   const [wishlist, setWishlist] = useState(() => (isGuest ? [] : readWishlist(activeUserKey)));
+  const [mcqWishlist, setMcqWishlist] = useState(() => (isGuest ? [] : readMcqWishlist(activeUserKey)));
+  const [wrongQuestionIds, setWrongQuestionIds] = useState<string[]>([]);
+  const [savedRetryNonce, setSavedRetryNonce] = useState(0);
   const [view, setView] = useState<'generate' | 'wishlist'>('generate');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -64,6 +88,7 @@ export function PracticePage({
   const [attemptMeta, setAttemptMeta] = useState<{ id: string; startedAt: string } | null>(null);
   const [bankStats, setBankStats] = useState<BankStats | null>(null);
   const [generateNew, setGenerateNew] = useState(false);
+  const [pendingPrompt, setPendingPrompt] = useState<PendingGenerationPrompt | null>(null);
   const [practiceSource, setPracticeSource] = useState<'bank' | 'gemini' | 'hybrid' | null>(null);
   const [generationMeta, setGenerationMeta] = useState<{ generatedCount?: number; bankCount?: number } | null>(null);
   const controller = useRef<AbortController | null>(null);
@@ -77,33 +102,29 @@ export function PracticePage({
     return () => { request.abort(); controller.current?.abort(); };
   }, [isGuest]);
 
-  // Check saved topic question bank stats whenever topic changes
+  // Strictly check shared question bank stats whenever (kind, subject, topic, difficulty) changes
   useEffect(() => {
     if (isGuest) return;
     let active = true;
-    apiJson(`/api/practice/bank?kind=${kind}&subject=${encodeURIComponent(subject)}&module=${encodeURIComponent(module)}`)
+    setPendingPrompt(null);
+    apiJson(
+      `/api/practice/bank?kind=${kind}&subject=${encodeURIComponent(subject)}&topic=${encodeURIComponent(module)}&difficulty=${encodeURIComponent(difficulty)}`
+    )
       .then((stats: BankStats) => {
         if (active) {
           setBankStats(stats);
-          if (stats.total < count) setGenerateNew(true);
-          else setGenerateNew(false);
+          setGenerateNew(false);
         }
       })
       .catch(() => { if (active) setBankStats(null); });
     return () => { active = false; };
-  }, [kind, subject, module, isGuest]);
+  }, [kind, subject, module, difficulty, isGuest]);
 
   function handleCountChange(n: number) {
     const val = Math.max(1, Math.min(30, n));
     setCount(val);
     setMix(automaticMix(val));
-    if (bankStats) {
-      if (bankStats.total < val) {
-        setGenerateNew(true);
-      } else {
-        setGenerateNew(false);
-      }
-    }
+    setPendingPrompt(null);
   }
 
   function handleSubjectSelect(newSubj: string) {
@@ -130,6 +151,29 @@ export function PracticePage({
     }
   }
 
+  function applyLoadedPracticeSet(
+    items: Array<Question | Flashcard>,
+    sourceName: 'bank' | 'gemini' | 'hybrid',
+    stats?: BankStats,
+    meta?: { generatedCount?: number; bankCount?: number }
+  ) {
+    if (stats) setBankStats(stats);
+    setPracticeSource(sourceName);
+    setGenerationMeta(meta ?? null);
+    setPendingPrompt(null);
+    if (mcqs) {
+      setQuestions(items as Question[]);
+      setWrongQuestionIds([]);
+      setScore({ correct: 0, answered: 0 });
+      setAttemptMeta({
+        id: `quiz-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        startedAt: new Date().toISOString(),
+      });
+    } else {
+      setCards(items as Flashcard[]);
+    }
+  }
+
   async function generate(event?: FormEvent, forceNew?: boolean) {
     if (event) event.preventDefault();
     setError('');
@@ -140,47 +184,70 @@ export function PracticePage({
       return;
     }
 
-    const needsAi = bankStats ? bankStats.total < count : true;
-    const isNew = forceNew !== undefined ? forceNew : (needsAi ? true : generateNew);
+    const explicitlyGenerating = forceNew !== undefined ? forceNew : generateNew;
     setBusy(true);
     const request = new AbortController();
     controller.current = request;
     const timeout = window.setTimeout(() => request.abort(), 100000);
+    const token = readAuthSession().token;
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = `Bearer ${token}`;
+
+    const requestPayload = {
+      kind,
+      subject,
+      topic: module,
+      module,
+      difficulty,
+      count,
+      ...(mcqs ? { mix } : {}),
+    };
+
     try {
+      if (!explicitlyGenerating) {
+        const fetched = await apiJson('/api/practice/fetch', {
+          method: 'POST',
+          signal: request.signal,
+          headers,
+          body: JSON.stringify(requestPayload),
+        });
+        if (fetched.bankStats) setBankStats(fetched.bankStats);
+        if (fetched.sufficient && Array.isArray(fetched.items) && fetched.items.length >= count) {
+          applyLoadedPracticeSet(fetched.items, 'bank', fetched.bankStats);
+          return;
+        }
+        if (fetched.promptRequired) {
+          setPendingPrompt({
+            message:
+              fetched.message ||
+              `No ${difficulty} ${mcqs ? 'questions' : 'flashcards'} found for ${module || subject}. Generate a new set?`,
+            availableCount: Number(fetched.availableCount ?? 0),
+            neededCount: Number(fetched.neededCount ?? count),
+            items: Array.isArray(fetched.items) ? fetched.items : [],
+          });
+          return;
+        }
+      }
+
       const result = await apiJson('/api/practice/generate', {
         method: 'POST',
         signal: request.signal,
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
-          kind,
-          subject,
-          module,
-          difficulty,
-          count,
-          ...(mcqs ? { mix } : {}),
-          generateNew: isNew
-        })
+          ...requestPayload,
+          generateNew: explicitlyGenerating,
+        }),
       });
       if (!Array.isArray(result.items) || result.items.length === 0 || !result.items.every(mcqs ? isQuestion : isFlashcard)) {
         throw new Error('The generated set was invalid. Please try again.');
       }
-      setPracticeSource(result.source ?? (isNew ? 'gemini' : 'bank'));
-      setGenerationMeta({ generatedCount: result.generatedCount, bankCount: result.bankCount });
-      if (result.bankStats) {
-        setBankStats(result.bankStats);
-        if (result.bankStats.total >= count) {
-          setGenerateNew(false);
-        }
-      }
-      if (mcqs) {
-        setQuestions(result.items);
-        setScore({ correct: 0, answered: 0 });
-        setAttemptMeta({
-          id: `quiz-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-          startedAt: new Date().toISOString(),
-        });
-      }
-      else setCards(result.items);
+      setGenerateNew(false);
+      applyLoadedPracticeSet(
+        result.items,
+        result.source ?? (explicitlyGenerating ? 'gemini' : 'bank'),
+        result.bankStats,
+        { generatedCount: result.generatedCount, bankCount: result.bankCount }
+      );
     } catch (e) {
       setError(e instanceof Error && e.name === 'AbortError' ? 'Generation stopped or timed out. Try fewer items.' : e instanceof Error ? e.message : 'Generation failed.');
     } finally {
@@ -192,23 +259,37 @@ export function PracticePage({
   useEffect(() => {
     if (isGuest) {
       setWishlist([]);
+      setMcqWishlist([]);
       return;
     }
     let active = true;
     const localList = readWishlist(activeUserKey);
+    const localMcqList = readMcqWishlist(activeUserKey);
     setWishlist(localList);
+    setMcqWishlist(localMcqList);
     fetchUserState().then(remote => {
       if (!active || !remote) return;
-      const seen = new Set<string>();
-      const merged = [...localList, ...(remote.wishlist || [])].filter(
-        c => isFlashcard(c) && !seen.has(c.id) && Boolean(seen.add(c.id))
+      const seenCards = new Set<string>();
+      const mergedCards = [...localList, ...(remote.wishlist || [])].filter(
+        c => isFlashcard(c) && !seenCards.has(c.id) && Boolean(seenCards.add(c.id))
       );
-      if (merged.length > 0) {
-        saveWishlist(merged, activeUserKey);
-        setWishlist(merged);
-        if (merged.length > (remote.wishlist?.length ?? 0)) {
-          void saveUserStateRemote({ wishlist: merged });
-        }
+      const seenMcqs = new Set<string>();
+      const mergedMcqs = [...localMcqList, ...(remote.mcqWishlist || [])].filter(
+        q => isQuestion(q) && !seenMcqs.has(q.id) && Boolean(seenMcqs.add(q.id))
+      );
+      const patch: { wishlist?: Flashcard[]; mcqWishlist?: Question[] } = {};
+      if (mergedCards.length > 0) {
+        saveWishlist(mergedCards, activeUserKey);
+        setWishlist(mergedCards);
+        if (mergedCards.length > (remote.wishlist?.length ?? 0)) patch.wishlist = mergedCards;
+      }
+      if (mergedMcqs.length > 0) {
+        saveMcqWishlist(mergedMcqs, activeUserKey);
+        setMcqWishlist(mergedMcqs);
+        if (mergedMcqs.length > (remote.mcqWishlist?.length ?? 0)) patch.mcqWishlist = mergedMcqs;
+      }
+      if (patch.wishlist || patch.mcqWishlist) {
+        void saveUserStateRemote(patch);
       }
     });
     return () => { active = false; };
@@ -225,6 +306,42 @@ export function PracticePage({
       void saveUserStateRemote({ wishlist: next });
     }
     else setSaveMessage('Could not save: browser storage is unavailable or full. Your wishlist was not changed.');
+  }
+
+  function toggleMcqWishlist(question: Question) {
+    if (isGuest) return;
+    const previous = readMcqWishlist(activeUserKey);
+    const removing = previous.some(saved => saved.id === question.id);
+    const next = removing ? previous.filter(saved => saved.id !== question.id) : [question, ...previous];
+    if (saveMcqWishlist(next, activeUserKey)) {
+      setMcqWishlist(next);
+      setSaveMessage(removing ? 'Removed from Saved MCQs.' : 'Saved MCQ for future practice.');
+      void saveUserStateRemote({ mcqWishlist: next });
+    } else {
+      setSaveMessage('Could not save: browser storage is unavailable or full. Your Saved MCQs were not changed.');
+    }
+  }
+
+  function saveWrongMcqs() {
+    if (isGuest) return;
+    const wrongSet = new Set(wrongQuestionIds);
+    const wrongItems = questions.filter(q => wrongSet.has(q.id));
+    if (wrongItems.length === 0) return;
+    const previous = readMcqWishlist(activeUserKey);
+    const existingIds = new Set(previous.map(item => item.id));
+    const additions = wrongItems.filter(item => !existingIds.has(item.id));
+    if (additions.length === 0) {
+      setSaveMessage('All wrong answers from this session are already in Saved MCQs.');
+      return;
+    }
+    const next = [...additions, ...previous];
+    if (saveMcqWishlist(next, activeUserKey)) {
+      setMcqWishlist(next);
+      setSaveMessage(`Saved ${additions.length} wrong ${additions.length === 1 ? 'question' : 'questions'} for future practice.`);
+      void saveUserStateRemote({ mcqWishlist: next });
+    } else {
+      setSaveMessage('Could not save: browser storage is unavailable or full.');
+    }
   }
 
   const total = Object.values(mix).reduce((a, b) => a + b, 0);
@@ -253,23 +370,37 @@ export function PracticePage({
     {unit ? <button className="text-button" onClick={() => navigate(`/${hasLesson ? 'study' : 'anatomy'}/${encodeURIComponent(unit.id)}`)}>{hasLesson ? 'Back to lesson' : 'Back to topic'}</button> : (onBack && <BackButton onBack={onBack} />)}
     <div className="eyebrow">PERSONAL PRACTICE · TOPIC QUESTION BANK & AI</div>
     <h1>{mcqs ? 'MCQs' : 'Flashcards'}</h1>
-    <p className="lead">{mcqs ? 'Build a focused question set for your next study session.' : 'Turn a topic into active recall, then keep useful cards in your wishlist.'}</p>
+    <p className="lead">{mcqs ? 'Build a focused question set, then save tricky or missed MCQs to practice again later.' : 'Turn a topic into active recall, then keep useful cards in your wishlist.'}</p>
     <div className="notice">AI-generated practice may contain errors and has not been medically reviewed. Check explanations against trusted textbooks. Questions are saved to the topic bank and served jumbled to minimize repetitive generation costs.</div>
-    {!mcqs && <nav className="practice-actions" aria-label="Flashcard views"><button aria-pressed={view === 'generate'} onClick={() => setView('generate')}>Practice flashcards</button><button aria-pressed={view === 'wishlist'} onClick={() => { setWishlist(readWishlist(activeUserKey)); setView('wishlist'); }}>My wishlist ({wishlist.length})</button></nav>}
+    <nav className="practice-actions" aria-label={mcqs ? 'MCQ views' : 'Flashcard views'}>
+      <button aria-pressed={view === 'generate'} onClick={() => setView('generate')}>
+        {mcqs ? 'Practice MCQs' : 'Practice flashcards'}
+      </button>
+      <button
+        aria-pressed={view === 'wishlist'}
+        onClick={() => {
+          if (mcqs) setMcqWishlist(readMcqWishlist(activeUserKey));
+          else setWishlist(readWishlist(activeUserKey));
+          setView('wishlist');
+        }}
+      >
+        {mcqs ? `Saved MCQs (${mcqWishlist.length})` : `My wishlist (${wishlist.length})`}
+      </button>
+    </nav>
     {view === 'generate' && <>
       <p className="practice-meta" role="status">{status}</p>
 
       {bankStats && bankStats.total > 0 ? (
         <div className="notice" style={{ background: 'var(--surface-soft)', borderLeft: '3px solid var(--accent)', margin: '14px 0', padding: '12px 16px' }}>
-          <strong>📚 Topic Question Bank:</strong> {bankStats.total} {mcqs ? 'questions' : 'cards'} saved for {module ? `"${module}"` : subject}
+          <strong>📚 Shared Question Bank ({difficulty}):</strong> {bankStats.total} {mcqs ? 'questions' : 'cards'} available for {module ? `"${module}"` : subject}
           {mcqs && bankStats.clinical > 0 && bankStats.theoretical > 0 ? ` (${bankStats.clinical} clinical, ${bankStats.theoretical} theoretical)` : ''}.
           <div style={{ marginTop: '4px', fontSize: '13px', color: 'var(--muted)' }}>
-            Practice questions are served jumbled from the bank at zero API cost. Check the option below if you want to generate brand new questions with AI to expand this bank.
+            Matching shared questions load straight from the database at zero AI cost. Difficulty levels are never mixed.
           </div>
         </div>
       ) : (
         <div className="notice" style={{ background: 'var(--surface-soft)', borderLeft: '3px solid var(--muted)', margin: '14px 0', padding: '12px 16px' }}>
-          <strong>📚 Topic Question Bank:</strong> No saved questions yet for this topic. First set will be generated with Gemini AI and automatically saved to your topic bank.
+          <strong>📚 Shared Question Bank ({difficulty}):</strong> No {difficulty} {mcqs ? 'questions' : 'cards'} saved yet for {module ? `"${module}"` : subject}. You will be asked before calling Gemini AI to generate and share a new set.
         </div>
       )}
 
@@ -366,7 +497,14 @@ export function PracticePage({
                 </div>
               )}
             </label>
-            <label>Difficulty<select value={difficulty} onChange={e => setDifficulty(e.target.value)}><option value="easy">Easy</option><option value="moderate">Moderate</option><option value="hard">Hard</option></select></label>
+            <label>
+              Difficulty
+              <select value={difficulty} onChange={e => setDifficulty(e.target.value)}>
+                <option value="light">Light</option>
+                <option value="moderate">Moderate</option>
+                <option value="high">High</option>
+              </select>
+            </label>
             <label>
               Number of {mcqs ? 'questions' : 'flashcards'}
               <input
@@ -439,25 +577,55 @@ export function PracticePage({
           <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginTop: '16px', flexWrap: 'wrap' }}>
             <button className="primary-action" type="submit" disabled={mcqs && total !== count}>
               {busy
-                ? 'Preparing questions…'
-                : !bankStats || bankStats.total === 0
-                ? (mcqs ? `✨ Generate ${count} MCQs with AI` : `✨ Generate ${count} Cards with AI`)
-                : bankStats.total < count
-                ? (mcqs
-                    ? `Practice ${count} MCQs (${bankStats.total} from bank + ${count - bankStats.total} new with AI)`
-                    : `Practice ${count} Cards (${bankStats.total} from bank + ${count - bankStats.total} new with AI)`)
+                ? 'Checking / Preparing…'
                 : generateNew
-                ? (mcqs ? `✨ Generate ${count} New MCQs with AI` : `✨ Generate ${count} New Cards with AI`)
-                : (mcqs ? `Practice ${count} Jumbled MCQs` : `Practice ${count} Jumbled Cards`)}
+                ? (mcqs ? `✨ Generate ${count} New ${difficulty} MCQs` : `✨ Generate ${count} New ${difficulty} Cards`)
+                : bankStats && bankStats.total >= count
+                ? (mcqs ? `Practice ${count} Shared ${difficulty} MCQs` : `Practice ${count} Shared ${difficulty} Cards`)
+                : (mcqs ? `Load ${count} ${difficulty} MCQs` : `Load ${count} ${difficulty} Cards`)}
             </button>
           </div>
         </fieldset>
       </form>
-      {busy && <p role="status">Preparing your practice set. AI generation can take up to 90 seconds, while bank questions load instantly.</p>}
+      {pendingPrompt && !busy && (
+        <div className="practice-card" role="region" aria-label="Confirm AI question generation" style={{ borderColor: 'var(--accent)', background: 'var(--surface-soft)' }}>
+          <h3 style={{ marginTop: 0 }}>{pendingPrompt.message}</h3>
+          <p className="practice-meta" style={{ margin: '6px 0 12px' }}>
+            Subject: <strong>{subject}</strong> · Topic: <strong>{module || `General ${subject}`}</strong> · Difficulty: <strong>{difficulty}</strong>
+            {' '}— Newly generated items will be saved to the shared question bank for all students.
+          </p>
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="primary-action"
+              onClick={() => void generate(undefined, true)}
+            >
+              ✨ Generate a New Set ({difficulty})
+            </button>
+            {pendingPrompt.availableCount > 0 && pendingPrompt.items.length > 0 && (
+              <button
+                type="button"
+                className="secondary-action"
+                onClick={() => applyLoadedPracticeSet(pendingPrompt.items, 'bank', bankStats ?? undefined)}
+              >
+                Practice {pendingPrompt.availableCount} Existing {difficulty} {mcqs ? 'MCQs' : 'Cards'}
+              </button>
+            )}
+            <button type="button" className="secondary-action" onClick={() => setPendingPrompt(null)}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+      {busy && <p role="status">Checking the shared bank / preparing your practice set…</p>}
       {error && <p className="notice" role="alert">{error}</p>}
     </>}
-    {!mcqs && <p role="status" className="practice-meta">{saveMessage || 'Wishlist cards are saved on this browser, without account sync. Clearing browser data removes them.'}</p>}
-    {mcqs && questions.length > 0 && <section aria-label="Generated questions">
+    <p role="status" className="practice-meta">
+      {saveMessage || (mcqs
+        ? 'Tap the heart on any MCQ (or save wrong answers) to practice it later in Saved MCQs or Saved.'
+        : 'Wishlist cards are saved to your account when connected, with browser-local fallback offline.')}
+    </p>
+    {mcqs && view === 'generate' && questions.length > 0 && <section aria-label="Generated questions">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px', marginBottom: '12px' }}>
         <div>
           <h2>Your practice set</h2>
@@ -471,6 +639,11 @@ export function PracticePage({
           </p>
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          {wrongQuestionIds.length > 0 && (
+            <button className="secondary-action" type="button" onClick={saveWrongMcqs} title="Save every missed question from this set into Saved MCQs">
+              ♥ Save Wrong Answers ({wrongQuestionIds.length})
+            </button>
+          )}
           <button className="secondary-action" type="button" onClick={() => generate(undefined, false)} title="Re-shuffle and practice again from topic bank">
             🔀 Jumble & Practice Again
           </button>
@@ -498,7 +671,21 @@ export function PracticePage({
           key={q.id}
           question={q}
           index={index}
-          onAnswer={correct => {
+          saved={mcqWishlist.some(item => item.id === q.id)}
+          toggleSaved={() => toggleMcqWishlist(q)}
+          onAnswer={(correct, selectedIndex) => {
+            if (!correct) {
+              setWrongQuestionIds(prev => (prev.includes(q.id) ? prev : [...prev, q.id]));
+            }
+            recordQuestionAttempt({
+              questionId: q.id,
+              quizAttemptId: attemptMeta?.id,
+              subject: q.subject || subject,
+              topic: q.module || module || 'General',
+              difficulty: q.difficulty || difficulty,
+              selectedIndex,
+              correct,
+            });
             setScore(prev => {
               const nextCorrect = prev.correct + Number(correct);
               const nextAnswered = prev.answered + 1;
@@ -522,10 +709,42 @@ export function PracticePage({
         />
       ))}
     </section>}
+    {mcqs && view === 'wishlist' && <section aria-label="Saved MCQs">
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px', marginBottom: '12px' }}>
+        <div>
+          <h2>Saved MCQs ({mcqWishlist.length})</h2>
+          <p className="practice-meta" style={{ margin: 0 }}>
+            Organized separately by subject and topic so you can revise missed questions cleanly.
+          </p>
+        </div>
+        {mcqWishlist.length > 0 && (
+          <button
+            className="secondary-action"
+            type="button"
+            onClick={() => setSavedRetryNonce(n => n + 1)}
+          >
+            ↻ Reset All &amp; Practice Again
+          </button>
+        )}
+      </div>
+      <SavedPracticeBrowser
+        kind="mcqs"
+        items={mcqWishlist}
+        initialSubject={subject}
+        emptyMessage='No saved MCQs yet. Practice a set and tap the heart on any question (or click "Save Wrong Answers") to save it here.'
+        onToggleItem={toggleMcqWishlist}
+        retryNonce={savedRetryNonce}
+      />
+    </section>}
     {!mcqs && <section aria-label={view === 'wishlist' ? 'Saved flashcards' : 'Generated flashcards'}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px', marginBottom: '12px' }}>
         <div>
-          <h2>{view === 'wishlist' ? 'My wishlist' : 'Your flashcards'}</h2>
+          <h2>{view === 'wishlist' ? `My wishlist (${wishlist.length})` : 'Your flashcards'}</h2>
+          {view === 'wishlist' && (
+            <p className="practice-meta" style={{ margin: 0 }}>
+              Organized separately by subject and topic for focused active-recall revision.
+            </p>
+          )}
           {view === 'generate' && cards.length > 0 && (
             <p className="practice-meta" style={{ margin: 0 }}>
               {cards[0].subject}{cards[0].module && ` / ${cards[0].module}`} · {cards.length} cards
@@ -546,7 +765,28 @@ export function PracticePage({
           </div>
         )}
       </div>
-      {(view === 'wishlist' ? wishlist : cards).length === 0 ? <div className="empty-state">{view === 'wishlist' ? 'No saved cards yet. Generate a set and tap the heart on a card.' : 'Choose your topic above to generate your first set.'}</div> : <div className="flashcard-grid">{(view === 'wishlist' ? wishlist : cards).map(card => <FlashcardView key={card.id} card={card} saved={wishlist.some(saved => saved.id === card.id)} toggle={() => toggleWishlist(card)} />)}</div>}
+      {view === 'wishlist' ? (
+        <SavedPracticeBrowser
+          kind="flashcards"
+          items={wishlist}
+          initialSubject={subject}
+          emptyMessage="No saved cards yet. Generate a set and tap the heart on a card."
+          onToggleItem={toggleWishlist}
+        />
+      ) : cards.length === 0 ? (
+        <div className="empty-state">Choose your topic above to generate your first set.</div>
+      ) : (
+        <div className="flashcard-grid">
+          {cards.map(card => (
+            <FlashcardView
+              key={card.id}
+              card={card}
+              saved={wishlist.some(saved => saved.id === card.id)}
+              toggle={() => toggleWishlist(card)}
+            />
+          ))}
+        </div>
+      )}
     </section>}
   </main>;
 }

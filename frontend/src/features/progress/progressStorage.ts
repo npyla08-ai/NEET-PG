@@ -51,7 +51,7 @@ export interface StudentProgressData {
 export interface PendingSyncItem {
   id: string;
   studentKey: string;
-  endpoint: '/api/progress/study' | '/api/progress/quiz' | '/api/progress/clear';
+  endpoint: '/api/progress/study' | '/api/progress/quiz' | '/api/progress/attempt' | '/api/progress/clear';
   payload: unknown;
   queuedAt: string;
   attempts: number;
@@ -706,6 +706,31 @@ export function upsertQuizAttempt(params: {
 
   void postProgressSync(studentKey, '/api/progress/quiz', record);
   return record;
+}
+
+export function recordQuestionAttempt(params: {
+  questionId: string;
+  quizAttemptId?: string;
+  subject: string;
+  topic: string;
+  difficulty: string;
+  selectedIndex: number;
+  correct: boolean;
+}): void {
+  const studentKey = getActiveStudentKey();
+  if (!studentKey || studentKey === 'guest' || !params.questionId) return;
+  const id = `${studentKey}:${params.questionId}:${params.quizAttemptId || Date.now()}`;
+  void postProgressSync(studentKey, '/api/progress/attempt', {
+    id,
+    userId: studentKey,
+    questionId: params.questionId,
+    quizAttemptId: params.quizAttemptId || '',
+    subject: params.subject,
+    topic: params.topic,
+    difficulty: params.difficulty,
+    selectedIndex: params.selectedIndex,
+    correct: params.correct,
+  });
 }
 
 export async function clearStudentProgress(studentKey = getActiveStudentKey()): Promise<boolean> {

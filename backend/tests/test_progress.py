@@ -215,10 +215,23 @@ class HttpProgressTests(unittest.TestCase):
         }, headers=headers_a)
         self.assertEqual(status, 200)
 
+        status, _ = self.request_json('/api/progress/attempt', 'POST', {
+            'id': 'att-1',
+            'questionId': 'shared-q-99',
+            'quizAttemptId': 'q-http-1',
+            'subject': 'Pathology',
+            'topic': 'Cell Injury',
+            'difficulty': 'light',
+            'selectedIndex': 1,
+            'correct': True,
+        }, headers=headers_a)
+        self.assertEqual(status, 200)
+
         status, _ = self.request_json('/api/user-state', 'POST', {
             'bookmarks': ['ANAT-S02-C01-U01'],
             'recent': ['ANAT-S02-C01-U01'],
             'wishlist': [{'id': 'fc-1', 'front': 'Q', 'back': 'A'}],
+            'mcqWishlist': [{'id': 'mcq-1', 'question': 'Saved MCQ?', 'answerIndex': 0}],
         }, headers=headers_a)
         self.assertEqual(status, 200)
 
@@ -228,12 +241,15 @@ class HttpProgressTests(unittest.TestCase):
         self.assertEqual(data_a['studentKey'], f"user:{stu_a['user']['id']}")
         self.assertEqual(len(data_a['study']), 1)
         self.assertEqual(len(data_a['quizzes']), 1)
+        self.assertEqual(len(data_a['attempts']), 1)
+        self.assertEqual(data_a['attempts'][0]['questionId'], 'shared-q-99')
         self.assertEqual(data_a['quizzes'][0]['percentage'], 80.0)
 
         status, state_a = self.request_json('/api/user-state', headers=headers_a)
         self.assertEqual(status, 200)
         self.assertEqual(state_a['bookmarks'], ['ANAT-S02-C01-U01'])
         self.assertEqual(len(state_a['wishlist']), 1)
+        self.assertEqual(len(state_a['mcqWishlist']), 1)
 
         # Student B MUST see zero data even if spoofing studentKey=user:<stu_a_id>
         status, data_b = self.request_json(f"/api/progress?studentKey=user:{stu_a['user']['id']}", headers=headers_b)
@@ -241,12 +257,14 @@ class HttpProgressTests(unittest.TestCase):
         self.assertEqual(data_b['studentKey'], f"user:{stu_b['user']['id']}")
         self.assertEqual(len(data_b['study']), 0)
         self.assertEqual(len(data_b['quizzes']), 0)
+        self.assertEqual(len(data_b['attempts']), 0)
 
         status, state_b = self.request_json('/api/user-state', headers=headers_b)
         self.assertEqual(status, 200)
         self.assertEqual(state_b['bookmarks'], [])
         self.assertEqual(state_b['recent'], [])
         self.assertEqual(state_b['wishlist'], [])
+        self.assertEqual(state_b['mcqWishlist'], [])
 
 
 if __name__ == '__main__':
