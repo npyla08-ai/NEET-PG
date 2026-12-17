@@ -4,6 +4,8 @@ import { navigate } from '../../lib/routes';
 import { unitsById, locationFor } from '../../lib/catalog';
 import { readLearningPosition, saveLearningPosition, type LearningMode } from '../learning/learningPosition';
 import type { FoundationLesson } from './contentLibrary';
+import { DiaphragmInteractiveLab } from './DiaphragmInteractiveLab';
+import { DiaphragmSpotterLab, DIAPHRAGM_UNIT, DIAPHRAGM_SPOTTER_COUNT } from './DiaphragmSpotterLab';
 import { GeneralAnatomyVisual } from './GeneralAnatomyVisual';
 import { StandardPositionInteractiveLab } from './StandardPositionInteractiveLab';
 import { SagittalPlaneInteractiveLab } from './SagittalPlaneInteractiveLab';
@@ -64,6 +66,7 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
   const [validationTick, setValidationTick] = useState(0);
   const current = lesson.sessions.find((s) => s.id === position.sessionId) ?? lesson.sessions[0];
   const mode = position.mode;
+  const isSectionalAnatomy = lesson.unitId === DIAPHRAGM_UNIT;
   const { chapter, section } = locationFor(unitsById.get(lesson.unitId)!);
   const validatedSessions = validationTick >= 0 ? lesson.sessions.map((s) => readValidation(lesson.unitId, s.id)).filter((v): v is NonNullable<typeof v> => v !== null) : [];
   const validatedCount = validatedSessions.length;
@@ -232,7 +235,7 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
           </button>
           <button aria-pressed={mode === 'spotters'} className={mode === 'spotters' ? 'selected' : ''} onClick={() => update(current.id, 'spotters')}>
             {isGuest ? '🔒 ' : '🎯 '}Visual Spotters (OSPE)
-            {lesson.spotterSet
+            {isSectionalAnatomy ? ` (${DIAPHRAGM_SPOTTER_COUNT})` : lesson.spotterSet
               ? ` (${lesson.unitId === 'ANAT-S02-C02-U01' ? upperLimbSpotters.length : lesson.unitId === 'ANAT-S01-C01-U01' ? U01_TOTAL_SPOTTERS_COUNT : lesson.unitId === 'ANAT-S01-C01-U02' ? U02_TOTAL_SPOTTERS_COUNT : lesson.spotterSet.stations.length})`
               : ''}
           </button>
@@ -336,6 +339,8 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
                 {renderInlineBold(current.text)}
               </p>
 
+              {current.id === DIAPHRAGM_UNIT + '-s1' && <DiaphragmInteractiveLab key={current.id} onSpotters={() => update(current.id, 'spotters')} />}
+
               {current.keyPoints && current.keyPoints.length > 0 && (
                 <div className="lesson-keypoints-card">
                   <h3>Key Anatomical Concepts</h3>
@@ -396,7 +401,7 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
                   {current.id === 'ANAT-S01-C01-U01-s3' && <NeuraxisInteractiveLab />}
                   {current.id === 'ANAT-S01-C01-U02-s1' && <JointMovementsInteractiveLab />}
                   {current.id === 'ANAT-S01-C01-U02-s2' && <SpecialCompoundInteractiveLab />}
-                  {lesson.unitId.startsWith('ANAT-S01-') &&
+                  {lesson.unitId.startsWith('ANAT-S01-') && !isSectionalAnatomy &&
                     current.id !== 'ANAT-S01-C01-U02-s1' &&
                     current.id !== 'ANAT-S01-C01-U02-s2' && (
                     <GeneralAnatomyVisual unitId={lesson.unitId} sessionId={current.id} />
@@ -436,6 +441,10 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
                 description="Interactive OSPE image spotters, pinned anatomical landmarks, and timed spotter questions are restricted in Guest Mode. Sign in or create a free Student account to access Visual Spotters."
                 onSignIn={() => (onOpenLogin ? onOpenLogin() : navigate('/login'))}
               />
+            </section>
+          ) : isSectionalAnatomy ? (
+            <section className="learning-pane" aria-label="Practical exam spotter stations">
+              <DiaphragmSpotterLab key={authSession!.user!.id} userId={authSession!.user!.id} />
             </section>
           ) : lesson.unitId === 'ANAT-S01-C01-U01' && lesson.spotterSet ? (
             <section className="learning-pane" style={{ padding: 0, overflow: 'hidden' }} aria-label="Practical exam spotter stations">

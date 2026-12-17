@@ -1,41 +1,37 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "npm --prefix frontend run build",
-  "outputDirectory": "frontend/dist",
-  "installCommand": "npm --prefix frontend install",
-  "framework": "vite",
-  "rewrites": [
+  "version": 2,
+  "builds": [
     {
-      "source": "/api/((?!index).*)",
-      "destination": "/api/index?__path=$1"
+      "src": "package.json",
+      "use": "@vercel/static-build",
+      "config": {
+        "distDir": "frontend/dist"
+      }
     },
     {
-      "source": "/NEET-PG",
-      "destination": "/index.html"
+      "src": "api/index.py",
+      "use": "@vercel/python",
+      "config": {
+        "includeFiles": "{backend,database,content}/**"
+      }
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "/api/index.py?__path=$1"
     },
     {
-      "source": "/NEET-PG/",
-      "destination": "/index.html"
+      "src": "/NEET-PG/((?:assets|media|medical-assets)/.*|favicon[.]svg)",
+      "dest": "/$1"
     },
     {
-      "source": "/NEET-PG/assets/:path*",
-      "destination": "/assets/:path*"
+      "handle": "filesystem"
     },
     {
-      "source": "/NEET-PG/media/:path*",
-      "destination": "/media/:path*"
-    },
-    {
-      "source": "/NEET-PG/medical-assets/:path*",
-      "destination": "/medical-assets/:path*"
-    },
-    {
-      "source": "/NEET-PG/favicon.svg",
-      "destination": "/favicon.svg"
-    },
-    {
-      "source": "/((?!api/|NEET-PG/).*)",
-      "destination": "/index.html"
+      "src": "/(.*)",
+      "dest": "/index.html"
     }
   ]
 }
