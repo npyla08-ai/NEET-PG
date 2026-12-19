@@ -1,0 +1,717 @@
+[
+  {
+    "id": "L1",
+    "level": "L1",
+    "tab": "L1",
+    "title": "Transpyloric plane",
+    "subtitle": "Axial view · patient’s right on image left",
+    "imageFile": "spotter_03_l1.webp",
+    "explanation": "The superior mesenteric artery (SMA) usually arises near L1. Find the aorta first, then look anteriorly for the smaller artery.",
+    "objective": "Find the abdominal aorta",
+    "primaryTarget": 0,
+    "hint": "Look immediately in front of the vertebral body.",
+    "relation": {
+      "question": "Which branch usually arises near L1?",
+      "options": [
+        "Inferior mesenteric artery",
+        "Superior mesenteric artery",
+        "Common iliac artery"
+      ],
+      "answer": 1
+    },
+    "targets": [
+      {
+        "pin": "A",
+        "x": 52.5,
+        "y": 54,
+        "ask": "Which structure is shown at pin A?",
+        "options": [
+          "Abdominal aorta",
+          "Right kidney",
+          "Stomach",
+          "Spleen"
+        ],
+        "correct": 0,
+        "detail": "The aorta lies slightly to the patient’s left, just anterior to the vertebral body."
+      },
+      {
+        "pin": "B",
+        "x": 38,
+        "y": 68,
+        "ask": "Which structure is shown at pin B?",
+        "options": [
+          "Stomach",
+          "Spleen",
+          "Abdominal aorta",
+          "Right kidney"
+        ],
+        "correct": 3,
+        "detail": "The right kidney appears on the left of this axial image, behind the liver."
+      },
+      {
+        "pin": "C",
+        "x": 63,
+        "y": 38,
+        "ask": "Which structure is shown at pin C?",
+        "options": [
+          "Abdominal aorta",
+          "Right kidney",
+          "Stomach",
+          "Spleen"
+        ],
+        "correct": 2,
+        "detail": "The folded gastric wall lies on the patient’s left, anterior to the left kidney."
+      }
+    ]
+  },
+  {
+    "id": "L2",
+    "level": "L2",
+    "tab": "L2",
+    "title": "Renal region",
+    "subtitle": "Axial view · patient’s right on image left",
+    "imageFile": "spotter_04_l2.webp",
+    "explanation": "Follow the inferior vena cava (IVC) on the patient’s right. The gonadal arteries usually arise from the aorta near this level.",
+    "objective": "Find the inferior vena cava",
+    "primaryTarget": 1,
+    "hint": "Find the blue vessel on the patient’s right.",
+    "relation": {
+      "question": "Which arteries typically arise near L2 below the renal arteries?",
+      "options": [
+        "Common iliac",
+        "Gonadal",
+        "Inferior mesenteric"
+      ],
+      "answer": 1
+    },
+    "targets": [
+      {
+        "pin": "A",
+        "x": 63,
+        "y": 68,
+        "ask": "Which structure is shown at pin A?",
+        "options": [
+          "Inferior vena cava",
+          "Vertebral body",
+          "Spinal canal",
+          "Left kidney"
+        ],
+        "correct": 3,
+        "detail": "The renal cortex surrounds medullary pyramids. The hilum faces medially."
+      },
+      {
+        "pin": "B",
+        "x": 46,
+        "y": 55,
+        "ask": "Which structure is shown at pin B?",
+        "options": [
+          "Spinal canal",
+          "Left kidney",
+          "Inferior vena cava",
+          "Vertebral body"
+        ],
+        "correct": 2,
+        "detail": "The IVC lies to the right of the aorta, on the viewer’s left."
+      },
+      {
+        "pin": "C",
+        "x": 50,
+        "y": 67,
+        "ask": "Which structure is shown at pin C?",
+        "options": [
+          "Inferior vena cava",
+          "Vertebral body",
+          "Spinal canal",
+          "Left kidney"
+        ],
+        "correct": 1,
+        "detail": "The vertebral body lies posterior to the great vessels and anterior to the spinal canal."
+      }
+    ]
+  },
+  {
+    "id": "L3",
+    "level": "L3",
+    "tab": "L3",
+    "title": "Horizontal duodenum",
+    "subtitle": "Axial view · patient’s right on image left",
+    "imageFile": "spotter_05_l3.webp",
+    "explanation": "Trace the third part of the duodenum across the great vessels. The inferior mesenteric artery usually originates near L3.",
+    "objective": "Find the third part of duodenum",
+    "primaryTarget": 0,
+    "hint": "Find the transverse bowel segment in front of both large vessels.",
+    "relation": {
+      "question": "Which artery typically originates at L3?",
+      "options": [
+        "Inferior mesenteric artery",
+        "Coeliac trunk",
+        "Superior mesenteric artery"
+      ],
+      "answer": 0
+    },
+    "targets": [
+      {
+        "pin": "A",
+        "x": 49,
+        "y": 44,
+        "ask": "Which structure is shown at pin A?",
+        "options": [
+          "Abdominal aorta",
+          "Spinal canal",
+          "Third part of duodenum",
+          "Right kidney"
+        ],
+        "correct": 2,
+        "detail": "This horizontal segment passes anterior to the aorta and IVC, behind the superior mesenteric vessels."
+      },
+      {
+        "pin": "B",
+        "x": 35,
+        "y": 71,
+        "ask": "Which structure is shown at pin B?",
+        "options": [
+          "Third part of duodenum",
+          "Right kidney",
+          "Abdominal aorta",
+          "Spinal canal"
+        ],
+        "correct": 1,
+        "detail": "The lower pole of the right kidney can extend to L3."
+      },
+      {
+        "pin": "C",
+        "x": 53,
+        "y": 55,
+        "ask": "Which structure is shown at pin C?",
+        "options": [
+          "Abdominal aorta",
+          "Spinal canal",
+          "Third part of duodenum",
+          "Right kidney"
+        ],
+        "correct": 0,
+        "detail": "The aorta lies behind the horizontal duodenum and in front of the vertebral body."
+      }
+    ]
+  },
+  {
+    "id": "L4",
+    "level": "L4",
+    "tab": "L4",
+    "title": "Aortic bifurcation",
+    "subtitle": "Axial view · patient’s right on image left",
+    "imageFile": "spotter_06_l4.webp",
+    "explanation": "Two arterial lumina appear anterior to the spine. The abdominal aorta usually divides into the common iliac arteries near L4.",
+    "objective": "Find the left common iliac artery",
+    "primaryTarget": 1,
+    "hint": "Find the red lumen on the patient’s left.",
+    "relation": {
+      "question": "Which event is classically associated with L4?",
+      "options": [
+        "IVC formation",
+        "Dural sac termination",
+        "Aortic bifurcation"
+      ],
+      "answer": 2
+    },
+    "targets": [
+      {
+        "pin": "A",
+        "x": 42,
+        "y": 74,
+        "ask": "Which structure is shown at pin A?",
+        "options": [
+          "Spinal canal",
+          "Right psoas major",
+          "Left common iliac artery",
+          "Vertebral body"
+        ],
+        "correct": 1,
+        "detail": "Psoas major lies beside the lumbar vertebral body on the posterior abdominal wall."
+      },
+      {
+        "pin": "B",
+        "x": 53.5,
+        "y": 54.5,
+        "ask": "Which structure is shown at pin B?",
+        "options": [
+          "Left common iliac artery",
+          "Vertebral body",
+          "Spinal canal",
+          "Right psoas major"
+        ],
+        "correct": 0,
+        "detail": "The left branch of the aortic bifurcation appears on the viewer’s right."
+      },
+      {
+        "pin": "C",
+        "x": 51,
+        "y": 67,
+        "ask": "Which structure is shown at pin C?",
+        "options": [
+          "Spinal canal",
+          "Right psoas major",
+          "Left common iliac artery",
+          "Vertebral body"
+        ],
+        "correct": 3,
+        "detail": "The paired arteries lie anterior to the lumbar vertebral body."
+      }
+    ]
+  },
+  {
+    "id": "L5",
+    "level": "L5",
+    "tab": "L5",
+    "title": "Venous confluence",
+    "subtitle": "Axial view · patient’s right on image left",
+    "imageFile": "spotter_07_l5.webp",
+    "explanation": "Look behind the paired arteries for the blue channel. The common iliac veins usually unite to form the IVC near L5.",
+    "objective": "Find the inferior vena cava",
+    "primaryTarget": 0,
+    "hint": "Look for a blue channel immediately in front of the spine.",
+    "relation": {
+      "question": "Which veins join near L5 to form the IVC?",
+      "options": [
+        "Common iliac",
+        "Renal",
+        "Hepatic"
+      ],
+      "answer": 0
+    },
+    "targets": [
+      {
+        "pin": "A",
+        "x": 46,
+        "y": 58,
+        "ask": "Which structure is shown at pin A?",
+        "options": [
+          "Inferior vena cava",
+          "Left psoas major",
+          "Vertebral canal",
+          "Spinal canal"
+        ],
+        "correct": 0,
+        "detail": "The common iliac veins converge to the right of the midline, below the usual aortic bifurcation."
+      },
+      {
+        "pin": "B",
+        "x": 60,
+        "y": 74,
+        "ask": "Which structure is shown at pin B?",
+        "options": [
+          "Vertebral canal",
+          "Spinal canal",
+          "Inferior vena cava",
+          "Left psoas major"
+        ],
+        "correct": 3,
+        "detail": "The left psoas lies beside the vertebral body on the viewer’s right."
+      },
+      {
+        "pin": "C",
+        "x": 51,
+        "y": 78,
+        "ask": "Which structure is shown at pin C?",
+        "options": [
+          "Inferior vena cava",
+          "Left psoas major",
+          "Vertebral canal",
+          "Spinal canal"
+        ],
+        "correct": 2,
+        "detail": "The vertebral canal lies behind the vertebral body and contains the cauda equina at L5."
+      }
+    ]
+  },
+  {
+    "id": "S1",
+    "level": "S1",
+    "tab": "S1",
+    "title": "Pelvic inlet",
+    "subtitle": "Axial view · patient’s right on image left",
+    "imageFile": "spotter_08_s1.webp",
+    "explanation": "Use the broad sacrum to orient the section. The ilia meet its lateral surfaces at the sacroiliac joints.",
+    "objective": "Find the sacrum",
+    "primaryTarget": 1,
+    "hint": "Look for the central bone behind the pelvic vessels.",
+    "relation": {
+      "question": "Which bones articulate with the sacrum laterally?",
+      "options": [
+        "Femora",
+        "Ilia",
+        "Pubic bones"
+      ],
+      "answer": 1
+    },
+    "targets": [
+      {
+        "pin": "A",
+        "x": 36,
+        "y": 77,
+        "ask": "Which structure is shown at pin A?",
+        "options": [
+          "Sacrum",
+          "Bowel lumen",
+          "Urinary bladder",
+          "Right ilium"
+        ],
+        "correct": 3,
+        "detail": "The ilium forms the lateral side of the sacroiliac joint."
+      },
+      {
+        "pin": "B",
+        "x": 51,
+        "y": 61,
+        "ask": "Which structure is shown at pin B?",
+        "options": [
+          "Urinary bladder",
+          "Right ilium",
+          "Sacrum",
+          "Bowel lumen"
+        ],
+        "correct": 2,
+        "detail": "The sacral base forms the posterior part of the pelvic inlet."
+      },
+      {
+        "pin": "C",
+        "x": 52,
+        "y": 42,
+        "ask": "Which structure is shown at pin C?",
+        "options": [
+          "Sacrum",
+          "Bowel lumen",
+          "Urinary bladder",
+          "Right ilium"
+        ],
+        "correct": 1,
+        "detail": "This gut lumen is anterior to the sacrum and between the vessels."
+      }
+    ]
+  },
+  {
+    "id": "S2",
+    "level": "S2",
+    "tab": "S2",
+    "title": "Dural sac endpoint",
+    "subtitle": "Axial view · patient’s right on image left",
+    "imageFile": "spotter_09_s2.webp",
+    "explanation": "Find the sacral canal. The dural sac usually ends near S2, well below the adult spinal cord, which typically ends near L1–L2.",
+    "objective": "Find the sacral canal",
+    "primaryTarget": 2,
+    "hint": "Look behind the sacral body in the midline.",
+    "relation": {
+      "question": "Where does the adult dural sac usually end?",
+      "options": [
+        "L1–L2",
+        "L4",
+        "S2"
+      ],
+      "answer": 2
+    },
+    "targets": [
+      {
+        "pin": "A",
+        "x": 51,
+        "y": 61,
+        "ask": "Which structure is shown at pin A?",
+        "options": [
+          "Sacral canal",
+          "Urinary bladder",
+          "Sacral body",
+          "Left ilium"
+        ],
+        "correct": 2,
+        "detail": "The sacral body is anterior to the sacral canal."
+      },
+      {
+        "pin": "B",
+        "x": 65,
+        "y": 76,
+        "ask": "Which structure is shown at pin B?",
+        "options": [
+          "Sacral body",
+          "Left ilium",
+          "Sacral canal",
+          "Urinary bladder"
+        ],
+        "correct": 1,
+        "detail": "The left ilium appears on the viewer’s right, lateral to the sacrum."
+      },
+      {
+        "pin": "C",
+        "x": 51,
+        "y": 74,
+        "ask": "Which structure is shown at pin C?",
+        "options": [
+          "Sacral canal",
+          "Urinary bladder",
+          "Sacral body",
+          "Left ilium"
+        ],
+        "correct": 0,
+        "detail": "The blue area represents the distal dural sac in the canal. The spinal cord has already ended."
+      }
+    ]
+  },
+  {
+    "id": "S3",
+    "level": "S3",
+    "tab": "S3",
+    "title": "Rectosigmoid junction",
+    "subtitle": "Axial view · patient’s right on image left",
+    "imageFile": "spotter_10_s3.webp",
+    "explanation": "The sigmoid colon typically becomes the rectum near S3. Compare the midline bowel lumen with the sacrum behind it.",
+    "objective": "Find the rectum",
+    "primaryTarget": 0,
+    "hint": "Find the thick-walled bowel lumen just anterior to the sacrum.",
+    "relation": {
+      "question": "Which transition is associated with S3?",
+      "options": [
+        "Sigmoid colon to rectum",
+        "Duodenum to jejunum",
+        "Ileum to caecum"
+      ],
+      "answer": 0
+    },
+    "targets": [
+      {
+        "pin": "A",
+        "x": 52,
+        "y": 41,
+        "ask": "Which structure is shown at pin A?",
+        "options": [
+          "Urinary bladder",
+          "Rectum",
+          "Sacrum",
+          "Left gluteal muscle"
+        ],
+        "correct": 1,
+        "detail": "The rectum begins near S3 and follows the curve of the sacrum."
+      },
+      {
+        "pin": "B",
+        "x": 51,
+        "y": 60,
+        "ask": "Which structure is shown at pin B?",
+        "options": [
+          "Sacrum",
+          "Left gluteal muscle",
+          "Urinary bladder",
+          "Rectum"
+        ],
+        "correct": 0,
+        "detail": "The sacrum lies behind the rectum."
+      },
+      {
+        "pin": "C",
+        "x": 76,
+        "y": 77,
+        "ask": "Which structure is shown at pin C?",
+        "options": [
+          "Urinary bladder",
+          "Rectum",
+          "Sacrum",
+          "Left gluteal muscle"
+        ],
+        "correct": 3,
+        "detail": "The gluteal muscles lie outside the bony pelvis."
+      }
+    ]
+  },
+  {
+    "id": "Vein",
+    "level": "Vein",
+    "tab": "Vein",
+    "title": "Left renal vein",
+    "subtitle": "Axial view · patient’s right on image left",
+    "imageFile": "spotter_12_vein.webp",
+    "explanation": "Follow the blue vein from the left kidney across the front of the aorta to the IVC. The SMA lies anterior to the vein.",
+    "objective": "Find the left renal vein",
+    "primaryTarget": 0,
+    "hint": "Trace the blue vessel from the kidney towards the midline.",
+    "relation": {
+      "question": "Which vessel passes in front of the left renal vein here?",
+      "options": [
+        "Aorta",
+        "SMA",
+        "IVC"
+      ],
+      "answer": 1
+    },
+    "targets": [
+      {
+        "pin": "A",
+        "x": 54,
+        "y": 32,
+        "ask": "Which structure is shown at pin A?",
+        "options": [
+          "Left renal vein",
+          "Abdominal aorta",
+          "Inferior vena cava",
+          "Portal vein"
+        ],
+        "correct": 0,
+        "detail": "The left renal vein normally crosses anterior to the aorta and posterior to the SMA."
+      },
+      {
+        "pin": "B",
+        "x": 54,
+        "y": 45,
+        "ask": "Which structure is shown at pin B?",
+        "options": [
+          "Inferior vena cava",
+          "Portal vein",
+          "Left renal vein",
+          "Abdominal aorta"
+        ],
+        "correct": 3,
+        "detail": "The aorta forms the posterior boundary of the aortomesenteric space."
+      },
+      {
+        "pin": "C",
+        "x": 37,
+        "y": 45,
+        "ask": "Which structure is shown at pin C?",
+        "options": [
+          "Left renal vein",
+          "Abdominal aorta",
+          "Inferior vena cava",
+          "Portal vein"
+        ],
+        "correct": 2,
+        "detail": "The IVC receives the left renal vein on the patient’s right."
+      }
+    ]
+  },
+  {
+    "id": "Narrowing",
+    "level": "Narrowing",
+    "tab": "Narrowing",
+    "title": "Renal vein compression",
+    "subtitle": "Axial view · patient’s right on image left",
+    "imageFile": "spotter_13_narrowing.webp",
+    "explanation": "Compare the vein at the same point. The space between the SMA and aorta has narrowed. Compression alone does not establish symptomatic nutcracker syndrome.",
+    "objective": "Find the left renal vein",
+    "primaryTarget": 1,
+    "hint": "Find the thin blue segment between the red vessels.",
+    "relation": {
+      "question": "Which structure is narrowed here?",
+      "options": [
+        "Third part of duodenum",
+        "IVC",
+        "Left renal vein"
+      ],
+      "answer": 2
+    },
+    "targets": [
+      {
+        "pin": "A",
+        "x": 89,
+        "y": 71,
+        "ask": "Which structure is shown at pin A?",
+        "options": [
+          "Left renal vein",
+          "Inferior vena cava",
+          "Portal vein",
+          "Left kidney"
+        ],
+        "correct": 3,
+        "detail": "Venous blood from this kidney crosses the midline to reach the IVC."
+      },
+      {
+        "pin": "B",
+        "x": 55,
+        "y": 32.5,
+        "ask": "Which structure is shown at pin B?",
+        "options": [
+          "Portal vein",
+          "Left kidney",
+          "Left renal vein",
+          "Inferior vena cava"
+        ],
+        "correct": 2,
+        "detail": "The anterior nutcracker phenomenon involves compression of this vein between the SMA and aorta."
+      },
+      {
+        "pin": "C",
+        "x": 37,
+        "y": 45,
+        "ask": "Which structure is shown at pin C?",
+        "options": [
+          "Left renal vein",
+          "Inferior vena cava",
+          "Portal vein",
+          "Left kidney"
+        ],
+        "correct": 1,
+        "detail": "The left renal vein drains into this large vein on the patient’s right."
+      }
+    ]
+  },
+  {
+    "id": "D3",
+    "level": "D3",
+    "tab": "D3",
+    "title": "Duodenal crossing",
+    "subtitle": "Axial view · patient’s right on image left",
+    "imageFile": "spotter_14_d3.webp",
+    "explanation": "Near L3, the third part of the duodenum crosses between the superior mesenteric artery (SMA) and the aorta. In SMA syndrome, compression of this segment obstructs the bowel.",
+    "objective": "Find the third part of duodenum",
+    "primaryTarget": 2,
+    "hint": "Follow the pink tube across the anterior surface of the aorta.",
+    "relation": {
+      "question": "Which segment can be compressed in SMA syndrome?",
+      "options": [
+        "First part of duodenum",
+        "Third part of duodenum",
+        "Terminal ileum"
+      ],
+      "answer": 1
+    },
+    "targets": [
+      {
+        "pin": "A",
+        "x": 56,
+        "y": 23,
+        "ask": "Which structure is shown at pin A?",
+        "options": [
+          "Third part of duodenum",
+          "Portal vein",
+          "Superior mesenteric artery",
+          "Abdominal aorta"
+        ],
+        "correct": 2,
+        "detail": "The SMA passes in front of the third part of the duodenum."
+      },
+      {
+        "pin": "B",
+        "x": 53,
+        "y": 46,
+        "ask": "Which structure is shown at pin B?",
+        "options": [
+          "Superior mesenteric artery",
+          "Abdominal aorta",
+          "Third part of duodenum",
+          "Portal vein"
+        ],
+        "correct": 1,
+        "detail": "The aorta lies behind the horizontal duodenum."
+      },
+      {
+        "pin": "C",
+        "x": 43,
+        "y": 35,
+        "ask": "Which structure is shown at pin C?",
+        "options": [
+          "Third part of duodenum",
+          "Portal vein",
+          "Superior mesenteric artery",
+          "Abdominal aorta"
+        ],
+        "correct": 0,
+        "detail": "This bowel segment passes between the SMA and aorta near L3."
+      }
+    ]
+  }
+]

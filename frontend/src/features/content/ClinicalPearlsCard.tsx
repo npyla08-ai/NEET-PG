@@ -19,7 +19,7 @@ export function ClinicalPearlsCard({ pearls }: ClinicalPearlsCardProps) {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '16px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: '16px' }}>
         {pearls.map((item, idx) => {
           const isExamTrap = item.category === 'Exam Trap';
           const isBlock = item.category === 'Anesthesia / Block';

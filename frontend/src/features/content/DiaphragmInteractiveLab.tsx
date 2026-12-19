@@ -1,107 +1,128 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { assetUrl } from '../../lib/assets';
-import stations from './diaphragmSpotters.json';
 import { CrossingPlayer } from './DiaphragmPlayer';
 import './DiaphragmLab.css';
 
 const media = assetUrl('media/diaphragm/');
 const torsoLabels = [
   {
-    name: 'Ribs',
+    name: 'Ribs', kind: 'Chest wall', anchor: [673, 212], width: 32,
     paths: [
-      'M171 13 Q205 45 276 62 M130 81 Q156 119 241 145 M111 157 Q127 204 205 229 M106 232 Q123 274 203 308',
-      'M685 11 Q665 48 575 62 M721 77 Q696 120 604 147 M736 156 Q709 210 636 230 M741 231 Q725 276 653 309',
-      'M112 340 Q123 386 194 402 M122 432 Q140 472 182 472 M718 343 Q701 386 634 402 M715 431 Q694 467 650 471',
+      'M169 7 Q202 45 273 60', 'M682 7 Q645 47 570 61',
+      'M131 83 Q159 126 235 142', 'M716 84 Q692 126 612 143',
+      'M116 161 Q143 206 204 226', 'M734 160 Q704 209 640 227',
+      'M112 250 Q143 304 192 310', 'M739 251 Q714 298 653 311',
+      'M113 342 Q136 385 173 399', 'M732 342 Q715 382 670 399',
+      'M125 439 Q142 466 168 474', 'M722 437 Q707 465 679 474',
     ],
-    note: 'Follow the curved ribs on both sides of the lower chest.',
+    note: 'Follow the paired curved bones down the chest wall. The lower ribs overlap the domes of the diaphragm in this front view.',
   },
   {
-    name: 'Diaphragm',
-    paths: ['M160 270 Q228 223 304 220 Q344 221 377 244', 'M480 257 Q558 223 624 251 Q655 263 682 289'],
-    note: 'Follow the muscular dome between the chest and abdomen.',
+    name: 'Diaphragm', kind: 'Muscle', anchor: [593, 248], width: 60,
+    paths: [
+      'M405 253 C342 202 244 211 184 254 Q147 287 136 341',
+      'M464 263 C538 238 625 229 673 284 Q699 307 711 349',
+    ],
+    note: 'Look beneath the lower ribs for two red muscular domes. Together they separate the chest from the abdomen.',
   },
   {
-    name: 'Inferior vena cava',
-    paths: ['M383 310 Q382 371 385 430 Q394 512 387 624 L376 708'],
-    note: 'Trace the vessel toward the central tendon. The classical crossing is T8.',
+    name: 'Inferior vena cava', kind: 'Vein · T8', anchor: [379, 320], width: 43,
+    paths: ['M389 711 C394 618 390 547 386 480 L377 301'],
+    note: 'Follow the blue vessel up the patient’s right side, on your left. It passes through the central tendon at the classical T8 level.',
   },
   {
-    name: 'Oesophagus',
-    paths: ['M451 12 Q449 80 445 145 Q444 201 451 235'],
-    note: 'Follow the tube down toward the stomach. The classical crossing is T10.',
+    name: 'Oesophagus', kind: 'Digestive tract · T10', anchor: [445, 152], width: 46,
+    paths: ['M452 8 Q441 153 447 239', 'M464 324 Q468 368 503 406'],
+    note: 'Trace the pink tube down to the stomach. The gap in the trace is where the diaphragm hides the tube. Its classical crossing is T10.',
   },
   {
-    name: 'Stomach',
-    paths: ['M466 331 Q469 367 497 397 Q518 414 552 420 Q590 464 586 510 Q566 554 513 561 Q461 570 431 539 Q413 513 438 494 Q466 479 485 482 Q494 445 478 420 Q454 386 449 351 Q447 338 466 331 Z'],
-    note: 'Use the stomach to orient yourself and trace back to the oesophagus.',
+    name: 'Stomach', kind: 'Digestive tract', anchor: [561, 464], width: 20,
+    paths: ['M496 421 Q507 403 530 376 Q542 368 550 396 L605 505 C575 558 526 585 454 560 C413 549 404 504 440 491 Q460 486 474 488 Q498 469 496 421 Z'],
+    note: 'Find the curved pink pouch on the patient’s left, on your right. Follow its upper end back to the oesophagus.',
   },
   {
-    name: 'Descending aorta',
-    paths: ['M435 574 Q435 609 425 654 L395 708', 'M425 654 Q451 681 473 715'],
-    note: 'Trace the artery down to its bifurcation. Its passage behind the diaphragm is classically at T12.',
+    name: 'Descending aorta', kind: 'Artery · T12', anchor: [437, 621], width: 37,
+    paths: ['M444 439 L442 480', 'M438 568 L437 677', 'M437 677 L393 731', 'M437 677 L477 731'],
+    note: 'Follow the visible red artery behind the stomach to its fork. The T12 crossing lies behind the diaphragm, out of view here.',
   },
 ];
 
 function TorsoLandmarks() {
-  const [selected, setSelected] = useState<number | null>(null);
-  const part = selected === null ? null : torsoLabels[selected];
+  const [index, setIndex] = useState(0);
+  const [hidden, setHidden] = useState(false);
+  const [replay, setReplay] = useState(0);
+  const maskId = useId();
+  const part = torsoLabels[index];
+  const [x, y] = part.anchor;
+
+  function select(next: number) {
+    setIndex(next);
+    setHidden(false);
+    setReplay(value => value + 1);
+  }
+
   return (
-    <section aria-labelledby="torso-landmarks">
+    <section className="torso-study" aria-labelledby="torso-landmarks">
       <h4 id="torso-landmarks">Identify the structures on the torso</h4>
-      <div className="diaphragm-grid">
-        <figure>
-          <div className="diaphragm-spotter diaphragm-torso">
-            <img src={media + 'spotter_02_oesophageal.webp'} alt="Anterior torso showing the ribs, diaphragm, inferior vena cava, oesophagus, stomach and descending aorta" />
-            {part && (
-              <svg className="diaphragm-structure-highlight" viewBox="0 0 1304 736" aria-hidden="true">
-                {part.paths.map((path) => <path key={path} d={path} />)}
-              </svg>
-            )}
-          </div>
-          <figcaption className="diaphragm-caption">Anterior teaching illustration</figcaption>
-        </figure>
-        <div>
-          <div className="diaphragm-label-list" aria-label="Torso labels">
-            {torsoLabels.map((part, index) => (
-              <button key={part.name} type="button" aria-pressed={selected === index} onClick={() => setSelected(selected === index ? null : index)}>{part.name}</button>
-            ))}
-          </div>
-          <p className="diaphragm-caption" role="status">{part?.note ?? 'Choose a structure to highlight it. Select it again to clear the highlight.'}</p>
-        </div>
+      <div className="diaphragm-label-list" role="group" aria-label="Torso structures">
+        {torsoLabels.map((item, i) => (
+          <button key={item.name} type="button" aria-pressed={index === i} onClick={() => select(i)}>
+            <span aria-hidden="true">0{i + 1}</span>{item.name}
+          </button>
+        ))}
       </div>
+      <figure className="sp-lab-stage-panel">
+        <div className="diaphragm-torso">
+          <img src={media + 'spotter_02_oesophageal.webp'} alt="Front view of the lower chest and upper abdomen. The patient’s right is on your left." />
+          {!hidden && (
+            <svg key={replay} className="nx-svg-overlay" viewBox="0 0 1304 736" aria-hidden="true">
+              <mask id={maskId}>
+                <rect width="1304" height="736" fill="white" />
+                {part.paths.map(path => (
+                  <path key={path} d={path} stroke="black" strokeWidth={part.width} strokeLinecap="round" fill={path.endsWith('Z') ? 'black' : 'none'} />
+                ))}
+              </mask>
+              <rect width="1304" height="736" fill="#030b17" opacity=".48" mask={`url(#${maskId})`} />
+              {part.paths.map((path, i) => (
+                <path key={path} d={path} pathLength="1" className="torso-trace"
+                  style={{ animationDelay: (index === 0 ? Math.floor(i / 2) * 0.2 : index === 1 ? 0 : Math.min(i, 2) * 0.55) + 's' }} />
+              ))}
+              <path d={`M${x} ${y} H760 L860 368 H914`} fill="none" stroke="#d6fff7" strokeWidth="3" strokeDasharray="9 7" />
+              <circle cx={x} cy={y} r="12" className="jm-callout-dot" style={{ strokeWidth: 4 }} />
+              <g textAnchor="middle" fontWeight="700">
+                <text x="1070" y="276" fontSize="34" fill="#5eead4">{part.kind}</text>
+                {part.name.split(/ (?=vena cava|aorta)/).map((line, i) => (
+                  <text key={line} x="1070" y={374 + i * 62} fontSize="54" fill="#fff">{line}</text>
+                ))}
+              </g>
+            </svg>
+          )}
+        </div>
+        <figcaption className="sp-tools">
+          <div className="sp-actions">
+            <button type="button" className="sp-smallbtn primary" onClick={() => select(index)}>Replay trace</button>
+            <button type="button" className="sp-smallbtn" aria-pressed={!hidden} onClick={() => setHidden(!hidden)}>{hidden ? 'Show highlight' : 'Hide highlight'}</button>
+            <button type="button" className="sp-smallbtn" onClick={() => select((index + 1) % torsoLabels.length)}>Next structure →</button>
+          </div>
+          <div className="torso-note" aria-live="polite">
+            <strong>{part.name}</strong>
+            <p>{hidden ? 'Locate this structure on the torso, then show the highlight to check your answer.' : part.note}</p>
+          </div>
+        </figcaption>
+      </figure>
     </section>
   );
 }
 
 export function DiaphragmInteractiveLab({ onSpotters }: { onSpotters: () => void }) {
   const [index, setIndex] = useState(0);
-  const [showLandmark, setShowLandmark] = useState(true);
-
-  const landmark = stations[index];
-  const { x, y } = landmark.targets[landmark.primaryTarget];
 
   return (
     <section className="diaphragm-lab" aria-labelledby="crossings-heading">
       <h3 id="crossings-heading">Three crossings of the diaphragm</h3>
       <p>The diaphragm separates the chest from the abdomen. Use the torso to locate the three structures, then follow the slice plane to compare how each crosses.</p>
       <TorsoLandmarks />
-      <CrossingPlayer index={index} onSelect={(next) => { setIndex(next); setShowLandmark(true); }} />
-      <div className="diaphragm-grid">
-        <figure>
-          <div className="diaphragm-spotter">
-            <img src={media + landmark.imageFile} alt={landmark.subtitle} />
-            {showLandmark && <span className="diaphragm-landmark" style={{ left: x + '%', top: y + '%' }} aria-hidden="true" />}
-          </div>
-          <figcaption className="diaphragm-caption">{landmark.subtitle}</figcaption>
-        </figure>
-        <div className="diaphragm-detail">
-          <strong>{landmark.title}</strong>
-          <p>{landmark.explanation}</p>
-          <div className="diaphragm-actions">
-            <button type="button" aria-pressed={showLandmark} onClick={() => setShowLandmark(!showLandmark)}>{showLandmark ? 'Hide landmark' : 'Show landmark'}</button>
-          </div>
-        </div>
-      </div>
+      <CrossingPlayer index={index} onSelect={setIndex} study />
       <table className="lesson-comparison-table">
         <caption>Classical levels and their landmarks</caption>
         <thead><tr><th scope="col">Level</th><th scope="col">Structure</th><th scope="col">Relationship</th></tr></thead>
@@ -111,7 +132,7 @@ export function DiaphragmInteractiveLab({ onSpotters }: { onSpotters: () => void
           <tr><th scope="row">T12</th><td>Aorta</td><td>Posterior to diaphragm, between crura</td></tr>
         </tbody>
       </table>
-      <div className="diaphragm-actions"><button type="button" onClick={onSpotters}>Test yourself with image spotters</button></div>
+      <div className="diaphragm-actions"><button type="button" onClick={onSpotters}>Practise Session 1 spotters · Diaphragm</button></div>
       <small><a href="https://www.ncbi.nlm.nih.gov/books/NBK519558/">Anatomy reference</a></small>
     </section>
   );
