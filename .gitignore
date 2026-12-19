@@ -37,6 +37,12 @@ __pycache__/
 !frontend/public/media/neuraxis_directional_terms.mp4
 !frontend/public/media/joint_movements/*.mp4
 !frontend/public/media/special_compound/*.mp4
+!frontend/public/media/diaphragm/01_caval.mp4
+!frontend/public/media/diaphragm/02_oesophageal.mp4
+!frontend/public/media/diaphragm/03_aortic.mp4
+!frontend/public/media/abdominal_levels/01_upper.mp4
+!frontend/public/media/abdominal_levels/02_pelvis.mp4
+!frontend/public/media/abdominal_levels/03_crossings.mp4
 *.dmg
 *.zip
 *.zip.sha256

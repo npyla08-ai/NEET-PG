@@ -1,14 +1,17 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { assetUrl } from '../../lib/assets';
-import stations from './diaphragmSpotters.json';
+import diaphragm from './diaphragmSpotters.json';
+import abdominal from './abdominalLevelsSpotters.json';
 import { CrossingPlayer } from './DiaphragmPlayer';
 import './DiaphragmLab.css';
 
-const media = assetUrl('media/diaphragm/');
 export const DIAPHRAGM_UNIT = 'ANAT-S01-C07-U02';
-export const DIAPHRAGM_SPOTTER_COUNT = stations.reduce((sum, station) => sum + station.targets.length, 0);
+export const DIAPHRAGM_SPOTTER_COUNT = diaphragm.reduce((sum, station) => sum + station.targets.length, 0);
+export const ABDOMINAL_SPOTTER_COUNT = abdominal.reduce((sum, station) => sum + station.targets.length, 0);
 
-export function DiaphragmSpotterLab({ userId }: { userId: string }) {
+export function SectionalSpotterLab({ userId, pelvic }: { userId: string; pelvic: boolean }) {
+  const stations = pelvic ? abdominal : diaphragm;
+  const media = assetUrl(pelvic ? 'media/abdominal_levels/' : 'media/diaphragm/');
   const [index, setIndex] = useState(0);
   const [recall, setRecall] = useState(true);
   const [pin, setPin] = useState(0);
@@ -22,7 +25,7 @@ export function DiaphragmSpotterLab({ userId }: { userId: string }) {
   const station = stations[index];
   const relation = station.relation;
   const target = station.targets[pin];
-  const storageKey = 'pg_diaphragm_visual_spotters_v1:' + userId;
+  const storageKey = (pelvic ? 'pg_abdominal_visual_spotters_v1:' : 'pg_diaphragm_visual_spotters_v1:') + userId;
   const [answers, setAnswers] = useState<Record<string, number>>(() => {
     try {
       const stored = JSON.parse(localStorage.getItem(storageKey) ?? '{}');
@@ -73,7 +76,7 @@ export function DiaphragmSpotterLab({ userId }: { userId: string }) {
   return (
     <section className="embedded-spotter-lab u01-atlas-spotter-lab diaphragm-ospe" aria-labelledby="crossing-spotters-heading">
       <header className="embedded-spotter-header">
-        <h3 id="crossing-spotters-heading">Diaphragm image spotters</h3>
+        <h3 id="crossing-spotters-heading">{pelvic ? 'Abdominal & pelvic spotters · L1–S3' : 'Diaphragm image spotters'}</h3>
         <div className="diaphragm-ospe-header-actions">
           <span className="diaphragm-ospe-progress" role="status">{recall ? Object.keys(answers).length + ' / ' + stations.reduce((sum, item) => sum + item.targets.length, 0) + ' pins answered' : completed.length + ' / ' + stations.length + ' identified'}</span>
           <button className="learning-control" type="button" onClick={reset} disabled={!Object.keys(answers).length && !explored.length && !completed.length && choice === null && index === 0 && pin === 0}>Reset progress</button>
@@ -149,7 +152,7 @@ export function DiaphragmSpotterLab({ userId }: { userId: string }) {
               {revealed && (
                 <div className="u01-answer-box" role="status">
                   <strong>{station.targets[pin].options[station.targets[pin].correct]}</strong>
-                  {pin === station.primaryTarget && <p>{station.targets[station.primaryTarget].detail}</p>}
+                  {(pelvic || pin === station.primaryTarget) && <p>{target.detail}</p>}
                 </div>
               )}
               <div className="diaphragm-actions" aria-label="Pin navigation">
@@ -184,7 +187,7 @@ export function DiaphragmSpotterLab({ userId }: { userId: string }) {
                       <button key={option} type="button" data-result={relationChoice === i ? (i === relation.answer ? 'correct' : 'incorrect') : undefined} aria-pressed={relationChoice === i} onClick={() => setRelationChoice(i)}>{option}</button>
                     ))}
                   </div>
-                  <p role="status">{relationChoice === null ? '' : relationChoice === relation.answer ? station.targets[station.primaryTarget].detail : 'Try again. Use the relationship at the diaphragmatic crossing.'}</p>
+                  <p role="status">{relationChoice === null ? '' : relationChoice === relation.answer ? station.explanation : pelvic ? 'Try again. ' + station.explanation : 'Try again. Use the relationship at the diaphragmatic crossing.'}</p>
                 </fieldset>
               )}
             </>
@@ -195,7 +198,7 @@ export function DiaphragmSpotterLab({ userId }: { userId: string }) {
           </div>
         </aside>
       </div>
-      <div className="diaphragm-ospe-reference"><details><summary>Review the crossing animation</summary><CrossingPlayer index={index} onSelect={go} /></details></div>
+      {!pelvic && <div className="diaphragm-ospe-reference"><details><summary>Review the crossing animation</summary><CrossingPlayer index={index} onSelect={go} /></details></div>}
     </section>
   );
 }
