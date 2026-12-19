@@ -3,6 +3,45 @@ export type Mix = { clinical: number; theoretical: number; image: number };
 export type Metadata = { id: string; subject: string; module: string; difficulty: string; generatedAt: string; model: string; reviewStatus: 'ai-unreviewed' };
 export type Flashcard = Metadata & { front: string; back: string };
 export type Question = Metadata & { type: keyof Mix; question: string; options: string[]; answerIndex: number; explanation: string };
+export type TopicGroup<T extends Metadata> = { topic: string; items: T[] };
+export type SubjectGroup<T extends Metadata> = { subject: string; total: number; topics: TopicGroup<T>[] };
+
+export function normalizeSubjectLabel(subject: string): string {
+  return subject.trim() || 'General';
+}
+
+export function normalizeTopicLabel(moduleName: string): string {
+  return moduleName.trim() || 'General Topic';
+}
+
+/**
+ * Groups saved MCQs or Flashcards cleanly into Subject -> Topic buckets so students
+ * can revise each subject and topic separately instead of mixing them.
+ */
+export function groupPracticeBySubjectAndTopic<T extends Metadata>(items: T[]): SubjectGroup<T>[] {
+  const subjectMap = new Map<string, Map<string, T[]>>();
+  for (const item of items) {
+    const subj = normalizeSubjectLabel(item.subject);
+    const topic = normalizeTopicLabel(item.module);
+    let topicMap = subjectMap.get(subj);
+    if (!topicMap) {
+      topicMap = new Map<string, T[]>();
+      subjectMap.set(subj, topicMap);
+    }
+    const list = topicMap.get(topic);
+    if (list) list.push(item);
+    else topicMap.set(topic, [item]);
+  }
+  return Array.from(subjectMap.entries())
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([subject, topicMap]) => {
+      const topics = Array.from(topicMap.entries())
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([topic, topicItems]) => ({ topic, items: topicItems }));
+      const total = topics.reduce((sum, t) => sum + t.items.length, 0);
+      return { subject, total, topics };
+    });
+}
 export function automaticMix(count: number): Mix {
   const theoretical = Math.floor(count / 2);
   return { clinical: count - theoretical, theoretical, image: 0 };
@@ -27,21 +66,48 @@ import { getActiveStudentKey } from '../progress/progressStorage';
 import { apiUrl } from '../../lib/apiBase';
 
 const WISHLIST = 'pg-notebook:flashcard-wishlist:v1';
-export function wishlistKeyForUser(userKey = getActiveStudentKey()): string {
-  return `${WISHLIST}:${userKey}`;
+const MCQ_WISHLIST = 'pg-notebook:mcq-wishlist:v1';
+
+function keyForUser(prefix: string, userKey: string): string {
+  return `${prefix}:${userKey}`;
 }
-export function readWishlist(userKey = getActiveStudentKey()): Flashcard[] {
+
+function readSavedItems<T extends Metadata>(
+  storageKey: string,
+  guard: (value: unknown) => value is T,
+  userKey: string
+): T[] {
   if (!userKey || userKey === 'guest') return [];
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(wishlistKeyForUser(userKey)) ?? '[]');
+    const value: unknown = JSON.parse(localStorage.getItem(keyForUser(storageKey, userKey)) ?? '[]');
     if (!Array.isArray(value)) return [];
     const seen = new Set<string>();
-    return value.filter(isFlashcard).filter(card => !seen.has(card.id) && !!seen.add(card.id));
+    return value.filter(guard).filter(item => !seen.has(item.id) && !!seen.add(item.id));
   } catch { return []; }
 }
-export function saveWishlist(cards: Flashcard[], userKey = getActiveStudentKey()): boolean {
+
+function saveSavedItems<T>(storageKey: string, items: T[], userKey: string): boolean {
   if (!userKey || userKey === 'guest') return false;
-  try { localStorage.setItem(wishlistKeyForUser(userKey), JSON.stringify(cards)); return true; } catch { return false; }
+  try { localStorage.setItem(keyForUser(storageKey, userKey), JSON.stringify(items)); return true; } catch { return false; }
+}
+
+export function wishlistKeyForUser(userKey = getActiveStudentKey()): string {
+  return keyForUser(WISHLIST, userKey);
+}
+export function readWishlist(userKey = getActiveStudentKey()): Flashcard[] {
+  return readSavedItems(WISHLIST, isFlashcard, userKey);
+}
+export function saveWishlist(cards: Flashcard[], userKey = getActiveStudentKey()): boolean {
+  return saveSavedItems(WISHLIST, cards, userKey);
+}
+export function mcqWishlistKeyForUser(userKey = getActiveStudentKey()): string {
+  return keyForUser(MCQ_WISHLIST, userKey);
+}
+export function readMcqWishlist(userKey = getActiveStudentKey()): Question[] {
+  return readSavedItems(MCQ_WISHLIST, isQuestion, userKey);
+}
+export function saveMcqWishlist(questions: Question[], userKey = getActiveStudentKey()): boolean {
+  return saveSavedItems(MCQ_WISHLIST, questions, userKey);
 }
 export async function apiJson(path: string, options?: RequestInit) {
   let response: Response;

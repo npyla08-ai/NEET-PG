@@ -135,8 +135,12 @@ class CatalogHandler(BaseHTTPRequestHandler):
         if path == '/api/practice/bank':
             kind = params.get('kind', ['mcqs'])[0]
             subject = params.get('subject', [''])[0]
-            module = params.get('module', [''])[0]
-            return self.respond(200, practice_service.bank_stats(kind, subject, module))
+            topic = (params.get('topic') or params.get('module') or [''])[0]
+            difficulty = params.get('difficulty', ['moderate'])[0]
+            try:
+                return self.respond(200, practice_service.bank_stats(kind, subject, topic, difficulty))
+            except ValueError as err:
+                return self.respond(400, {'error': str(err)})
         if path == '/api/progress':
             user = self._authenticated_user()
             if not user:
@@ -177,6 +181,7 @@ class CatalogHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         parsed_path = urlparse(self.path).path
         allowed_post_paths = {
+            '/api/practice/fetch',
             '/api/practice/generate',
             '/api/catalog/verify-unit',
             '/api/auth/register',
@@ -185,6 +190,7 @@ class CatalogHandler(BaseHTTPRequestHandler):
             '/api/auth/update',
             '/api/progress/study',
             '/api/progress/quiz',
+            '/api/progress/attempt',
             '/api/progress/clear',
             '/api/user-state',
             '/api/audio/generate',
@@ -223,7 +229,7 @@ class CatalogHandler(BaseHTTPRequestHandler):
             except auth_service.AuthError as error:
                 return self.respond(error.status, {'error': str(error)})
 
-        if parsed_path in {'/api/progress/study', '/api/progress/quiz', '/api/progress/clear', '/api/user-state'}:
+        if parsed_path in {'/api/progress/study', '/api/progress/quiz', '/api/progress/attempt', '/api/progress/clear', '/api/user-state'}:
             user = self._authenticated_user(data.get('token', '') if isinstance(data, dict) else '')
             if not user:
                 return self.respond(401, {'error': 'Authentication required'})
@@ -237,6 +243,9 @@ class CatalogHandler(BaseHTTPRequestHandler):
                     return self.respond(200, progress_service.record_study(payload))
                 if parsed_path == '/api/progress/quiz':
                     return self.respond(200, progress_service.upsert_quiz(payload))
+                if parsed_path == '/api/progress/attempt':
+                    payload['userId'] = student_key
+                    return self.respond(200, progress_service.record_question_attempt(payload))
                 return self.respond(200, progress_service.clear_progress(student_key))
             except ValueError as err:
                 return self.respond(400, {'error': str(err)})
@@ -273,9 +282,18 @@ class CatalogHandler(BaseHTTPRequestHandler):
             except audio_overview_service.AudioError as err:
                 return self.respond(err.status, {'error': str(err)})
 
+        if parsed_path == '/api/practice/fetch':
+            try:
+                return self.respond(200, practice_service.fetch_questions(data))
+            except practice_service.PracticeError as error:
+                return self.respond(error.status, {'error': str(error)})
+
         if not GENERATION_LOCK.acquire(blocking=False):
             return self.respond(429, {'error': 'Generation is busy. Please try again shortly.'})
         try:
+            user = self._authenticated_user(data.get('token', '') if isinstance(data, dict) else '')
+            if user and isinstance(user.get('id'), str):
+                return self.respond(200, practice_service.generate(data, created_by=user['id']))
             return self.respond(200, practice_service.generate(data))
         except practice_service.PracticeError as error:
             return self.respond(error.status, {'error': str(error)})

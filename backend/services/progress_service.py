@@ -63,10 +63,30 @@ def initialize(path: Path | None = None) -> None:
             bookmarks_json TEXT NOT NULL DEFAULT '[]',
             recent_json TEXT NOT NULL DEFAULT '[]',
             wishlist_json TEXT NOT NULL DEFAULT '[]',
+            mcq_wishlist_json TEXT NOT NULL DEFAULT '[]',
             updated_at TEXT NOT NULL
         )
         ''')
-        db.execute('PRAGMA user_version = 1')
+        cols = {row['name'] for row in db.execute('PRAGMA table_info(user_state)').fetchall()}
+        if 'mcq_wishlist_json' not in cols:
+            db.execute("ALTER TABLE user_state ADD COLUMN mcq_wishlist_json TEXT NOT NULL DEFAULT '[]'")
+        db.execute('''
+        CREATE TABLE IF NOT EXISTS student_attempts (
+            id TEXT PRIMARY KEY NOT NULL,
+            user_id TEXT NOT NULL,
+            question_id TEXT NOT NULL,
+            quiz_attempt_id TEXT NOT NULL DEFAULT '',
+            subject TEXT NOT NULL,
+            topic TEXT NOT NULL DEFAULT '',
+            difficulty TEXT NOT NULL DEFAULT 'moderate',
+            selected_index INTEGER NOT NULL,
+            correct INTEGER NOT NULL,
+            attempted_at TEXT NOT NULL
+        )
+        ''')
+        db.execute('CREATE INDEX IF NOT EXISTS idx_attempts_user_question ON student_attempts(user_id, question_id)')
+        db.execute('CREATE INDEX IF NOT EXISTS idx_attempts_user_time ON student_attempts(user_id, attempted_at)')
+        db.execute('PRAGMA user_version = 2')
 
 
 def _study_to_dict(row: sqlite3.Row) -> dict:
@@ -105,6 +125,21 @@ def _quiz_to_dict(row: sqlite3.Row) -> dict:
     }
 
 
+def _attempt_to_dict(row: sqlite3.Row) -> dict:
+    return {
+        'id': row['id'],
+        'userId': row['user_id'],
+        'questionId': row['question_id'],
+        'quizAttemptId': row['quiz_attempt_id'],
+        'subject': row['subject'],
+        'topic': row['topic'],
+        'difficulty': row['difficulty'],
+        'selectedIndex': row['selected_index'],
+        'correct': bool(row['correct']),
+        'attemptedAt': row['attempted_at'],
+    }
+
+
 def get_progress(student_key: str, path: Path | None = None) -> dict:
     key = (student_key or 'guest').strip()[:160] or 'guest'
     initialize(path)
@@ -117,10 +152,15 @@ def get_progress(student_key: str, path: Path | None = None) -> dict:
             'SELECT * FROM quiz_attempts WHERE student_key = ? ORDER BY started_at ASC',
             (key,),
         ).fetchall()
+        attempt_rows = db.execute(
+            'SELECT * FROM student_attempts WHERE user_id = ? ORDER BY attempted_at DESC LIMIT 500',
+            (key,),
+        ).fetchall()
     return {
         'studentKey': key,
         'study': [_study_to_dict(r) for r in study_rows],
         'quizzes': [_quiz_to_dict(r) for r in quiz_rows],
+        'attempts': [_attempt_to_dict(r) for r in attempt_rows],
     }
 
 
@@ -220,12 +260,44 @@ def upsert_quiz(data: dict, path: Path | None = None) -> dict:
     return {'ok': True, 'item': _quiz_to_dict(row)}
 
 
+def record_question_attempt(data: dict, path: Path | None = None) -> dict:
+    user_id = str(data.get('userId') or data.get('studentKey') or '').strip()[:160]
+    question_id = str(data.get('questionId') or '').strip()[:120]
+    quiz_attempt_id = str(data.get('quizAttemptId') or '').strip()[:120]
+    subject = str(data.get('subject') or 'Anatomy').strip()[:100] or 'Anatomy'
+    topic = str(data.get('topic') or '').strip()[:200]
+    difficulty = str(data.get('difficulty') or 'moderate').strip()[:40]
+    selected_index = int(data.get('selectedIndex') if data.get('selectedIndex') is not None else -1)
+    correct = 1 if bool(data.get('correct')) else 0
+    if not user_id or not question_id:
+        raise ValueError('userId and questionId are required')
+    now = datetime.now(timezone.utc).isoformat()
+    attempt_id = str(data.get('id') or f'{user_id}:{question_id}:{quiz_attempt_id or now}')[:160]
+    initialize(path)
+    with closing(connect(path)) as db, db:
+        db.execute(
+            '''
+            INSERT INTO student_attempts
+            (id, user_id, question_id, quiz_attempt_id, subject, topic, difficulty, selected_index, correct, attempted_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+                selected_index = excluded.selected_index,
+                correct = excluded.correct,
+                attempted_at = excluded.attempted_at
+            ''',
+            (attempt_id, user_id, question_id, quiz_attempt_id, subject, topic, difficulty, selected_index, correct, now),
+        )
+        row = db.execute('SELECT * FROM student_attempts WHERE id = ?', (attempt_id,)).fetchone()
+    return {'ok': True, 'item': _attempt_to_dict(row)}
+
+
 def clear_progress(student_key: str, path: Path | None = None) -> dict:
     key = (student_key or 'guest').strip()[:160] or 'guest'
     initialize(path)
     with closing(connect(path)) as db, db:
         db.execute('DELETE FROM study_progress WHERE student_key = ?', (key,))
         db.execute('DELETE FROM quiz_attempts WHERE student_key = ?', (key,))
+        db.execute('DELETE FROM student_attempts WHERE user_id = ?', (key,))
     return {'ok': True}
 
 
@@ -239,6 +311,8 @@ def migrate_student_key(old_key: str, new_key: str, path: Path | None = None) ->
         db.execute('UPDATE OR IGNORE study_progress SET student_key = ? WHERE student_key = ?', (dst, src))
         db.execute('DELETE FROM study_progress WHERE student_key = ?', (src,))
         db.execute('UPDATE quiz_attempts SET student_key = ? WHERE student_key = ?', (dst, src))
+        db.execute('UPDATE OR IGNORE student_attempts SET user_id = ? WHERE user_id = ?', (dst, src))
+        db.execute('DELETE FROM student_attempts WHERE user_id = ?', (src,))
         src_state = db.execute('SELECT * FROM user_state WHERE student_key = ?', (src,)).fetchone()
         if src_state:
             dst_state = db.execute('SELECT * FROM user_state WHERE student_key = ?', (dst,)).fetchone()
@@ -262,6 +336,18 @@ def _parse_json_list(raw: str | None) -> list:
         return []
 
 
+def _clean_id_dicts(items: object) -> list[dict]:
+    if not isinstance(items, list):
+        return []
+    seen = set()
+    cleaned = []
+    for item in items:
+        if isinstance(item, dict) and isinstance(item.get('id'), str) and item['id'] not in seen:
+            seen.add(item['id'])
+            cleaned.append(item)
+    return cleaned
+
+
 def get_user_state(student_key: str, path: Path | None = None) -> dict:
     key = (student_key or '').strip()[:160]
     if not key:
@@ -275,6 +361,7 @@ def get_user_state(student_key: str, path: Path | None = None) -> dict:
             'bookmarks': [],
             'recent': [],
             'wishlist': [],
+            'mcqWishlist': [],
             'updatedAt': '',
         }
     return {
@@ -282,6 +369,7 @@ def get_user_state(student_key: str, path: Path | None = None) -> dict:
         'bookmarks': [str(x) for x in _parse_json_list(row['bookmarks_json']) if isinstance(x, str)],
         'recent': [str(x) for x in _parse_json_list(row['recent_json']) if isinstance(x, str)],
         'wishlist': [x for x in _parse_json_list(row['wishlist_json']) if isinstance(x, dict)],
+        'mcqWishlist': [x for x in _parse_json_list(row['mcq_wishlist_json']) if isinstance(x, dict)],
         'updatedAt': row['updated_at'],
     }
 
@@ -297,6 +385,7 @@ def save_user_state(student_key: str, data: dict, path: Path | None = None) -> d
     bookmarks = data.get('bookmarks', current['bookmarks'])
     recent = data.get('recent', current['recent'])
     wishlist = data.get('wishlist', current['wishlist'])
+    mcq_wishlist = data.get('mcqWishlist', current['mcqWishlist'])
 
     if not isinstance(bookmarks, list):
         bookmarks = current['bookmarks']
@@ -304,27 +393,26 @@ def save_user_state(student_key: str, data: dict, path: Path | None = None) -> d
         recent = current['recent']
     if not isinstance(wishlist, list):
         wishlist = current['wishlist']
+    if not isinstance(mcq_wishlist, list):
+        mcq_wishlist = current['mcqWishlist']
 
     clean_bookmarks = list(dict.fromkeys(str(x) for x in bookmarks if isinstance(x, str)))[:500]
     clean_recent = list(dict.fromkeys(str(x) for x in recent if isinstance(x, str)))[:24]
-    seen_cards = set()
-    clean_wishlist = []
-    for item in wishlist:
-        if isinstance(item, dict) and isinstance(item.get('id'), str) and item['id'] not in seen_cards:
-            seen_cards.add(item['id'])
-            clean_wishlist.append(item)
+    clean_wishlist = _clean_id_dicts(wishlist)
+    clean_mcq_wishlist = _clean_id_dicts(mcq_wishlist)
 
     now = datetime.now(timezone.utc).isoformat()
     initialize(path)
     with closing(connect(path)) as db, db:
         db.execute(
             '''
-            INSERT INTO user_state (student_key, bookmarks_json, recent_json, wishlist_json, updated_at)
-            VALUES (?, ?, ?, ?, ?)
+            INSERT INTO user_state (student_key, bookmarks_json, recent_json, wishlist_json, mcq_wishlist_json, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?)
             ON CONFLICT(student_key) DO UPDATE SET
                 bookmarks_json = excluded.bookmarks_json,
                 recent_json = excluded.recent_json,
                 wishlist_json = excluded.wishlist_json,
+                mcq_wishlist_json = excluded.mcq_wishlist_json,
                 updated_at = excluded.updated_at
             ''',
             (
@@ -332,6 +420,7 @@ def save_user_state(student_key: str, data: dict, path: Path | None = None) -> d
                 json.dumps(clean_bookmarks, ensure_ascii=False),
                 json.dumps(clean_recent, ensure_ascii=False),
                 json.dumps(clean_wishlist, ensure_ascii=False),
+                json.dumps(clean_mcq_wishlist, ensure_ascii=False),
                 now,
             ),
         )

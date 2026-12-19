@@ -38,8 +38,8 @@ class HttpCatalogTests(unittest.TestCase):
         except HTTPError as error:
             return error.code, json.load(error)
 
-    def post_practice(self, payload, headers=None):
-        request = Request(self.origin + '/api/practice/generate', data=json.dumps(payload).encode(), headers=headers or {'Content-Type': 'application/json'}, method='POST')
+    def post_practice(self, payload, headers=None, endpoint='/api/practice/generate'):
+        request = Request(self.origin + endpoint, data=json.dumps(payload).encode(), headers=headers or {'Content-Type': 'application/json'}, method='POST')
         try:
             with urlopen(request, timeout=5) as response: return response.status, json.load(response)
         except HTTPError as error: return error.code, json.load(error)
@@ -50,9 +50,18 @@ class HttpCatalogTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertFalse(result['configured'])
         self.assertNotIn('key', result)
-        status, body = self.post_practice({'kind': 'flashcards', 'subject': 'Anatomy', 'difficulty': 'easy', 'count': 2})
+        status, body = self.post_practice({'kind': 'flashcards', 'subject': 'Anatomy', 'topic': 'HttpTestMissingTopic', 'difficulty': 'light', 'count': 2})
         self.assertEqual(status, 503)
         self.assertIn('not configured', body['error'])
+
+        # Fetch endpoint reports prompt without requiring Gemini key
+        f_status, f_body = self.post_practice(
+            {'kind': 'mcqs', 'subject': 'Anatomy', 'topic': 'HttpTestMissingTopic', 'difficulty': 'light', 'count': 2, 'mix': {'clinical': 1, 'theoretical': 1, 'image': 0}},
+            endpoint='/api/practice/fetch',
+        )
+        self.assertEqual(f_status, 200)
+        self.assertTrue(f_body['promptRequired'])
+        self.assertIn('No light questions found for HttpTestMissingTopic', f_body['message'])
 
     def test_practice_invalid_input_and_origin(self):
         self.assertEqual(self.post_practice({})[0], 400)
