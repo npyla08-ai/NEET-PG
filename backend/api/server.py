@@ -28,8 +28,10 @@ from ..services import practice_service
 from ..services import auth_service
 from ..services import progress_service
 from ..services import audio_overview_service
+from ..services import translation_service
 
 GENERATION_LOCK = threading.BoundedSemaphore(2)
+TRANSLATION_LOCK = threading.BoundedSemaphore(4)
 
 class CatalogHandler(BaseHTTPRequestHandler):
     def _is_allowed_origin(self, origin: str) -> bool:
@@ -132,6 +134,7 @@ class CatalogHandler(BaseHTTPRequestHandler):
         params = parse_qs(parsed.query)
         path = parsed.path
         if path == '/api/practice/status': return self.respond(200, practice_service.configuration())
+        if path == '/api/translate/status': return self.respond(200, translation_service.configuration())
         if path == '/api/practice/bank':
             kind = params.get('kind', ['mcqs'])[0]
             subject = params.get('subject', [''])[0]
@@ -183,6 +186,7 @@ class CatalogHandler(BaseHTTPRequestHandler):
         allowed_post_paths = {
             '/api/practice/fetch',
             '/api/practice/generate',
+            '/api/translate',
             '/api/catalog/verify-unit',
             '/api/auth/register',
             '/api/auth/login',
@@ -287,6 +291,16 @@ class CatalogHandler(BaseHTTPRequestHandler):
                 return self.respond(200, practice_service.fetch_questions(data))
             except practice_service.PracticeError as error:
                 return self.respond(error.status, {'error': str(error)})
+
+        if parsed_path == '/api/translate':
+            if not TRANSLATION_LOCK.acquire(blocking=False):
+                return self.respond(429, {'error': 'Translation is busy. Please try again shortly.'})
+            try:
+                return self.respond(200, translation_service.translate_batch(data))
+            except translation_service.TranslationError as error:
+                return self.respond(error.status, {'error': str(error)})
+            finally:
+                TRANSLATION_LOCK.release()
 
         if not GENERATION_LOCK.acquire(blocking=False):
             return self.respond(429, {'error': 'Generation is busy. Please try again shortly.'})

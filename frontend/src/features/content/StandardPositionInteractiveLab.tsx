@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { assetUrl } from '../../lib/assets';
+import { useLanguage, useTranslatedObject } from '../i18n/translationContext';
 
 type LabelTone = '' | 'blue' | 'gold';
 
@@ -152,8 +153,11 @@ export function StandardPositionInteractiveLab() {
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const { t } = useLanguage();
+  const translatedConcepts = useTranslatedObject(CONCEPTS);
+  const translatedQuiz = useTranslatedObject(KNOWLEDGE_QUESTIONS);
 
-  const activeConcept = CONCEPTS.find((c) => c.key === activeKey) ?? CONCEPTS[0];
+  const activeConcept = translatedConcepts.find((c) => c.key === activeKey) ?? translatedConcepts[0];
 
   const measureStage = useCallback(() => {
     const el = stageRef.current;
@@ -228,11 +232,11 @@ export function StandardPositionInteractiveLab() {
       <div className="sp-lab-header">
         <div>
           <span className="callout-eyebrow" style={{ color: 'var(--accent)' }}>
-            INTERACTIVE ANIMATED LAB · VIDEO + TERMINOLOGY OVERLAYS
+            {t('INTERACTIVE ANIMATED LAB · VIDEO + TERMINOLOGY OVERLAYS')}
           </span>
-          <h3>Standard Anatomical Position Explorer</h3>
+          <h3>{t('Standard Anatomical Position Explorer')}</h3>
           <p className="muted">
-            Select a concept to overlay directional labels on the frontal animation, and use Magnification whenever you want to zoom in. Patient right and left never switch with the viewer.
+            {t('Select a concept to overlay directional labels on the frontal animation, and use Magnification whenever you want to zoom in. Patient right and left never switch with the viewer.')}
           </p>
         </div>
         <span className="badge-soft">Google Flow Clip · V2</span>
@@ -379,12 +383,12 @@ export function StandardPositionInteractiveLab() {
         </div>
 
         <aside className="sp-lab-side" aria-label="Explore anatomical position terminology">
-          <h4>Explore the terminology</h4>
+          <h4>{t('Explore the terminology')}</h4>
           <p className="muted" style={{ margin: '4px 0 12px', fontSize: '13px' }}>
-            Select a concept to display on-video labels. Use Magnification to zoom in.
+            {t('Select a concept to display on-video labels. Use Magnification to zoom in.')}
           </p>
           <div className="sp-terms-grid">
-            {CONCEPTS.map((concept) => (
+            {translatedConcepts.map((concept) => (
               <button
                 key={concept.key}
                 type="button"
@@ -401,17 +405,17 @@ export function StandardPositionInteractiveLab() {
             <p>{activeConcept.description}</p>
           </div>
           <p className="sp-tip">
-            Tip: Patient’s right sits on the <b>left side of your screen</b> in this frontal view.
+            {t('Tip: Patient’s right sits on the left side of your screen in this frontal view.')}
           </p>
         </aside>
       </div>
 
       <div className="sp-quiz-box">
-        <h4>Quick Interactive Video Check</h4>
+        <h4>{t('Quick Interactive Video Check')}</h4>
         <p className="muted" style={{ margin: '2px 0 10px', fontSize: '13px' }}>
-          Verify the three core orientation rules directly from the video lab.
+          {t('Verify the three core orientation rules directly from the video lab.')}
         </p>
-        {KNOWLEDGE_QUESTIONS.map((q) => {
+        {translatedQuiz.map((q) => {
           const picked = quizAnswers[q.id];
           const isCorrect = picked === q.answer;
           return (

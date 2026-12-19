@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react';
+import { useLanguage, useTranslatedObject } from '../i18n/translationContext';
 
 type VisualItem = {
   id: string;
@@ -272,17 +273,23 @@ const CHAPTER_VISUALS: Record<string, { eyebrow: string; heading: string; items:
 };
 
 export function GeneralAnatomyVisual({ unitId }: { unitId: string; sessionId?: string }) {
+  const { t } = useLanguage();
+  const translatedPlanes = useTranslatedObject(PLANE_ITEMS);
+  const translatedMovements = useTranslatedObject(MOVEMENT_ITEMS);
+  const translatedSurface = useTranslatedObject(SURFACE_ITEMS);
+  const translatedChapters = useTranslatedObject(CHAPTER_VISUALS);
+
   const isPlanes = unitId === 'ANAT-S01-C01-U01';
   const isMovements = unitId === 'ANAT-S01-C01-U02';
   const isSurface = unitId === 'ANAT-S01-C01-U03';
-  const chapterConfig = CHAPTER_VISUALS[unitId];
+  const chapterConfig = translatedChapters[unitId];
 
   const items: VisualItem[] = isPlanes
-    ? PLANE_ITEMS
+    ? translatedPlanes
     : isMovements
-      ? MOVEMENT_ITEMS
+      ? translatedMovements
       : isSurface
-        ? SURFACE_ITEMS
+        ? translatedSurface
         : chapterConfig?.items ?? [];
 
   const [selectedId, setSelectedId] = useState<string>(items[0]?.id ?? '');
@@ -291,19 +298,19 @@ export function GeneralAnatomyVisual({ unitId }: { unitId: string; sessionId?: s
   const active = items.find((item) => item.id === selectedId) ?? items[0];
 
   const eyebrow = isPlanes
-    ? 'INTERACTIVE 3D PLANES & AXES'
+    ? t('INTERACTIVE 3D PLANES & AXES')
     : isMovements
-      ? 'ANIMATED JOINT BIOMECHANICS'
+      ? t('ANIMATED JOINT BIOMECHANICS')
       : isSurface
-        ? 'SURFACE & REGIONAL LANDMARKS'
+        ? t('SURFACE & REGIONAL LANDMARKS')
         : chapterConfig.eyebrow;
 
   const heading = isPlanes
-    ? 'Explore Anatomical Planes & Axes'
+    ? t('Explore Anatomical Planes & Axes')
     : isMovements
-      ? 'Interactive Movement Simulator'
+      ? t('Interactive Movement Simulator')
       : isSurface
-        ? 'Key Thoraco-Abdominal Horizontal Planes'
+        ? t('Key Thoraco-Abdominal Horizontal Planes')
         : chapterConfig.heading;
 
   return (
@@ -313,7 +320,7 @@ export function GeneralAnatomyVisual({ unitId }: { unitId: string; sessionId?: s
           <span className="callout-eyebrow" style={{ color: 'var(--accent)' }}>{eyebrow}</span>
           <h3>{heading}</h3>
         </div>
-        <span className="badge-soft">Interactive Diagram</span>
+        <span className="badge-soft">{t('Interactive Diagram')}</span>
       </div>
 
       <div className="ga-visual-controls" role="group" aria-label="Diagram views">
@@ -331,13 +338,13 @@ export function GeneralAnatomyVisual({ unitId }: { unitId: string; sessionId?: s
       </div>
 
       <div className="ga-visual-stage">
-        <div className="ga-svg-box">{renderDiagramSvg(unitId, active.id)}</div>
+        <div className="ga-svg-box">{renderDiagramSvg(unitId, active.id, t)}</div>
         <div className="ga-visual-info" aria-live="polite">
           <h4>{active.title}</h4>
           <p>{active.summary}</p>
           <ul>
-            {active.bullets.map((b) => (
-              <li key={b}>{b}</li>
+            {active.bullets.map((b, idx) => (
+              <li key={idx}>{b}</li>
             ))}
           </ul>
         </div>
@@ -346,7 +353,7 @@ export function GeneralAnatomyVisual({ unitId }: { unitId: string; sessionId?: s
   );
 }
 
-function renderDiagramSvg(unitId: string, activeId: string) {
+function renderDiagramSvg(unitId: string, activeId: string, t: (s: string) => string) {
   if (unitId === 'ANAT-S01-C01-U01') {
     const planes: Record<string, { pts: string; axis: string; axisLabel: string }> = {
       sagittal: { pts: '170,35 245,70 245,235 170,200', axis: 'M60 138 H310', axisLabel: 'Mediolateral Axis' },
@@ -361,9 +368,9 @@ function renderDiagramSvg(unitId: string, activeId: string) {
         </g>
         <polygon points={p.pts} fill="#15a6ad" fillOpacity="0.42" stroke="#0f766e" strokeWidth="3" className="ga-anim-pulse" />
         <path d={p.axis} stroke="#dc2626" strokeWidth="3" className="ga-anim-flow" />
-        <text x="180" y="20" textAnchor="middle" fill="currentColor" fontSize="12" fontWeight="700">Superior (Cranial)</text>
-        <text x="180" y="260" textAnchor="middle" fill="currentColor" fontSize="12" fontWeight="700">Inferior (Caudal)</text>
-        <text x="180" y="242" textAnchor="middle" fill="#dc2626" fontSize="11.5" fontWeight="700">{p.axisLabel}</text>
+        <text x="180" y="20" textAnchor="middle" fill="currentColor" fontSize="12" fontWeight="700">{t('Superior (Cranial)')}</text>
+        <text x="180" y="260" textAnchor="middle" fill="currentColor" fontSize="12" fontWeight="700">{t('Inferior (Caudal)')}</text>
+        <text x="180" y="242" textAnchor="middle" fill="#dc2626" fontSize="11.5" fontWeight="700">{t(p.axisLabel)}</text>
       </svg>
     );
   }
@@ -381,9 +388,9 @@ function renderDiagramSvg(unitId: string, activeId: string) {
         </g>
         <path d="M190 120 A 80 80 0 0 0 160 55" fill="none" stroke="#dc2626" strokeWidth="2.5" className="ga-anim-flow" />
         <text x="170" y="28" textAnchor="middle" fill="currentColor" fontSize="12" fontWeight="700">
-          {activeId === 'flexion' ? 'Sagittal Motion (Angle Decreases)' : activeId === 'abduction' ? 'Coronal Motion (Away from Axis)' : 'Longitudinal Rotation (Radius over Ulna)'}
+          {t(activeId === 'flexion' ? 'Sagittal Motion (Angle Decreases)' : activeId === 'abduction' ? 'Coronal Motion (Away from Axis)' : 'Longitudinal Rotation (Radius over Ulna)')}
         </text>
-        <text x="110" y="156" textAnchor="middle" fill="currentColor" fontSize="11">Joint Fulcrum</text>
+        <text x="110" y="156" textAnchor="middle" fill="currentColor" fontSize="11">{t('Joint Fulcrum')}</text>
       </svg>
     );
   }
@@ -399,9 +406,9 @@ function renderDiagramSvg(unitId: string, activeId: string) {
         <line x1="65" y1="186" x2="255" y2="186" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1.5" />
         <line x1="50" y1={yLine} x2="270" y2={yLine} stroke="#0f766e" strokeWidth="4" className="ga-anim-flow" />
         <circle cx="160" cy={yLine} r="7" fill="#dc2626" className="ga-anim-pulse" />
-        <text x="160" y="66" textAnchor="middle" fill="currentColor" fontSize="11">Sternal Angle (T4–T5)</text>
-        <text x="160" y="130" textAnchor="middle" fill="currentColor" fontSize="11">Transpyloric Plane (L1)</text>
-        <text x="160" y="176" textAnchor="middle" fill="currentColor" fontSize="11">Supracristal Plane (L4)</text>
+        <text x="160" y="66" textAnchor="middle" fill="currentColor" fontSize="11">{t('Sternal Angle (T4–T5)')}</text>
+        <text x="160" y="130" textAnchor="middle" fill="currentColor" fontSize="11">{t('Transpyloric Plane (L1)')}</text>
+        <text x="160" y="176" textAnchor="middle" fill="currentColor" fontSize="11">{t('Supracristal Plane (L4)')}</text>
       </svg>
     );
   }
@@ -413,10 +420,10 @@ function renderDiagramSvg(unitId: string, activeId: string) {
         <line x1="125" y1="62" x2="195" y2="62" stroke="#d97706" strokeWidth="5" />
         <path d="M160 155 V76 C160 68,144 68,144 76 V90" fill="none" stroke="#dc2626" strokeWidth="3" className="ga-anim-flow" />
         <path d="M160 155 V76 C160 68,176 68,176 76 V90" fill="none" stroke="#dc2626" strokeWidth="3" className="ga-anim-flow" />
-        <text x="210" y="42" fill="currentColor" fontSize="11" fontWeight="700">Epiphysis</text>
-        <text x="210" y="66" fill="#d97706" fontSize="11" fontWeight="700">Physis (Growth Plate)</text>
-        <text x="210" y="92" fill="#dc2626" fontSize="11" fontWeight="700">Metaphysis (Hairpin Loops)</text>
-        <text x="210" y="145" fill="currentColor" fontSize="11" fontWeight="700">Diaphysis (Nutrient Artery)</text>
+        <text x="210" y="42" fill="currentColor" fontSize="11" fontWeight="700">{t('Epiphysis')}</text>
+        <text x="210" y="66" fill="#d97706" fontSize="11" fontWeight="700">{t('Physis (Growth Plate)')}</text>
+        <text x="210" y="92" fill="#dc2626" fontSize="11" fontWeight="700">{t('Metaphysis (Hairpin Loops)')}</text>
+        <text x="210" y="145" fill="currentColor" fontSize="11" fontWeight="700">{t('Diaphysis (Nutrient Artery)')}</text>
       </svg>
     );
   }
@@ -430,13 +437,13 @@ function renderDiagramSvg(unitId: string, activeId: string) {
         <path d="M245 150 H125" stroke="#2563eb" strokeWidth="3.5" className="ga-anim-flow" />
         <circle cx="255" cy="120" r="32" fill="#0f766e" fillOpacity="0.18" stroke="#0f766e" strokeWidth="2.5" className="ga-anim-pulse" />
         <text x="80" y="124" textAnchor="middle" fill="currentColor" fontSize="12" fontWeight="700">
-          {unitId === 'ANAT-S01-C04-U03' ? 'Motor & Skin' : unitId === 'ANAT-S01-C06-U04' ? (activeId === 'symp' ? 'T1–L2 Cord' : 'CN / S2–S4') : isMusclePump ? 'Calf Muscle' : 'Arterial Inflow'}
+          {t(unitId === 'ANAT-S01-C04-U03' ? 'Motor & Skin' : unitId === 'ANAT-S01-C06-U04' ? (activeId === 'symp' ? 'T1–L2 Cord' : 'CN / S2–S4') : isMusclePump ? 'Calf Muscle' : 'Arterial Inflow')}
         </text>
         <text x="255" y="124" textAnchor="middle" fill="currentColor" fontSize="11.5" fontWeight="700">
-          {unitId === 'ANAT-S01-C04-U03' ? 'Joint Capsule' : unitId === 'ANAT-S01-C06-U04' ? 'Target Organ' : isMusclePump ? 'Heart Return' : 'Capillary Bed'}
+          {t(unitId === 'ANAT-S01-C04-U03' ? 'Joint Capsule' : unitId === 'ANAT-S01-C06-U04' ? 'Target Organ' : isMusclePump ? 'Heart Return' : 'Capillary Bed')}
         </text>
-        <text x="185" y="80" textAnchor="middle" fill="#dc2626" fontSize="11" fontWeight="700">Efferent / Flow →</text>
-        <text x="185" y="170" textAnchor="middle" fill="#2563eb" fontSize="11" fontWeight="700">← Return / Reflex</text>
+        <text x="185" y="80" textAnchor="middle" fill="#dc2626" fontSize="11" fontWeight="700">{t('Efferent / Flow →')}</text>
+        <text x="185" y="170" textAnchor="middle" fill="#2563eb" fontSize="11" fontWeight="700">{t('← Return / Reflex')}</text>
       </svg>
     );
   }
@@ -452,8 +459,8 @@ function renderDiagramSvg(unitId: string, activeId: string) {
         <line x1="140" y1="120" x2="180" y2="120" stroke="#2563eb" strokeWidth="6" />
         <circle cx="160" cy="162" r="9" fill="none" stroke="#dc2626" strokeWidth="3" className="ga-anim-pulse" />
         <circle cx="160" cy={hl} r="14" fill="none" stroke="#dc2626" strokeWidth="2.5" strokeDasharray="4 3" className="ga-anim-pulse" />
-        <text x="160" y="28" textAnchor="middle" fill="currentColor" fontSize="11.5" fontWeight="700">Apical Lumen → Basal Lamina</text>
-        <text x="160" y="222" textAnchor="middle" fill="#d97706" fontSize="11" fontWeight="700">Type IV Basement Membrane</text>
+        <text x="160" y="28" textAnchor="middle" fill="currentColor" fontSize="11.5" fontWeight="700">{t('Apical Lumen → Basal Lamina')}</text>
+        <text x="160" y="222" textAnchor="middle" fill="#d97706" fontSize="11" fontWeight="700">{t('Type IV Basement Membrane')}</text>
       </svg>
     );
   }
@@ -467,11 +474,11 @@ function renderDiagramSvg(unitId: string, activeId: string) {
         <circle cx={isClass3 ? 255 : 240} cy="108" r="14" fill="#dc2626" fillOpacity="0.25" stroke="#dc2626" strokeWidth="2.5" />
         <path d={isClass3 ? 'M145 125 V70' : 'M70 125 V70'} stroke="#2563eb" strokeWidth="3.5" className="ga-anim-flow" />
         <text x="160" y="34" textAnchor="middle" fill="currentColor" fontSize="12" fontWeight="700">
-          {isClass3 ? 'Class III (F–E–L): Effort Between Fulcrum & Load' : 'Class I / II Balance & Power Advantage'}
+          {t(isClass3 ? 'Class III (F–E–L): Effort Between Fulcrum & Load' : 'Class I / II Balance & Power Advantage')}
         </text>
-        <text x={isClass3 ? 50 : 150} y="190" textAnchor="middle" fill="#d97706" fontSize="11" fontWeight="700">Fulcrum</text>
-        <text x={isClass3 ? 145 : 70} y="60" textAnchor="middle" fill="#2563eb" fontSize="11" fontWeight="700">Effort ↑</text>
-        <text x={isClass3 ? 255 : 240} y="86" textAnchor="middle" fill="#dc2626" fontSize="11" fontWeight="700">Load</text>
+        <text x={isClass3 ? 50 : 150} y="190" textAnchor="middle" fill="#d97706" fontSize="11" fontWeight="700">{t('Fulcrum')}</text>
+        <text x={isClass3 ? 145 : 70} y="60" textAnchor="middle" fill="#2563eb" fontSize="11" fontWeight="700">{t('Effort ↑')}</text>
+        <text x={isClass3 ? 255 : 240} y="86" textAnchor="middle" fill="#dc2626" fontSize="11" fontWeight="700">{t('Load')}</text>
       </svg>
     );
   }
@@ -485,9 +492,9 @@ function renderDiagramSvg(unitId: string, activeId: string) {
         <line x1="78" y1="120" x2="242" y2="120" stroke="#0f766e" strokeWidth="3" />
         <circle cx="112" cy="78" r="22" fill="#dc2626" fillOpacity="0.24" stroke="#dc2626" strokeWidth="2.5" className="ga-anim-pulse" />
         <text x="112" y="82" textAnchor="middle" fill="#dc2626" fontSize="10.5" fontWeight="700">&gt;30 mmHg</text>
-        <text x="202" y="80" textAnchor="middle" fill="currentColor" fontSize="10.5" fontWeight="700">Intermuscular</text>
-        <text x="202" y="94" textAnchor="middle" fill="currentColor" fontSize="10.5" fontWeight="700">Septa</text>
-        <text x="160" y="218" textAnchor="middle" fill="currentColor" fontSize="11" fontWeight="700">Inelastic Deep Fascia Crural Stocking</text>
+        <text x="202" y="80" textAnchor="middle" fill="currentColor" fontSize="10.5" fontWeight="700">{t('Intermuscular')}</text>
+        <text x="202" y="94" textAnchor="middle" fill="currentColor" fontSize="10.5" fontWeight="700">{t('Septa')}</text>
+        <text x="160" y="218" textAnchor="middle" fill="currentColor" fontSize="11" fontWeight="700">{t('Inelastic Deep Fascia Crural Stocking')}</text>
       </svg>
     );
   }
@@ -500,9 +507,9 @@ function renderDiagramSvg(unitId: string, activeId: string) {
         <path d="M95 100 H160 V30 H225 V205 H95 Z" fill={isRight ? '#15a6ad' : '#0f766e'} fillOpacity={isRight ? 0.08 : 0.25} />
         <rect x="95" y="30" width="65" height="70" rx="14" fill="#d97706" fillOpacity={isRight ? 0.35 : 0.08} stroke={isRight ? '#d97706' : 'none'} strokeWidth="2" />
         <path d="M162 170 V82 L188 55" fill="none" stroke="#dc2626" strokeWidth="3.5" className="ga-anim-flow" />
-        <text x="128" y="68" textAnchor="middle" fill="currentColor" fontSize="11" fontWeight="700">25% Rt Duct</text>
-        <text x="190" y="138" textAnchor="middle" fill="currentColor" fontSize="11" fontWeight="700">75% Thoracic Duct</text>
-        <text x="160" y="224" textAnchor="middle" fill="#dc2626" fontSize="11" fontWeight="700">Crosses R→L at T5 · Virchow Node Left</text>
+        <text x="128" y="68" textAnchor="middle" fill="currentColor" fontSize="11" fontWeight="700">{t('25% Rt Duct')}</text>
+        <text x="190" y="138" textAnchor="middle" fill="currentColor" fontSize="11" fontWeight="700">{t('75% Thoracic Duct')}</text>
+        <text x="160" y="224" textAnchor="middle" fill="#dc2626" fontSize="11" fontWeight="700">{t('Crosses R→L at T5 · Virchow Node Left')}</text>
       </svg>
     );
   }
@@ -515,10 +522,10 @@ function renderDiagramSvg(unitId: string, activeId: string) {
         <circle cx="115" cy="108" r="32" fill={isT2 ? '#94a3b8' : '#cbd5e1'} fillOpacity="0.7" />
         <circle cx="205" cy="108" r="24" fill={isT2 ? '#64748b' : '#475569'} fillOpacity="0.7" />
         <circle cx="160" cy="158" r="14" fill={isT2 ? '#f8fafc' : '#020617'} stroke="#38bdf8" strokeWidth="2" className="ga-anim-pulse" />
-        <text x="115" y="112" textAnchor="middle" fill="#0f172a" fontSize="10.5" fontWeight="700">Patient RIGHT</text>
-        <text x="205" y="112" textAnchor="middle" fill="#f8fafc" fontSize="10.5" fontWeight="700">Patient LEFT</text>
+        <text x="115" y="112" textAnchor="middle" fill="#0f172a" fontSize="10.5" fontWeight="700">{t('Patient RIGHT')}</text>
+        <text x="205" y="112" textAnchor="middle" fill="#f8fafc" fontSize="10.5" fontWeight="700">{t('Patient LEFT')}</text>
         <text x="160" y="208" textAnchor="middle" fill="currentColor" fontSize="10.5" fontWeight="700">
-          {isT2 ? 'T2 MRI: CSF Bright · Axial: Patient R on Left' : 'CT Feet-Up: Patient Right on Viewer Left'}
+          {t(isT2 ? 'T2 MRI: CSF Bright · Axial: Patient R on Left' : 'CT Feet-Up: Patient Right on Viewer Left')}
         </text>
       </svg>
     );
@@ -531,8 +538,8 @@ function renderDiagramSvg(unitId: string, activeId: string) {
       <path d="M132 110 H205" stroke="#0f766e" strokeWidth="3.5" className="ga-anim-flow" />
       <rect x="205" y="76" width="66" height="68" rx="12" fill="#2563eb" fillOpacity="0.15" stroke="#2563eb" strokeWidth="2.5" />
       <text x="95" y="114" textAnchor="middle" fill="currentColor" fontSize="11.5" fontWeight="700">{activeId.toUpperCase()}</text>
-      <text x="238" y="114" textAnchor="middle" fill="currentColor" fontSize="11.5" fontWeight="700">Clinical Tie</text>
-      <text x="160" y="205" textAnchor="middle" fill="currentColor" fontSize="11" fontWeight="600">Select tabs above to inspect structural &amp; functional comparisons</text>
+      <text x="238" y="114" textAnchor="middle" fill="currentColor" fontSize="11.5" fontWeight="700">{t('Clinical Tie')}</text>
+      <text x="160" y="205" textAnchor="middle" fill="currentColor" fontSize="11" fontWeight="600">{t('Select tabs above to inspect structural & functional comparisons')}</text>
     </svg>
   );
 }

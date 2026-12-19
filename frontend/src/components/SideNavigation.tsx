@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import type { Page } from '../lib/routes';
 import { navigate } from '../lib/routes';
+import { APP_LANGUAGES, useLanguage, type AppLanguage } from '../features/i18n/translationContext';
 
 type Props = {
   page: Page;
@@ -31,6 +32,7 @@ export function SideNavigation({
   onOpen,
   onCollapse,
 }: Props) {
+  const { language, setLanguage, translating, translationError, clearTranslationError, t } = useLanguage();
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -52,9 +54,10 @@ export function SideNavigation({
           aria-label="Open navigation menu"
           aria-expanded={false}
           aria-controls="site-navigation"
-          title="Click to open menu"
+          title="Click to open menu & language translator"
         >
           <span aria-hidden="true">☰</span>
+          {language !== 'en' && <span className="floating-lang-tag">{language.toUpperCase()}</span>}
         </button>
       ) : (
         <>
@@ -83,6 +86,35 @@ export function SideNavigation({
                 Collapse »
               </button>
             </div>
+            <div className="sidebar-lang-box">
+              <label htmlFor="right-menu-language">
+                <span>🌐 {t('Language')}</span>
+                {translating && <span className="lang-sync-pill">{t('Translating…')}</span>}
+              </label>
+              <select
+                id="right-menu-language"
+                aria-label="Study language"
+                value={language}
+                onChange={(e) => setLanguage(e.target.value as AppLanguage)}
+              >
+                {APP_LANGUAGES.map((lang) => (
+                  <option key={lang.code} value={lang.code}>
+                    {lang.nativeName}
+                  </option>
+                ))}
+              </select>
+              {language !== 'en' && (
+                <small className="muted">
+                  Medical terms stay in English brackets.
+                </small>
+              )}
+              {translationError && (
+                <div className="lang-error-box" role="alert">
+                  <span>{translationError}</span>
+                  <button type="button" onClick={clearTranslationError}>Retry</button>
+                </div>
+              )}
+            </div>
             <nav aria-label="Main pages">
               {entries.map((entry) => (
                 <button
@@ -102,7 +134,7 @@ export function SideNavigation({
                   }}
                 >
                   <span>
-                    {entry.icon} &nbsp;{entry.label}
+                    {entry.icon} &nbsp;{t(entry.label)}
                   </span>
                   {isGuest && (entry.id === 'mcqs' || entry.id === 'flashcards' || entry.id === 'progress' || entry.id === 'saved') ? (
                     <span className="nav-lock-badge" aria-label="Sign in required">🔒</span>
@@ -112,9 +144,6 @@ export function SideNavigation({
                 </button>
               ))}
             </nav>
-            <p className="muted small" style={{ padding: '12px 10px 4px', margin: 0 }}>
-              Medical lessons are not yet published. The syllabus is a planning inventory.
-            </p>
           </aside>
         </>
       )}

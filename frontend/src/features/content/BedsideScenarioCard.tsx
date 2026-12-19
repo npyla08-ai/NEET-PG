@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { BedsideScenario } from './contentLibrary';
+import { useLanguage } from '../i18n/translationContext';
 
 interface BedsideScenarioCardProps {
   scenario: BedsideScenario;
@@ -8,6 +9,7 @@ interface BedsideScenarioCardProps {
 
 export function BedsideScenarioCard({ scenario, index }: BedsideScenarioCardProps) {
   const [showMechanism, setShowMechanism] = useState(false);
+  const { t } = useLanguage();
 
   return (
     <article
@@ -62,7 +64,7 @@ export function BedsideScenarioCard({ scenario, index }: BedsideScenarioCardProp
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px', marginBottom: '16px' }}>
         <div style={{ background: 'var(--page)', border: '1px solid var(--border)', borderRadius: '8px', padding: '12px' }}>
           <strong style={{ fontSize: '12px', color: 'var(--muted)', display: 'block', marginBottom: '4px' }}>
-            🚩 CHIEF PRESENTATION / SYMPTOMS:
+            🚩 {t('CHIEF PRESENTATION / SYMPTOMS:')}
           </strong>
           <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.5, color: 'var(--ink)' }}>
             {scenario.presentation}
@@ -71,7 +73,7 @@ export function BedsideScenarioCard({ scenario, index }: BedsideScenarioCardProp
 
         <div style={{ background: 'var(--page)', border: '1px solid var(--border)', borderRadius: '8px', padding: '12px' }}>
           <strong style={{ fontSize: '12px', color: 'var(--accent)', display: 'block', marginBottom: '4px' }}>
-            🔍 BEDSIDE PHYSICAL FINDINGS:
+            🔍 {t('BEDSIDE PHYSICAL FINDINGS:')}
           </strong>
           <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.5, color: 'var(--ink)' }}>
             {scenario.examinationFindings}
@@ -94,7 +96,7 @@ export function BedsideScenarioCard({ scenario, index }: BedsideScenarioCardProp
           }}
           onClick={() => setShowMechanism(!showMechanism)}
         >
-          {showMechanism ? '▲ Hide Diagnosis & Explanation' : '▼ Reveal Diagnosis & Anatomical Mechanism'}
+          {showMechanism ? `▲ ${t('Hide Diagnosis & Explanation')}` : `▼ ${t('Reveal Diagnosis & Anatomical Mechanism')}`}
         </button>
 
         {showMechanism && (
@@ -110,7 +112,7 @@ export function BedsideScenarioCard({ scenario, index }: BedsideScenarioCardProp
                 fontWeight: 700,
               }}
             >
-              ✅ Diagnosis: {scenario.title}
+              ✅ {t('Diagnosis:')} {scenario.title}
             </div>
             <div
               style={{
@@ -121,7 +123,7 @@ export function BedsideScenarioCard({ scenario, index }: BedsideScenarioCardProp
               }}
             >
               <strong style={{ fontSize: '12px', color: 'var(--accent)', display: 'block', marginBottom: '4px' }}>
-                🧠 SURGICAL ANATOMICAL MECHANISM:
+                🧠 {t('SURGICAL ANATOMICAL MECHANISM:')}
               </strong>
               <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.6, color: 'var(--ink)' }}>
                 {scenario.anatomicalMechanism}
@@ -139,7 +141,7 @@ export function BedsideScenarioCard({ scenario, index }: BedsideScenarioCardProp
                 lineHeight: 1.5,
               }}
             >
-              <strong>⚠️ Bedside Differential Trap / Exam Trap:</strong> {scenario.clinicalPitfall}
+              <strong>⚠️ {t('Bedside Differential Trap / Exam Trap:')}</strong> {scenario.clinicalPitfall}
             </div>
           </div>
         )}

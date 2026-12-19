@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { SpotterSet } from './contentLibrary';
+import { useLanguage, useTranslatedObject } from '../i18n/translationContext';
 
 interface LessonSpotterLabProps {
   unitId: string;
@@ -8,8 +9,11 @@ interface LessonSpotterLabProps {
 }
 
 export function LessonSpotterLab({ unitId, unitTitle, spotterSet }: LessonSpotterLabProps) {
-  const stations = spotterSet.stations;
-  const pins = spotterSet.pins;
+  const { t } = useLanguage();
+  const translatedSpotterSet = useTranslatedObject(spotterSet);
+  const translatedUnitTitle = t(unitTitle);
+  const stations = translatedSpotterSet.stations;
+  const pins = translatedSpotterSet.pins;
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [seenIds, setSeenIds] = useState<Set<string>>(() =>
     new Set(stations[0] ? [stations[0].pinId] : [])
@@ -34,10 +38,10 @@ export function LessonSpotterLab({ unitId, unitTitle, spotterSet }: LessonSpotte
     <div className="embedded-spotter-lab">
       <div className="embedded-spotter-header">
         <div>
-          <span className="eyebrow">{unitId} · PRACTICAL OSPE SPOTTER LAB</span>
-          <h2 style={{ margin: '4px 0 2px', fontSize: '20px' }}>{spotterSet.diagramTitle || unitTitle}</h2>
+          <span className="eyebrow">{unitId} · {t('PRACTICAL OSPE SPOTTER LAB')}</span>
+          <h2 style={{ margin: '4px 0 2px', fontSize: '20px' }}>{translatedSpotterSet.diagramTitle || translatedUnitTitle}</h2>
           <p className="muted" style={{ margin: 0, fontSize: '13px' }}>
-            {spotterSet.diagramDescription}
+            {translatedSpotterSet.diagramDescription}
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
@@ -51,7 +55,7 @@ export function LessonSpotterLab({ unitId, unitTitle, spotterSet }: LessonSpotte
               color: 'var(--accent)',
             }}
           >
-            {seenIds.size} / {stations.length} Stations Explored
+            {seenIds.size} / {stations.length} {t('Stations Explored')}
           </span>
         </div>
       </div>
@@ -62,11 +66,11 @@ export function LessonSpotterLab({ unitId, unitTitle, spotterSet }: LessonSpotte
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#34d399', display: 'inline-block' }} />
               <span style={{ color: '#e2e8f0', fontSize: '12px', fontWeight: 700 }}>
-                Select a pin ({pins.map((p) => p.label).join('–')}) for OSPE active recall
+                {t('Select a pin')} ({pins.map((p) => p.label).join('–')}) {t('for OSPE active recall')}
               </span>
             </div>
             <span style={{ color: '#94a3b8', fontSize: '11.5px', fontWeight: 600 }}>
-              Blind Spotter Mode
+              {t('Blind Spotter Mode')}
             </span>
           </div>
 
@@ -142,7 +146,7 @@ export function LessonSpotterLab({ unitId, unitTitle, spotterSet }: LessonSpotte
               })}
             </div>
             <span style={{ color: '#94a3b8', fontSize: '11.5px' }}>
-              Station {currentStation.stationNumber} of {stations.length}
+              {t('Station')} {currentStation.stationNumber} / {stations.length}
             </span>
           </div>
         </section>
@@ -159,10 +163,10 @@ export function LessonSpotterLab({ unitId, unitTitle, spotterSet }: LessonSpotte
                 borderRadius: '6px',
               }}
             >
-              PIN {currentPin?.label || currentStation.stationNumber} · OSPE STATION {currentStation.stationNumber}
+              PIN {currentPin?.label || currentStation.stationNumber} · {t('OSPE STATION')} {currentStation.stationNumber}
             </span>
             <span className="muted" style={{ fontSize: '11.5px', fontWeight: 700 }}>
-              {revealed ? currentStation.identification : 'Active Recall (Unrevealed)'}
+              {revealed ? currentStation.identification : t('Active Recall (Unrevealed)')}
             </span>
           </div>
 
@@ -176,7 +180,7 @@ export function LessonSpotterLab({ unitId, unitTitle, spotterSet }: LessonSpotte
             }}
           >
             <div style={{ fontSize: '11px', fontWeight: 800, color: 'var(--accent)', letterSpacing: '0.06em', marginBottom: '6px' }}>
-              PRACTICAL OSPE / SPOTTER PROMPT
+              {t('PRACTICAL OSPE / SPOTTER PROMPT')}
             </div>
             <p style={{ margin: '0 0 12px', fontSize: '13.5px', lineHeight: 1.55, color: 'var(--ink)', fontWeight: 550 }}>
               {currentStation.prompt}
@@ -188,7 +192,7 @@ export function LessonSpotterLab({ unitId, unitTitle, spotterSet }: LessonSpotte
               onClick={() => setRevealed((prev) => !prev)}
               style={{ fontSize: '12px', padding: '9px 12px', borderRadius: '6px', width: '100%', fontWeight: 700 }}
             >
-              {revealed ? 'Hide Identification & Viva Points' : 'Reveal Identification & Viva Points'}
+              {revealed ? t('Hide Identification & Viva Points') : t('Reveal Identification & Viva Points')}
             </button>
 
             {revealed && (
@@ -204,7 +208,7 @@ export function LessonSpotterLab({ unitId, unitTitle, spotterSet }: LessonSpotte
                   lineHeight: 1.55,
                 }}
               >
-                <strong>Identified Structure:</strong>
+                <strong>{t('Identified Structure:')}</strong>
                 <p style={{ margin: '4px 0 0', fontWeight: 700 }}>{currentStation.identification}</p>
               </div>
             )}
@@ -222,17 +226,17 @@ export function LessonSpotterLab({ unitId, unitTitle, spotterSet }: LessonSpotte
                 marginBottom: '14px',
               }}
             >
-              💡 <strong>OSPE Active Recall:</strong> Mentally identify Pin <strong>{currentPin?.label}</strong>, its tissue/neurovascular relations, and its clinical viva sign before clicking <em>Reveal Identification &amp; Viva Points</em>.
+              💡 <strong>{t('OSPE Active Recall:')}</strong> {t('Mentally identify Pin')} <strong>{currentPin?.label}</strong>{t(', its tissue/neurovascular relations, and its clinical viva sign before clicking')} <em>{t('Reveal Identification & Viva Points')}</em>.
             </div>
           ) : (
             <>
               <div style={{ marginBottom: '12px' }}>
                 <h4 style={{ fontSize: '11px', fontWeight: 800, color: 'var(--muted)', letterSpacing: '0.08em', margin: '0 0 6px' }}>
-                  KEY SPOTTER FEATURES
+                  {t('KEY SPOTTER FEATURES')}
                 </h4>
                 <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '12.5px', lineHeight: 1.55, color: 'var(--ink)' }}>
-                  {currentStation.keyFeatures.map((feat) => (
-                    <li key={feat} style={{ marginBottom: '4px' }}>
+                  {currentStation.keyFeatures.map((feat, idx) => (
+                    <li key={idx} style={{ marginBottom: '4px' }}>
                       {feat}
                     </li>
                   ))}
@@ -251,7 +255,7 @@ export function LessonSpotterLab({ unitId, unitTitle, spotterSet }: LessonSpotte
                 }}
               >
                 <strong style={{ display: 'block', fontSize: '11px', color: 'var(--accent)', marginBottom: '4px' }}>
-                  🎤 VIVA FOLLOW-UP QUESTION
+                  🎤 {t('VIVA FOLLOW-UP QUESTION')}
                 </strong>
                 <p style={{ margin: '0 0 6px', fontWeight: 600 }}>{currentStation.clinicalQuestion}</p>
                 <p style={{ margin: 0, color: 'var(--muted)' }}>{currentStation.clinicalAnswer}</p>
@@ -270,7 +274,7 @@ export function LessonSpotterLab({ unitId, unitTitle, spotterSet }: LessonSpotte
                 }}
               >
                 <strong style={{ display: 'block', fontSize: '10.5px', letterSpacing: '0.06em', marginBottom: '2px' }}>
-                  ⚠️ EXAM PEARL / TRAP
+                  ⚠️ {t('EXAM PEARL / TRAP')}
                 </strong>
                 {currentStation.examPearl}
               </div>
@@ -285,7 +289,7 @@ export function LessonSpotterLab({ unitId, unitTitle, spotterSet }: LessonSpotte
               onClick={() => selectStation(selectedIndex - 1)}
               style={{ flex: 1, fontSize: '12px' }}
             >
-              ← Previous Pin
+              ← {t('Previous Pin')}
             </button>
             <button
               type="button"
@@ -294,7 +298,7 @@ export function LessonSpotterLab({ unitId, unitTitle, spotterSet }: LessonSpotte
               onClick={() => selectStation(selectedIndex + 1)}
               style={{ flex: 1, fontSize: '12px' }}
             >
-              Next Pin →
+              {t('Next Pin')} →
             </button>
           </div>
         </aside>

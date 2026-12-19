@@ -1,10 +1,12 @@
 import type { ClinicalPearl } from './contentLibrary';
+import { useLanguage } from '../i18n/translationContext';
 
 interface ClinicalPearlsCardProps {
   pearls: ClinicalPearl[];
 }
 
 export function ClinicalPearlsCard({ pearls }: ClinicalPearlsCardProps) {
+  const { t } = useLanguage();
   if (!pearls || pearls.length === 0) return null;
 
   return (
@@ -12,9 +14,9 @@ export function ClinicalPearlsCard({ pearls }: ClinicalPearlsCardProps) {
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
         <span style={{ fontSize: '20px' }}>💡</span>
         <div>
-          <h2 style={{ margin: 0, fontSize: '18px', color: 'var(--ink)' }}>High-Yield Clinical Pearls & Exam Traps</h2>
+          <h2 style={{ margin: 0, fontSize: '18px', color: 'var(--ink)' }}>{t('High-Yield Clinical Pearls & Exam Traps')}</h2>
           <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--muted)' }}>
-            High-frequency NEET-PG surgical spaces, fascial planes, and clinical differentials.
+            {t('High-frequency NEET-PG surgical spaces, fascial planes, and clinical differentials.')}
           </p>
         </div>
       </div>
@@ -50,11 +52,11 @@ export function ClinicalPearlsCard({ pearls }: ClinicalPearlsCardProps) {
                     borderRadius: '6px',
                   }}
                 >
-                  {item.category}
+                  {t(item.category)}
                 </span>
               </div>
-              <strong style={{ fontSize: '15px', color: 'var(--ink)' }}>{item.title}</strong>
-              <p style={{ margin: 0, fontSize: '12px', color: 'var(--muted)', lineHeight: 1.5 }}>{item.summary}</p>
+              <strong style={{ fontSize: '15px', color: 'var(--ink)' }}>{t(item.title)}</strong>
+              <p style={{ margin: 0, fontSize: '12px', color: 'var(--muted)', lineHeight: 1.5 }}>{t(item.summary)}</p>
               <div
                 style={{
                   marginTop: 'auto',
@@ -65,7 +67,7 @@ export function ClinicalPearlsCard({ pearls }: ClinicalPearlsCardProps) {
                   color: 'var(--ink)',
                 }}
               >
-                {item.pearl}
+                {t(item.pearl)}
               </div>
             </div>
           );

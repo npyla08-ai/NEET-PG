@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import type { SpotterSet } from './contentLibrary';
 import { LessonSpotterLab } from './LessonSpotterLab';
 import { assetUrl } from '../../lib/assets';
+import { useLanguage, useTranslatedObject } from '../i18n/translationContext';
 
 type TopicKey = 't1' | 't2' | 't3a' | 'overview';
 
@@ -305,6 +306,10 @@ export function GeneralAnatomyU01SpotterLab({
   sessionId,
   spotterSet,
 }: GeneralAnatomyU01SpotterLabProps) {
+  const { t } = useLanguage();
+  const t1Spotters = useTranslatedObject(T1_STANDARD_POSITION_SPOTTERS);
+  const t2Spotters = useTranslatedObject(T2_SAGITTAL_SPOTTERS);
+  const t3aSpotters = useTranslatedObject(T3A_NEURAXIS_SPOTTERS);
   const [topic, setTopic] = useState<TopicKey>(() => topicForSession(sessionId));
 
   useEffect(() => {
@@ -403,9 +408,9 @@ export function GeneralAnatomyU01SpotterLab({
     resetView();
   }
 
-  const activeT1 = T1_STANDARD_POSITION_SPOTTERS[t1Index];
-  const activeT2 = T2_SAGITTAL_SPOTTERS[t2Index];
-  const activeT3a = T3A_NEURAXIS_SPOTTERS.find((p) => p.id === t3aSelectedId) ?? T3A_NEURAXIS_SPOTTERS[0];
+  const activeT1 = t1Spotters[t1Index];
+  const activeT2 = t2Spotters[t2Index];
+  const activeT3a = t3aSpotters.find((p) => p.id === t3aSelectedId) ?? t3aSpotters[0];
 
   const currentZoomList = topic === 't1' ? activeT1 : topic === 't2' ? activeT2 : activeT3a;
   const currentSetLength =
@@ -471,10 +476,10 @@ export function GeneralAnatomyU01SpotterLab({
     <div className="embedded-spotter-lab u01-atlas-spotter-lab">
       <div className="embedded-spotter-header">
         <div>
-          <span className="eyebrow">{unitId} · OSPE VISUAL ATLAS SPOTTERS</span>
-          <h2 style={{ margin: '4px 0 2px', fontSize: '20px' }}>{unitTitle} — Interactive Spotters</h2>
+          <span className="eyebrow">{unitId} · {t('OSPE VISUAL ATLAS SPOTTERS')}</span>
+          <h2 style={{ margin: '4px 0 2px', fontSize: '20px' }}>{t(unitTitle)} — {t('Interactive Spotters')}</h2>
           <p className="muted" style={{ margin: 0, fontSize: '13px' }}>
-            Practice pin-based anatomical recall across Topic 1 (Standard Position), Topic 2 (Sagittal Plane), Topic 3A (Neuraxis), and the OSPE overview plate.
+            {t('Practice pin-based anatomical recall across Topic 1 (Standard Position), Topic 2 (Sagittal Plane), Topic 3A (Neuraxis), and the OSPE overview plate.')}
           </p>
         </div>
 
@@ -491,13 +496,13 @@ export function GeneralAnatomyU01SpotterLab({
                 color: 'var(--accent)',
               }}
             >
-              {currentDoneSet.size} / {currentSetLength} Explored
+              {currentDoneSet.size} / {currentSetLength} {t('Explored')}
             </span>
             <button type="button" className="learning-control" onClick={handleFitImage} style={{ fontSize: '12px', padding: '6px 12px' }}>
-              Fit image
+              {t('Fit image')}
             </button>
             <button type="button" className="learning-control" onClick={handleResetProgress} style={{ fontSize: '12px', padding: '6px 12px' }}>
-              Reset progress
+              {t('Reset progress')}
             </button>
           </div>
         )}
@@ -512,7 +517,7 @@ export function GeneralAnatomyU01SpotterLab({
           className={`learning-control ${topic === 't1' ? 'primary-action' : ''}`}
           onClick={() => switchTopic('t1')}
         >
-          1 · Standard Position (A–F)
+          1 · {t('Standard Position (A–F)')}
         </button>
         <button
           type="button"
@@ -521,7 +526,7 @@ export function GeneralAnatomyU01SpotterLab({
           className={`learning-control ${topic === 't2' ? 'primary-action' : ''}`}
           onClick={() => switchTopic('t2')}
         >
-          2 · Sagittal Plane &amp; Axes (A–D)
+          2 · {t('Sagittal Plane & Axes (A–D)')}
         </button>
         <button
           type="button"
@@ -530,7 +535,7 @@ export function GeneralAnatomyU01SpotterLab({
           className={`learning-control ${topic === 't3a' ? 'primary-action' : ''}`}
           onClick={() => switchTopic('t3a')}
         >
-          3A · Neuraxis &amp; Flexure (A–H)
+          3A · {t('Neuraxis & Flexure (A–H)')}
         </button>
         <button
           type="button"
@@ -539,7 +544,7 @@ export function GeneralAnatomyU01SpotterLab({
           className={`learning-control ${topic === 'overview' ? 'primary-action' : ''}`}
           onClick={() => switchTopic('overview')}
         >
-          OSPE Overview Plate (A–D)
+          {t('OSPE Overview Plate (A–D)')}
         </button>
       </div>
 
@@ -561,12 +566,12 @@ export function GeneralAnatomyU01SpotterLab({
                   }}
                 />
                 <span style={{ color: '#e2e8f0', fontSize: '12px', fontWeight: 700 }}>
-                  {topic === 't1' && 'Anterior anatomical reference · Choose pin A–F'}
-                  {topic === 't2' && 'Sagittal medical atlas · Choose pin A–D'}
+                  {topic === 't1' && t('Anterior anatomical reference · Choose pin A–F')}
+                  {topic === 't2' && t('Sagittal medical atlas · Choose pin A–D')}
                   {topic === 't3a' &&
                     (t3aView === 'forebrain'
-                      ? 'Forebrain · Sagittal view (A–D)'
-                      : 'Brainstem & spinal cord · Sagittal view (E–H)')}
+                      ? t('Forebrain · Sagittal view (A–D)')
+                      : t('Brainstem & spinal cord · Sagittal view (E–H)'))}
                 </span>
               </div>
 
@@ -577,14 +582,14 @@ export function GeneralAnatomyU01SpotterLab({
                     className={`u01-subview-btn ${t3aView === 'forebrain' ? 'active' : ''}`}
                     onClick={() => switchT3aView('forebrain')}
                   >
-                    Forebrain (A–D)
+                    {t('Forebrain (A–D)')}
                   </button>
                   <button
                     type="button"
                     className={`u01-subview-btn ${t3aView === 'brainstem' ? 'active' : ''}`}
                     onClick={() => switchT3aView('brainstem')}
                   >
-                    Brainstem (E–H)
+                    {t('Brainstem (E–H)')}
                   </button>
                 </div>
               )}
@@ -714,7 +719,7 @@ export function GeneralAnatomyU01SpotterLab({
             {topic === 't2' && (
               <div className="embedded-spotter-stage-bar" style={{ justifyContent: 'flex-start', gap: '8px' }}>
                 <span style={{ color: '#94a3b8', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase' }}>
-                  Reference frame:
+                  {t('Reference frame:')}
                 </span>
                 <button
                   type="button"
@@ -722,7 +727,7 @@ export function GeneralAnatomyU01SpotterLab({
                   className={`u01-subview-btn ${t2Frame === 0 ? 'active' : ''}`}
                   onClick={() => setT2Frame(0)}
                 >
-                  Plane and axis
+                  {t('Plane and axis')}
                 </button>
                 <button
                   type="button"
@@ -730,17 +735,17 @@ export function GeneralAnatomyU01SpotterLab({
                   className={`u01-subview-btn ${t2Frame === 1 ? 'active' : ''}`}
                   onClick={() => setT2Frame(1)}
                 >
-                  Shoulder flexion
+                  {t('Shoulder flexion')}
                 </button>
               </div>
             )}
 
             <div className="embedded-spotter-stage-bar">
               <span style={{ color: '#94a3b8', fontSize: '11.5px' }}>
-                {topic === 't1' && 'Frontal view · Patient’s right appears at viewer’s left'}
+                {topic === 't1' && t('Frontal view · Patient’s right appears at viewer’s left')}
                 {topic === 't2' &&
-                  (t2Frame === 0 ? 'Neutral sagittal-plane reference' : 'Shoulder flexion reference')}
-                {topic === 't3a' && 'Lateral brain reference · Subject faces screen right'}
+                  (t2Frame === 0 ? t('Neutral sagittal-plane reference') : t('Shoulder flexion reference'))}
+                {topic === 't3a' && t('Lateral brain reference · Subject faces screen right')}
               </span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <button
@@ -764,7 +769,7 @@ export function GeneralAnatomyU01SpotterLab({
                 </button>
                 {scale > 1 && (
                   <button type="button" className="u01-subview-btn" onClick={handleFitImage}>
-                    Reset view
+                    {t('Reset view')}
                   </button>
                 )}
               </div>
@@ -804,12 +809,12 @@ export function GeneralAnatomyU01SpotterLab({
             </div>
 
             <div className="eyebrow">
-              Spotter Pin {currentZoomList.id}
+              {t('Spotter Pin')} {currentZoomList.id}
               {topic === 't3a' ? ` · ${currentZoomList.title}` : ''}
             </div>
             <h3 style={{ margin: '6px 0 10px', fontSize: '19px' }}>
-              {topic === 't1' && 'Identify the highlighted feature'}
-              {topic === 't2' && 'Identify the highlighted concept'}
+              {topic === 't1' && t('Identify the highlighted feature')}
+              {topic === 't2' && t('Identify the highlighted concept')}
               {topic === 't3a' && currentZoomList.title}
             </h3>
 
@@ -822,8 +827,8 @@ export function GeneralAnatomyU01SpotterLab({
               onClick={handleRevealToggle}
             >
               {(topic === 't1' ? t1Revealed : topic === 't2' ? t2Revealed : t3aRevealed)
-                ? 'Hide Answer'
-                : 'Reveal Answer'}
+                ? t('Hide Answer')
+                : t('Reveal Answer')}
             </button>
 
             {(topic === 't1' ? t1Revealed : topic === 't2' ? t2Revealed : t3aRevealed) && (
@@ -835,26 +840,26 @@ export function GeneralAnatomyU01SpotterLab({
 
             {topic === 't1' && activeT1.hint && (
               <div className="u01-concept-note">
-                <strong>Remember</strong>
+                <strong>{t('Remember')}</strong>
                 <p>{activeT1.hint}</p>
               </div>
             )}
             {topic === 't2' && (
               <div className="u01-concept-note">
-                <strong>Remember</strong>
-                <p>Movement happens within a plane and rotates around a perpendicular axis.</p>
+                <strong>{t('Remember')}</strong>
+                <p>{t('Movement happens within a plane and rotates around a perpendicular axis.')}</p>
               </div>
             )}
             {topic === 't3a' && (
               <div className="u01-concept-note">
-                <strong>High-yield neuraxis rule</strong>
-                <p>Directional terminology bends at the cephalic flexure (subject faces screen right):</p>
+                <strong>{t('High-yield neuraxis rule')}</strong>
+                <p>{t('Directional terminology bends at the cephalic flexure (subject faces screen right):')}</p>
                 <ul>
                   <li>
-                    <strong>Forebrain:</strong> rostral → front; caudal → back; dorsal → superior; ventral → inferior.
+                    <strong>{t('Forebrain:')}</strong> {t('rostral → front; caudal → back; dorsal → superior; ventral → inferior.')}
                   </li>
                   <li>
-                    <strong>Brainstem:</strong> rostral → superior; caudal → inferior; dorsal → posterior; ventral → anterior.
+                    <strong>{t('Brainstem:')}</strong> {t('rostral → superior; caudal → inferior; dorsal → posterior; ventral → anterior.')}
                   </li>
                 </ul>
               </div>
@@ -874,7 +879,7 @@ export function GeneralAnatomyU01SpotterLab({
                   }
                 }}
               >
-                ← Previous
+                ← {t('Previous')}
               </button>
               <button
                 type="button"
@@ -889,7 +894,7 @@ export function GeneralAnatomyU01SpotterLab({
                   }
                 }}
               >
-                Next →
+                {t('Next')} →
               </button>
             </div>
           </aside>

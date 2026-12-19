@@ -6,6 +6,7 @@ import {
   type Question,
 } from './practice';
 import { FlashcardView, QuestionView } from './PracticeCards';
+import { useLanguage, useTranslatedObject } from '../i18n/translationContext';
 
 type SavedPracticeBrowserProps =
   | {
@@ -29,7 +30,9 @@ type SavedPracticeBrowserProps =
  * with subject & topic filter pills and grouped sections.
  */
 export function SavedPracticeBrowser(props: SavedPracticeBrowserProps) {
-  const groups = groupPracticeBySubjectAndTopic<Metadata>(props.items);
+  const { t } = useLanguage();
+  const translatedItems = useTranslatedObject(props.items as Metadata[]);
+  const groups = groupPracticeBySubjectAndTopic<Metadata>(translatedItems);
 
   const [selectedSubject, setSelectedSubject] = useState<string>(() => {
     const candidate = props.initialSubject?.trim();
@@ -92,7 +95,7 @@ export function SavedPracticeBrowser(props: SavedPracticeBrowserProps) {
     <div className="saved-practice-browser">
       {/* Subject Tabs */}
       <div className="saved-filter-section">
-        <span className="saved-filter-label">Subject</span>
+        <span className="saved-filter-label">{t('Subject')}</span>
         <div className="saved-filter-pills" role="tablist" aria-label="Filter saved items by subject">
           <button
             type="button"
@@ -104,7 +107,7 @@ export function SavedPracticeBrowser(props: SavedPracticeBrowserProps) {
               setSelectedTopic('All');
             }}
           >
-            All Subjects ({props.items.length})
+            {t('All Subjects')} ({props.items.length})
           </button>
           {groups.map(group => (
             <button
@@ -126,7 +129,7 @@ export function SavedPracticeBrowser(props: SavedPracticeBrowserProps) {
 
       {/* Topic Pills */}
       <div className="saved-filter-section">
-        <span className="saved-filter-label">Topic</span>
+        <span className="saved-filter-label">{t('Topic')}</span>
         <div className="saved-filter-pills" role="tablist" aria-label="Filter saved items by topic">
           <button
             type="button"
@@ -135,7 +138,7 @@ export function SavedPracticeBrowser(props: SavedPracticeBrowserProps) {
             className={`saved-filter-pill ${selectedTopic === 'All' ? 'active' : ''}`}
             onClick={() => setSelectedTopic('All')}
           >
-            All Topics ({activeSubjectGroup ? activeSubjectGroup.total : props.items.length})
+            {t('All Topics')} ({activeSubjectGroup ? activeSubjectGroup.total : props.items.length})
           </button>
           {activeSubjectGroup
             ? activeSubjectGroup.topics.map(t => (
@@ -180,7 +183,7 @@ export function SavedPracticeBrowser(props: SavedPracticeBrowserProps) {
           <section key={group.subject} className="saved-subject-section" aria-label={`${group.subject} saved items`}>
             <header className="saved-subject-header">
               <div>
-                <span className="eyebrow">SUBJECT</span>
+                <span className="eyebrow">{t('SUBJECT')}</span>
                 <h3>{group.subject}</h3>
               </div>
               <span className="results-count">

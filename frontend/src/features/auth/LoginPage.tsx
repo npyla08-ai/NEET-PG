@@ -1,4 +1,6 @@
 import React, { useState, type CSSProperties } from 'react';
+import './welcome-card.js';
+import { navigate } from '../../lib/routes';
 import { assetUrl } from '../../lib/assets';
 import {
   enterAsGuest,
@@ -9,6 +11,11 @@ import {
 } from './authStorage';
 
 import type { ThemeMode } from '../../lib/storage';
+
+interface ChallengeProps extends React.HTMLAttributes<HTMLElement> {
+  'image-src': string;
+  onexploreanatomy: (event: Event) => void;
+}
 
 interface LoginPageProps {
   onAuthenticated: (session: AuthSession) => void;
@@ -75,6 +82,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   }
 
   return (
+    <>
     <div className="login-viewport">
       {/* Moving animated medical illustration background layers */}
       <div
@@ -284,5 +292,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({
         </p>
       </main>
     </div>
+    <footer>
+      {React.createElement<ChallengeProps>('pg-team-welcome', {
+        'image-src': assetUrl('medical-assets/wrist-spotter.png'),
+        onexploreanatomy(event: Event) {
+          event.preventDefault();
+          handleGuest();
+          navigate('/anatomy');
+        },
+      })}
+    </footer>
+    </>
   );
 };

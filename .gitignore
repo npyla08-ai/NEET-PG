@@ -62,5 +62,6 @@ frontend/*.tsbuildinfo
 **/auth.sqlite3
 **/progress.sqlite3
 **/audio_library.sqlite3
+**/translations.sqlite3
 PG_Notebook_Current/backend/media/
 backend/media/

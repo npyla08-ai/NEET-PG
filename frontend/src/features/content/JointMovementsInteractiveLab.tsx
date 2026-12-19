@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { assetUrl } from '../../lib/assets';
 import frameAnchorsData from './jointMovementsAnchors.json';
+import { useLanguage, useTranslatedObject } from '../i18n/translationContext';
 
 type MovementLessonId = 'elbow' | 'knee' | 'abduction' | 'rotation' | 'circumduction' | 'elevation';
 
@@ -259,10 +260,14 @@ export function JointMovementsInteractiveLab() {
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const { t } = useLanguage();
+  const translatedLessons = useTranslatedObject(MOVEMENT_LESSONS);
+  const translatedTracks = useTranslatedObject(FOLLOW_TRACKS);
 
-  const lesson = MOVEMENT_LESSONS[activeIndex];
-  const tracks = FOLLOW_TRACKS[lesson.id];
-  const anchors = FRAME_ANCHORS[lesson.id];
+  const lesson = translatedLessons[activeIndex];
+  const rawLesson = MOVEMENT_LESSONS[activeIndex];
+  const tracks = translatedTracks[rawLesson.id];
+  const anchors = FRAME_ANCHORS[rawLesson.id];
 
   // Keep callouts off while zoomed so labels never point to shifted screen positions.
   const effectiveLabelsOn = labelsOn && scale <= 1.01;
@@ -378,11 +383,11 @@ export function JointMovementsInteractiveLab() {
       <div className="sp-lab-header">
         <div>
           <span className="callout-eyebrow" style={{ color: 'var(--accent)' }}>
-            INTERACTIVE MOVEMENT LAB · 6 REAL-VIDEO ANIMATIONS
+            {t('INTERACTIVE MOVEMENT LAB · 6 REAL-VIDEO ANIMATIONS')}
           </span>
-          <h3>Angular &amp; Rotational Movements at Synovial Joints</h3>
+          <h3>{t('Angular & Rotational Movements at Synovial Joints')}</h3>
           <p className="muted">
-            Select any of the six joint movements below. Animations open at normal 1.0× view; use Manual zoom or Focus whenever you want to zoom in.
+            {t('Select any of the six joint movements below. Animations open at normal 1.0× view; use Manual zoom or Focus whenever you want to zoom in.')}
           </p>
         </div>
         <span className={`jm-status-chip ${lesson.status === 'usable' ? '' : 'warn'}`}>
@@ -392,7 +397,7 @@ export function JointMovementsInteractiveLab() {
 
       {/* 6-Lesson Selector Bar */}
       <div className="jm-lesson-strip" role="tablist" aria-label="Movement lessons">
-        {MOVEMENT_LESSONS.map((item, idx) => (
+        {translatedLessons.map((item, idx) => (
           <button
             key={item.id}
             type="button"
@@ -457,8 +462,8 @@ export function JointMovementsInteractiveLab() {
                     ? Math.max(0, Math.min(frameList.length - 1, Math.round(currentTime * anchors.fps)))
                     : 0;
                   const point = frameList?.[k];
-                  const boxWidth = Math.min(103, Math.max(58, track.label.length * 3.7 + 14));
-                  const labelX = track.side === 'left' ? 8 : 470 - boxWidth;
+                  const boxWidth = Math.min(185, Math.max(58, track.label.length * 4.1 + 14));
+                  const labelX = track.side === 'left' ? 8 : Math.max(8, 470 - boxWidth);
                   const labelY = track.ly;
                   const textEndX = track.side === 'left' ? labelX + boxWidth : labelX;
                   const textEndY = labelY + 7.5;
@@ -567,8 +572,8 @@ export function JointMovementsInteractiveLab() {
 
           <div className="sp-stage-note">
             {videoError
-              ? 'Video clip could not be loaded. Check media/joint_movements assets.'
-              : 'Side label names stay fixed; dotted connectors and focus dots appear at the start and end frames (1.0× view). Zooming above 1.0× hides labels so overlays never misalign.'}
+              ? t('Video clip could not be loaded. Check media/joint_movements assets.')
+              : t('Side label names stay fixed; dotted connectors and focus dots appear at the start and end frames (1.0× view). Zooming above 1.0× hides labels so overlays never misalign.')}
           </div>
         </div>
 
@@ -579,12 +584,12 @@ export function JointMovementsInteractiveLab() {
           </div>
 
           <div className="jm-side-block">
-            <h4>Learning objective</h4>
+            <h4>{t('Learning objective')}</h4>
             <p>{lesson.objective}</p>
           </div>
 
           <div className="jm-side-block">
-            <h4>Relevant muscles</h4>
+            <h4>{t('Relevant muscles')}</h4>
             <div className="jm-muscles-list">
               {lesson.muscles.map((m) => (
                 <div key={m.name} className="jm-muscle-item">
@@ -596,13 +601,13 @@ export function JointMovementsInteractiveLab() {
           </div>
 
           <div className="jm-caveat">
-            <strong>Visual-review note:</strong> {lesson.caveat}
+            <strong>{t('Visual-review note')}:</strong> {lesson.caveat}
           </div>
         </aside>
       </div>
 
       <div className="sp-quiz-box">
-        <h4>Quick self-check · {lesson.title}</h4>
+        <h4>{t('Quick self-check')} · {lesson.title}</h4>
         <div className="sp-quiz-q" style={{ borderTop: 0, marginTop: '6px', paddingTop: 0 }}>
           <b>{lesson.quiz}</b>
           <div className="sp-quiz-choices">

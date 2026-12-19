@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { assetUrl } from '../../lib/assets';
+import { useLanguage, useTranslatedObject } from '../i18n/translationContext';
 
 type RegionKey = 'forebrain' | 'brainstem' | 'both';
 type DirectionKey = 'rostral' | 'caudal' | 'dorsal' | 'ventral';
@@ -154,6 +155,12 @@ export function NeuraxisInteractiveLab() {
     }
   }
 
+  const { t } = useLanguage();
+  const translatedRegionData = useTranslatedObject(REGION_DATA);
+  const translatedRegionButtons = useTranslatedObject(REGION_BUTTONS);
+  const translatedDirectionButtons = useTranslatedObject(DIRECTION_BUTTONS);
+  const translatedQuiz = useTranslatedObject(QUIZ_QUESTIONS);
+
   const originX = region === 'forebrain' ? 52 : region === 'brainstem' ? 46 : 49;
   const originY = region === 'forebrain' ? 20 : region === 'brainstem' ? 48 : 34;
 
@@ -168,48 +175,47 @@ export function NeuraxisInteractiveLab() {
 
   const regionHeading =
     region === 'both'
-      ? 'Comparing forebrain and brainstem'
+      ? t('Comparing forebrain and brainstem')
       : region === 'forebrain'
-        ? 'Forebrain directions'
-        : 'Brainstem / spinal cord directions';
+        ? t('Forebrain directions')
+        : t('Brainstem / spinal cord directions');
 
   const explanationText =
     direction === 'all'
       ? region === 'both'
-        ? 'Notice the ~90° change in orientation across the bent neuraxis at the cephalic flexure. Arrows reflect directional conventions rather than a measured vector.'
+        ? t('Notice the ~90° change in orientation across the bent neuraxis at the cephalic flexure. Arrows reflect directional conventions rather than a measured vector.')
         : region === 'forebrain'
-          ? 'Toward the face = rostral; toward the posterior cerebrum = caudal; upward = dorsal; downward = ventral.'
-          : 'Toward the midbrain = rostral; toward the spinal cord = caudal; toward the back = dorsal; toward the face = ventral.'
+          ? t('Toward the face = rostral; toward the posterior cerebrum = caudal; upward = dorsal; downward = ventral.')
+          : t('Toward the midbrain = rostral; toward the spinal cord = caudal; toward the back = dorsal; toward the face = ventral.')
       : region === 'both'
-        ? `Forebrain: ${REGION_DATA.forebrain[direction].desc}. Brainstem: ${REGION_DATA.brainstem[direction].desc}.`
-        : `${direction.toUpperCase()}: ${REGION_DATA[region][direction].desc}.`;
+        ? `${t('Forebrain')}: ${translatedRegionData.forebrain[direction].desc}. ${t('Brainstem')}: ${translatedRegionData.brainstem[direction].desc}.`
+        : `${t(direction.toUpperCase())}: ${translatedRegionData[region][direction].desc}.`;
 
-  const currentQuestion = QUIZ_QUESTIONS[questionIndex];
+  const currentQuestion = translatedQuiz[questionIndex];
 
   return (
     <section className="sp-lab-card" aria-label="Neuraxis & Directional Terms Interactive Video Lab">
       <div className="sp-lab-header">
         <div>
           <span className="callout-eyebrow" style={{ color: 'var(--accent)' }}>
-            INTERACTIVE VIDEO LAB · NEURAXIS &amp; CEPHALIC FLEXURE
+            {t('INTERACTIVE VIDEO LAB · NEURAXIS & CEPHALIC FLEXURE')}
           </span>
-          <h3>Neuraxis: Rostral · Caudal · Dorsal · Ventral</h3>
+          <h3>{t('Neuraxis: Rostral · Caudal · Dorsal · Ventral')}</h3>
           <p className="muted">
-            Compare directional conventions above and below the cephalic flexure as the human
-            forebrain bends roughly 90° relative to the brainstem and spinal cord.
+            {t('Compare directional conventions above and below the cephalic flexure as the human forebrain bends roughly 90° relative to the brainstem and spinal cord.')}
           </p>
         </div>
         <div className="nx-pills">
-          <span className="badge-soft">Forebrain vs Brainstem</span>
-          <span className="badge-soft">Interactive Overlays</span>
+          <span className="badge-soft">{t('Forebrain vs Brainstem')}</span>
+          <span className="badge-soft">{t('Interactive Overlays')}</span>
         </div>
       </div>
 
       <div className="sp-lab-layout">
         <div className="sp-lab-stage-panel">
           <div className="sp-lab-panel-head">
-            <b>Neuraxis Cutaway Video Stage</b>
-            <small>Face points screen right · Play or select region</small>
+            <b>{t('Neuraxis Cutaway Video Stage')}</b>
+            <small>{t('Face points screen right · Play or select region')}</small>
           </div>
 
           <div className="sp-vid">
@@ -296,7 +302,7 @@ export function NeuraxisInteractiveLab() {
                             dominantBaseline="middle"
                             className="nx-svg-label"
                           >
-                            {labelText}
+                            {t(labelText)}
                           </text>
                         </g>
                       );
@@ -305,14 +311,14 @@ export function NeuraxisInteractiveLab() {
               </svg>
             </div>
             <div className="sp-video-badge">
-              {showArrows ? 'Cutaway overlays active' : 'Play to 0:02 or click a region'}
+              {showArrows ? t('Cutaway overlays active') : t('Play to 0:02 or click a region')}
             </div>
           </div>
 
           <div className="sp-tools">
             <div className="sp-actions">
               <button type="button" className="sp-smallbtn primary" onClick={togglePlay}>
-                {isPlaying ? '⏸ Pause' : '▶ Play'}
+                {isPlaying ? `⏸ ${t('Pause')}` : `▶ ${t('Play')}`}
               </button>
               <button type="button" className="sp-smallbtn" onClick={handleRestart}>
                 ↺ Restart
@@ -323,13 +329,13 @@ export function NeuraxisInteractiveLab() {
                 aria-pressed={isMuted}
                 onClick={toggleMute}
               >
-                {isMuted ? 'Muted' : 'Sound on'}
+                {isMuted ? t('Muted') : t('Sound on')}
               </button>
               <button type="button" className="sp-smallbtn" onClick={handleReset}>
-                Reset view
+                {t('Reset view')}
               </button>
               <label className="sp-speed-label">
-                Speed
+                {t('Speed')}
                 <select
                   aria-label="Playback speed"
                   value={speed}
@@ -347,7 +353,7 @@ export function NeuraxisInteractiveLab() {
             </div>
 
             <div className="sp-zoom-row">
-              <label htmlFor="nx-zoom">Magnify</label>
+              <label htmlFor="nx-zoom">{t('Magnify')}</label>
               <input
                 id="nx-zoom"
                 type="range"
@@ -373,19 +379,18 @@ export function NeuraxisInteractiveLab() {
           </div>
 
           <div className="sp-stage-note">
-            Arrows appear once the anatomical cutaway is visible (≥ 1.7s). Labels indicate conceptual
-            neuraxis conventions rather than measured 3D vectors.
+            {t('Arrows appear once the anatomical cutaway is visible (≥ 1.7s). Labels indicate conceptual neuraxis conventions rather than measured 3D vectors.')}
           </div>
         </div>
 
         <aside className="sp-lab-side">
-          <h4>1 · Choose a region</h4>
+          <h4>1 · {t('Choose a region')}</h4>
           <p className="muted" style={{ fontSize: 12.5, margin: '4px 0 10px' }}>
-            Focus above or below the cephalic flexure, or compare both simultaneously.
+            {t('Focus above or below the cephalic flexure, or compare both simultaneously.')}
           </p>
 
           <div className="nx-btn-row">
-            {REGION_BUTTONS.map((btn) => (
+            {translatedRegionButtons.map((btn) => (
               <button
                 key={btn.key}
                 type="button"
@@ -398,9 +403,9 @@ export function NeuraxisInteractiveLab() {
             ))}
           </div>
 
-          <h4 style={{ marginTop: 14 }}>2 · Choose a direction</h4>
+          <h4 style={{ marginTop: 14 }}>2 · {t('Choose a direction')}</h4>
           <div className="nx-btn-row" style={{ marginTop: 8 }}>
-            {DIRECTION_BUTTONS.map((btn) => (
+            {translatedDirectionButtons.map((btn) => (
               <button
                 key={btn.key}
                 type="button"
@@ -416,47 +421,46 @@ export function NeuraxisInteractiveLab() {
           <div className="sp-explain" aria-live="polite">
             <strong>
               {regionHeading}
-              {direction === 'all' ? '' : ` · ${direction}`}
+              {direction === 'all' ? '' : ` · ${t(direction)}`}
             </strong>
             <p>{explanationText}</p>
           </div>
 
           <div className="nx-recap-grid">
             <div className="nx-fact-card">
-              <strong>Forebrain</strong>
-              <span>Rostral → face; caudal → back; dorsal → top; ventral → bottom.</span>
+              <strong>{t('Forebrain')}</strong>
+              <span>{t('Rostral → face; caudal → back; dorsal → top; ventral → bottom.')}</span>
             </div>
             <div className="nx-fact-card">
-              <strong>Brainstem &amp; cord</strong>
-              <span>Rostral → toward brain; caudal → toward cord; dorsal → back; ventral → front.</span>
+              <strong>{t('Brainstem & cord')}</strong>
+              <span>{t('Rostral → toward brain; caudal → toward cord; dorsal → back; ventral → front.')}</span>
             </div>
           </div>
 
           <p className="sp-tip">
-            <strong>Note:</strong> In this side-profile video the face points toward screen right;
-            screen left/right are not patient left/right.
+            <strong>{t('Note:')}</strong> {t('In this side-profile video the face points toward screen right; screen left/right are not patient left/right.')}
           </p>
         </aside>
       </div>
 
       <div className="sp-quiz-box">
         <div className="nx-quiz-head">
-          <h4>3 · Quick concept check</h4>
+          <h4>3 · {t('Quick concept check')}</h4>
           <button
             type="button"
             className="btn secondary"
             onClick={() => {
               setSelectedChoice(null);
-              setQuestionIndex((prev) => (prev + 1) % QUIZ_QUESTIONS.length);
+              setQuestionIndex((prev) => (prev + 1) % translatedQuiz.length);
             }}
           >
-            Next question →
+            {t('Next question')} →
           </button>
         </div>
 
         <div className="sp-quiz-q">
           <b>
-            {questionIndex + 1}/{QUIZ_QUESTIONS.length}. {currentQuestion.q}
+            {questionIndex + 1}/{translatedQuiz.length}. {currentQuestion.q}
           </b>
           <div className="sp-quiz-choices">
             {currentQuestion.a.map((choice, idx) => {
@@ -468,7 +472,7 @@ export function NeuraxisInteractiveLab() {
               }
               return (
                 <button
-                  key={choice}
+                  key={`${questionIndex}-${idx}`}
                   type="button"
                   className={cls}
                   onClick={() => setSelectedChoice(idx)}
@@ -480,10 +484,10 @@ export function NeuraxisInteractiveLab() {
           </div>
           <div className="sp-quiz-feedback" aria-live="polite">
             {selectedChoice === null
-              ? 'Select an option above to check your understanding.'
+              ? t('Select an option above to check your understanding.')
               : selectedChoice === currentQuestion.key
-                ? `✓ Correct. ${currentQuestion.why}`
-                : `✗ Review convention: ${currentQuestion.why}`}
+                ? `✓ ${t('Correct.')} ${currentQuestion.why}`
+                : `✗ ${t('Review convention:')} ${currentQuestion.why}`}
           </div>
         </div>
       </div>

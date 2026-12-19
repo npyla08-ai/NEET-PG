@@ -14,6 +14,7 @@ import { ProgressPage } from './pages/ProgressPage';
 import { LoginPage } from './features/auth/LoginPage';
 import { AUTH_SESSION_KEY, readAuthSession, signOutAuth, type AuthSession } from './features/auth/authStorage';
 import { getActiveStudentKey } from './features/progress/progressStorage';
+import { APP_LANGUAGES, useLanguage, useTranslatedObject } from './features/i18n/translationContext';
 import { unitsById } from './lib/catalog';
 import { useCatalog } from './hooks/useCatalog';
 import { consumeResetRootFlag, navigate, readRoute } from './lib/routes';
@@ -37,6 +38,8 @@ export default function App() {
   const [route, setRoute] = useState(readRoute);
   const [historyStack, setHistoryStack] = useState<string[]>(() => [currentHash()]);
   const { catalog, source, loading, error, retry } = useCatalog();
+  const translatedCatalog = useTranslatedObject(catalog);
+  const { language, translating, translationError, clearTranslationError, t } = useLanguage();
   const [theme, setTheme] = useState<ThemeMode>(readTheme);
   const [menuOpen, setMenuOpen] = useState(false);
   const [authSession, setAuthSession] = useState<AuthSession>(readAuthSession);
@@ -240,6 +243,20 @@ export default function App() {
       onOpenLogin={handleOpenLogin}
     />
     <div className="workspace">
+      {language !== 'en' && (translating || translationError) && (
+        <div className={`lang-banner ${translationError ? 'error' : ''}`} role="status">
+          <span>
+            {translationError
+              ? `Translation paused: ${translationError}`
+              : `🌐 Translating content to ${APP_LANGUAGES.find((l) => l.code === language)?.nativeName ?? language} (keeping medical terms in brackets)…`}
+          </span>
+          {translationError && (
+            <button type="button" className="secondary-action" onClick={clearTranslationError}>
+              Retry
+            </button>
+          )}
+        </div>
+      )}
       <SideNavigation
         page={route.page}
         savedCount={visibleBookmarks.length}
@@ -248,15 +265,15 @@ export default function App() {
         onOpen={() => setMenuOpen(true)}
         onCollapse={collapseMenu}
       />
-      {route.page === 'library' && <ContentLibraryPage key={activeUserKey ?? 'guest'} onBack={goBack} catalog={catalog} authSession={authSession} />}
+      {route.page === 'library' && <ContentLibraryPage key={activeUserKey ?? 'guest'} onBack={goBack} catalog={translatedCatalog} authSession={authSession} />}
       {route.page === 'dashboard' && <DashboardPage key={activeUserKey ?? 'guest'} savedCount={visibleBookmarks.length} recentCount={visibleRecent.length} isGuest={isGuest} onOpenLogin={handleOpenLogin} />}
       {route.page === 'year' && <YearWorkspacePage key={`${activeUserKey ?? 'guest'}:${route.yearId ?? '1'}`} yearId={route.yearId} savedCount={visibleBookmarks.length} recentCount={visibleRecent.length} isGuest={isGuest} onOpenLogin={handleOpenLogin} onRequireAuth={setGuestAuthPrompt} onBack={goBack} />}
       {(route.page === 'mcqs' || route.page === 'flashcards') && <PracticePage key={`${activeUserKey ?? 'guest'}:${route.page}:${route.unitId ?? route.subject ?? 'general'}`} kind={route.page} unitId={route.unitId} initialSubject={route.subject} onBack={goBack} isGuest={isGuest} onOpenLogin={handleOpenLogin} />}
-      {route.page === 'learning' && <LearningPage key={`${activeUserKey ?? 'guest'}:${route.unitId ?? 'none'}`} unitId={route.unitId} onBack={goBack} authSession={authSession} catalog={catalog} onCatalogRefresh={retry} onOpenLogin={handleOpenLogin} onRequireAuth={setGuestAuthPrompt} />}
-      {route.page === 'anatomy' && <AnatomyPage key={activeUserKey ?? 'guest'} catalog={catalog} source={source} loading={loading} error={error} retry={retry} unitId={route.unitId} bookmarks={visibleBookmarks} toggle={toggleBookmark} open={openUnit} onBack={goBack} />}
+      {route.page === 'learning' && <LearningPage key={`${activeUserKey ?? 'guest'}:${route.unitId ?? 'none'}`} unitId={route.unitId} onBack={goBack} authSession={authSession} catalog={translatedCatalog} onCatalogRefresh={retry} onOpenLogin={handleOpenLogin} onRequireAuth={setGuestAuthPrompt} />}
+      {route.page === 'anatomy' && <AnatomyPage key={activeUserKey ?? 'guest'} catalog={translatedCatalog} source={source} loading={loading} error={error} retry={retry} unitId={route.unitId} bookmarks={visibleBookmarks} toggle={toggleBookmark} open={openUnit} onBack={goBack} />}
       {route.page === 'progress' && <ProgressPage key={activeUserKey ?? 'guest'} onBack={goBack} isGuest={isGuest} onOpenLogin={handleOpenLogin} />}
-      {route.page === 'saved' && <SavedPage key={activeUserKey ?? 'guest'} bookmarks={visibleBookmarks} toggle={toggleBookmark} open={openUnit} onBack={goBack} catalog={catalog} isGuest={isGuest} onOpenLogin={handleOpenLogin} />}
-      {route.page === 'recent' && <RecentPage key={activeUserKey ?? 'guest'} recent={visibleRecent} bookmarks={visibleBookmarks} toggle={toggleBookmark} open={openUnit} onBack={goBack} catalog={catalog} />}
+      {route.page === 'saved' && <SavedPage key={activeUserKey ?? 'guest'} bookmarks={visibleBookmarks} toggle={toggleBookmark} open={openUnit} onBack={goBack} catalog={translatedCatalog} isGuest={isGuest} onOpenLogin={handleOpenLogin} />}
+      {route.page === 'recent' && <RecentPage key={activeUserKey ?? 'guest'} recent={visibleRecent} bookmarks={visibleBookmarks} toggle={toggleBookmark} open={openUnit} onBack={goBack} catalog={translatedCatalog} />}
       {route.page === 'settings' && <SettingsPage key={activeUserKey ?? 'guest'} theme={theme} setTheme={setTheme} onBack={goBack} authSession={authSession} onOpenLogin={handleOpenLogin} onSignOut={handleSignOut} onSessionUpdated={setAuthSession} />}
     </div>
     <GuestAuthModal
@@ -268,6 +285,6 @@ export default function App() {
       }}
       onClose={() => setGuestAuthPrompt(null)}
     />
-    <footer className="site-footer"><span>PG Notebook · Phase 3 Anatomy drafts · Medical lessons are not yet published.</span><button type="button" className="back-to-top-button no-print" onClick={scrollToTop} aria-label="Back to top of page">↑ Back to top</button></footer>
+    <footer className="site-footer"><span aria-hidden="true" /><button type="button" className="back-to-top-button no-print" onClick={scrollToTop} aria-label="Back to top of page">↑ {t('Back to top')}</button></footer>
   </div>;
 }

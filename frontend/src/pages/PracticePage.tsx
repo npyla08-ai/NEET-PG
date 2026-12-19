@@ -25,6 +25,7 @@ import { GuestLockCard } from '../components/GuestLockNotice';
 import { getActiveStudentKey, recordQuestionAttempt, upsertQuizAttempt } from '../features/progress/progressStorage';
 import { readAuthSession } from '../features/auth/authStorage';
 import { fetchUserState, saveUserStateRemote } from '../lib/storage';
+import { useLanguage, useTranslatedObject } from '../features/i18n/translationContext';
 
 type BankStats = { total: number; clinical: number; theoretical: number; difficulty?: string };
 type PendingGenerationPrompt = {
@@ -92,6 +93,9 @@ export function PracticePage({
   const [practiceSource, setPracticeSource] = useState<'bank' | 'gemini' | 'hybrid' | null>(null);
   const [generationMeta, setGenerationMeta] = useState<{ generatedCount?: number; bankCount?: number } | null>(null);
   const controller = useRef<AbortController | null>(null);
+  const { t } = useLanguage();
+  const translatedQuestions = useTranslatedObject(questions);
+  const translatedCards = useTranslatedObject(cards);
 
   useEffect(() => {
     if (isGuest) return;
@@ -297,9 +301,10 @@ export function PracticePage({
 
   function toggleWishlist(card: Flashcard) {
     if (isGuest) return;
+    const canonical = cards.find(c => c.id === card.id) ?? wishlist.find(c => c.id === card.id) ?? card;
     const previous = readWishlist(activeUserKey);
-    const removing = previous.some(saved => saved.id === card.id);
-    const next = removing ? previous.filter(saved => saved.id !== card.id) : [card, ...previous];
+    const removing = previous.some(saved => saved.id === canonical.id);
+    const next = removing ? previous.filter(saved => saved.id !== canonical.id) : [canonical, ...previous];
     if (saveWishlist(next, activeUserKey)) {
       setWishlist(next);
       setSaveMessage(removing ? 'Removed from wishlist.' : 'Saved to your personal wishlist.');
@@ -310,9 +315,10 @@ export function PracticePage({
 
   function toggleMcqWishlist(question: Question) {
     if (isGuest) return;
+    const canonical = questions.find(item => item.id === question.id) ?? mcqWishlist.find(item => item.id === question.id) ?? question;
     const previous = readMcqWishlist(activeUserKey);
-    const removing = previous.some(saved => saved.id === question.id);
-    const next = removing ? previous.filter(saved => saved.id !== question.id) : [question, ...previous];
+    const removing = previous.some(saved => saved.id === canonical.id);
+    const next = removing ? previous.filter(saved => saved.id !== canonical.id) : [canonical, ...previous];
     if (saveMcqWishlist(next, activeUserKey)) {
       setMcqWishlist(next);
       setSaveMessage(removing ? 'Removed from Saved MCQs.' : 'Saved MCQ for future practice.');
@@ -367,14 +373,14 @@ export function PracticePage({
   }
 
   return <main className="main-content practice-page" id="main">
-    {unit ? <button className="text-button" onClick={() => navigate(`/${hasLesson ? 'study' : 'anatomy'}/${encodeURIComponent(unit.id)}`)}>{hasLesson ? 'Back to lesson' : 'Back to topic'}</button> : (onBack && <BackButton onBack={onBack} />)}
-    <div className="eyebrow">PERSONAL PRACTICE · TOPIC QUESTION BANK & AI</div>
-    <h1>{mcqs ? 'MCQs' : 'Flashcards'}</h1>
-    <p className="lead">{mcqs ? 'Build a focused question set, then save tricky or missed MCQs to practice again later.' : 'Turn a topic into active recall, then keep useful cards in your wishlist.'}</p>
-    <div className="notice">AI-generated practice may contain errors and has not been medically reviewed. Check explanations against trusted textbooks. Questions are saved to the topic bank and served jumbled to minimize repetitive generation costs.</div>
+    {unit ? <button className="text-button" onClick={() => navigate(`/${hasLesson ? 'study' : 'anatomy'}/${encodeURIComponent(unit.id)}`)}>{hasLesson ? t('Back to lesson') : t('Back to topic')}</button> : (onBack && <BackButton onBack={onBack} />)}
+    <div className="eyebrow">{t('PERSONAL PRACTICE · TOPIC QUESTION BANK & AI')}</div>
+    <h1>{mcqs ? t('MCQs') : t('Flashcards')}</h1>
+    <p className="lead">{mcqs ? t('Build a focused question set, then save tricky or missed MCQs to practice again later.') : t('Turn a topic into active recall, then keep useful cards in your wishlist.')}</p>
+    <div className="notice">{t('AI-generated practice may contain errors and has not been medically reviewed. Check explanations against trusted textbooks. Questions are saved to the topic bank and served jumbled to minimize repetitive generation costs.')}</div>
     <nav className="practice-actions" aria-label={mcqs ? 'MCQ views' : 'Flashcard views'}>
       <button aria-pressed={view === 'generate'} onClick={() => setView('generate')}>
-        {mcqs ? 'Practice MCQs' : 'Practice flashcards'}
+        {mcqs ? t('Practice MCQs') : t('Practice flashcards')}
       </button>
       <button
         aria-pressed={view === 'wishlist'}
@@ -384,31 +390,31 @@ export function PracticePage({
           setView('wishlist');
         }}
       >
-        {mcqs ? `Saved MCQs (${mcqWishlist.length})` : `My wishlist (${wishlist.length})`}
+        {mcqs ? `${t('Saved MCQs')} (${mcqWishlist.length})` : `${t('My wishlist')} (${wishlist.length})`}
       </button>
     </nav>
     {view === 'generate' && <>
-      <p className="practice-meta" role="status">{status}</p>
+      <p className="practice-meta" role="status">{t(status)}</p>
 
       {bankStats && bankStats.total > 0 ? (
         <div className="notice" style={{ background: 'var(--surface-soft)', borderLeft: '3px solid var(--accent)', margin: '14px 0', padding: '12px 16px' }}>
-          <strong>📚 Shared Question Bank ({difficulty}):</strong> {bankStats.total} {mcqs ? 'questions' : 'cards'} available for {module ? `"${module}"` : subject}
-          {mcqs && bankStats.clinical > 0 && bankStats.theoretical > 0 ? ` (${bankStats.clinical} clinical, ${bankStats.theoretical} theoretical)` : ''}.
+          <strong>📚 {t('Shared Question Bank')} ({t(difficulty)}):</strong> {bankStats.total} {t(mcqs ? 'questions' : 'cards')} {t('available for')} {t(module ? `"${module}"` : subject)}
+          {mcqs && bankStats.clinical > 0 && bankStats.theoretical > 0 ? ` (${bankStats.clinical} ${t('clinical')}, ${bankStats.theoretical} ${t('theoretical')})` : ''}.
           <div style={{ marginTop: '4px', fontSize: '13px', color: 'var(--muted)' }}>
-            Matching shared questions load straight from the database at zero AI cost. Difficulty levels are never mixed.
+            {t('Matching shared questions load straight from the database at zero AI cost. Difficulty levels are never mixed.')}
           </div>
         </div>
       ) : (
         <div className="notice" style={{ background: 'var(--surface-soft)', borderLeft: '3px solid var(--muted)', margin: '14px 0', padding: '12px 16px' }}>
-          <strong>📚 Shared Question Bank ({difficulty}):</strong> No {difficulty} {mcqs ? 'questions' : 'cards'} saved yet for {module ? `"${module}"` : subject}. You will be asked before calling Gemini AI to generate and share a new set.
+          <strong>📚 {t('Shared Question Bank')} ({t(difficulty)}):</strong> {t('No')} {t(difficulty)} {t(mcqs ? 'questions' : 'cards')} {t('saved yet for')} {t(module ? `"${module}"` : subject)}. {t('You will be asked before calling Gemini AI to generate and share a new set.')}
         </div>
       )}
 
       <form className="practice-form" onSubmit={e => generate(e)}>
-        <fieldset disabled={busy}><legend>Customize your {mcqs ? 'questions' : 'flashcards'}</legend>
+        <fieldset disabled={busy}><legend>{mcqs ? t('Customize your questions') : t('Customize your flashcards')}</legend>
           <div className="practice-fields">
             <label>
-              Subject
+              {t('Subject')}
               {!customSubject ? (
                 <select
                   value={subject}
@@ -416,10 +422,10 @@ export function PracticePage({
                 >
                   {NEET_PG_SUBJECTS.map(subj => (
                     <option key={subj} value={subj}>
-                      {subj}
+                      {t(subj)}
                     </option>
                   ))}
-                  <option value="__custom__">✏️ Other / Custom Subject…</option>
+                  <option value="__custom__">✏️ {t('Other / Custom Subject…')}</option>
                 </select>
               ) : (
                 <div style={{ display: 'flex', gap: '8px' }}>
@@ -428,7 +434,7 @@ export function PracticePage({
                     maxLength={100}
                     value={subject}
                     onChange={e => setSubject(e.target.value)}
-                    placeholder="Type subject name…"
+                    placeholder={t('Type subject name…')}
                     style={{ flex: 1 }}
                     autoFocus
                   />
@@ -438,40 +444,40 @@ export function PracticePage({
                     style={{ fontSize: '12px', padding: '6px 10px', whiteSpace: 'nowrap' }}
                     onClick={() => handleSubjectSelect('Anatomy')}
                   >
-                    Select from list
+                    {t('Select from list')}
                   </button>
                 </div>
               )}
             </label>
 
             <label>
-              Module or subtopic (optional)
+              {t('Module or subtopic (optional)')}
               {!customModule ? (
                 <select
                   value={module}
                   onChange={e => handleModuleSelect(e.target.value)}
                 >
-                  <option value="">-- All / General {subject} --</option>
+                  <option value="">-- {t('All / General')} {t(subject)} --</option>
                   {subject === 'Anatomy' ? (
                     ANATOMY_GROUPS.map(group => (
-                      <optgroup key={group.sectionId} label={group.sectionTitle}>
+                      <optgroup key={group.sectionId} label={t(group.sectionTitle)}>
                         {group.units.map(u => (
                           <option key={u.id} value={u.title}>
-                            {u.title}
+                            {t(u.title)}
                           </option>
                         ))}
                       </optgroup>
                     ))
                   ) : HIGH_YIELD_SUBJECT_MODULES[subject] ? (
-                    <optgroup label={`${subject} High-Yield Modules`}>
+                    <optgroup label={`${t(subject)} ${t('High-Yield Modules')}`}>
                       {HIGH_YIELD_SUBJECT_MODULES[subject].map(item => (
                         <option key={item} value={item}>
-                          {item}
+                          {t(item)}
                         </option>
                       ))}
                     </optgroup>
                   ) : null}
-                  <option value="__custom__">✏️ Type custom subtopic…</option>
+                  <option value="__custom__">✏️ {t('Type custom subtopic…')}</option>
                 </select>
               ) : (
                 <div style={{ display: 'flex', gap: '8px' }}>
@@ -479,7 +485,7 @@ export function PracticePage({
                     maxLength={150}
                     value={module}
                     onChange={e => setModule(e.target.value)}
-                    placeholder={`e.g. ${subject === 'Anatomy' ? 'Axilla or Brachial plexus' : 'Specific condition, drug, or organ'}…`}
+                    placeholder={subject === 'Anatomy' ? t('e.g. Axilla or Brachial plexus…') : t('e.g. Specific condition, drug, or organ…')}
                     style={{ flex: 1 }}
                     autoFocus
                   />
@@ -492,21 +498,21 @@ export function PracticePage({
                       setModule('');
                     }}
                   >
-                    Select from list
+                    {t('Select from list')}
                   </button>
                 </div>
               )}
             </label>
             <label>
-              Difficulty
+              {t('Difficulty')}
               <select value={difficulty} onChange={e => setDifficulty(e.target.value)}>
-                <option value="light">Light</option>
-                <option value="moderate">Moderate</option>
-                <option value="high">High</option>
+                <option value="light">{t('Light')}</option>
+                <option value="moderate">{t('Moderate')}</option>
+                <option value="high">{t('High')}</option>
               </select>
             </label>
             <label>
-              Number of {mcqs ? 'questions' : 'flashcards'}
+              {mcqs ? t('Number of questions') : t('Number of flashcards')}
               <input
                 type="number"
                 min={1}
@@ -539,11 +545,11 @@ export function PracticePage({
               </div>
             </label>
           </div>
-          {mcqs && <div className="question-mix"><h2>Question mix</h2><p>Questions are divided evenly between clinical and theoretical, with any extra question assigned to clinical. You can adjust each count.</p>
-            <div className="practice-fields">{(['clinical', 'theoretical'] as const).map(type => <label key={type}>{type === 'clinical' ? 'Clinical' : 'Theoretical'}<input type="number" min={0} max={count} required value={mix[type]} onChange={e => setMix({ ...mix, [type]: Number(e.target.value) })} /></label>)}</div>
-            <p role="status">Allocated: {total} / {count}{total !== count && ' — adjust the counts to match.'}</p>
-            <button type="button" onClick={() => setMix(automaticMix(count))}>Auto-divide questions</button>
-            <p>Image-based questions will be available when built-in medical images are ready.</p>
+          {mcqs && <div className="question-mix"><h2>{t('Question mix')}</h2><p>{t('Questions are divided evenly between clinical and theoretical, with any extra question assigned to clinical. You can adjust each count.')}</p>
+            <div className="practice-fields">{(['clinical', 'theoretical'] as const).map(type => <label key={type}>{type === 'clinical' ? t('Clinical') : t('Theoretical')}<input type="number" min={0} max={count} required value={mix[type]} onChange={e => setMix({ ...mix, [type]: Number(e.target.value) })} /></label>)}</div>
+            <p role="status">{t('Allocated')}: {total} / {count}{total !== count && ` — ${t('adjust the counts to match.')}`}</p>
+            <button type="button" onClick={() => setMix(automaticMix(count))}>{t('Auto-divide questions')}</button>
+            <p>{t('Image-based questions will be available when built-in medical images are ready.')}</p>
           </div>}
 
           {bankStats && bankStats.total > 0 && (
@@ -554,20 +560,20 @@ export function PracticePage({
                   checked={generateNew}
                   onChange={e => setGenerateNew(e.target.checked)}
                 />
-                <span>✨ Generate brand new questions with Gemini AI (appends to topic bank)</span>
+                <span>✨ {t('Generate brand new questions with Gemini AI (appends to topic bank)')}</span>
               </label>
               <div style={{ fontSize: '12px', color: 'var(--muted)', marginTop: '6px', paddingLeft: '24px', lineHeight: 1.5 }}>
                 {bankStats.total < count ? (
                   <span style={{ color: '#0284c7', fontWeight: 600 }}>
-                    ⚡ <strong>Auto-fill active:</strong> Your bank currently has {bankStats.total} {mcqs ? 'questions' : 'cards'}. Gemini will generate the missing {count - bankStats.total} {mcqs ? 'questions' : 'cards'} to complete your set of {count} and append them to your bank.
+                    ⚡ <strong>{t('Auto-fill active:')}</strong> {t('Your bank currently has')} {bankStats.total} {t(mcqs ? 'questions' : 'cards')}. {t('Gemini will generate the missing')} {count - bankStats.total} {t(mcqs ? 'questions' : 'cards')} {t('to complete your set of')} {count} {t('and append them to your bank.')}
                   </span>
                 ) : generateNew ? (
                   <span>
-                    Gemini will generate {count} fresh questions and add them to your bank (expanding from {bankStats.total} to {bankStats.total + count}).
+                    {t('Gemini will generate')} {count} {t('fresh questions and add them to your bank')} ({bankStats.total} → {bankStats.total + count}).
                   </span>
                 ) : (
                   <span>
-                    All {count} questions will be drawn jumbled from the {bankStats.total} saved items (zero API cost, instant load).
+                    {t('All')} {count} {t('questions will be drawn jumbled from the')} {bankStats.total} {t('saved items (zero API cost, instant load).')}
                   </span>
                 )}
               </div>
@@ -577,22 +583,22 @@ export function PracticePage({
           <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginTop: '16px', flexWrap: 'wrap' }}>
             <button className="primary-action" type="submit" disabled={mcqs && total !== count}>
               {busy
-                ? 'Checking / Preparing…'
+                ? t('Checking / Preparing…')
                 : generateNew
-                ? (mcqs ? `✨ Generate ${count} New ${difficulty} MCQs` : `✨ Generate ${count} New ${difficulty} Cards`)
+                ? (mcqs ? `✨ ${t('Generate')} ${count} ${t('New')} ${t(difficulty)} ${t('MCQs')}` : `✨ ${t('Generate')} ${count} ${t('New')} ${t(difficulty)} ${t('Cards')}`)
                 : bankStats && bankStats.total >= count
-                ? (mcqs ? `Practice ${count} Shared ${difficulty} MCQs` : `Practice ${count} Shared ${difficulty} Cards`)
-                : (mcqs ? `Load ${count} ${difficulty} MCQs` : `Load ${count} ${difficulty} Cards`)}
+                ? (mcqs ? `${t('Practice')} ${count} ${t('Shared')} ${t(difficulty)} ${t('MCQs')}` : `${t('Practice')} ${count} ${t('Shared')} ${t(difficulty)} ${t('Cards')}`)
+                : (mcqs ? `${t('Load')} ${count} ${t(difficulty)} ${t('MCQs')}` : `${t('Load')} ${count} ${t(difficulty)} ${t('Cards')}`)}
             </button>
           </div>
         </fieldset>
       </form>
       {pendingPrompt && !busy && (
         <div className="practice-card" role="region" aria-label="Confirm AI question generation" style={{ borderColor: 'var(--accent)', background: 'var(--surface-soft)' }}>
-          <h3 style={{ marginTop: 0 }}>{pendingPrompt.message}</h3>
+          <h3 style={{ marginTop: 0 }}>{t(pendingPrompt.message)}</h3>
           <p className="practice-meta" style={{ margin: '6px 0 12px' }}>
-            Subject: <strong>{subject}</strong> · Topic: <strong>{module || `General ${subject}`}</strong> · Difficulty: <strong>{difficulty}</strong>
-            {' '}— Newly generated items will be saved to the shared question bank for all students.
+            {t('Subject')}: <strong>{t(subject)}</strong> · {t('Topic')}: <strong>{t(module || `General ${subject}`)}</strong> · {t('Difficulty')}: <strong>{t(difficulty)}</strong>
+            {' '}— {t('Newly generated items will be saved to the shared question bank for all students.')}
           </p>
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
             <button
@@ -600,7 +606,7 @@ export function PracticePage({
               className="primary-action"
               onClick={() => void generate(undefined, true)}
             >
-              ✨ Generate a New Set ({difficulty})
+              ✨ {t('Generate a New Set')} ({t(difficulty)})
             </button>
             {pendingPrompt.availableCount > 0 && pendingPrompt.items.length > 0 && (
               <button
@@ -608,65 +614,65 @@ export function PracticePage({
                 className="secondary-action"
                 onClick={() => applyLoadedPracticeSet(pendingPrompt.items, 'bank', bankStats ?? undefined)}
               >
-                Practice {pendingPrompt.availableCount} Existing {difficulty} {mcqs ? 'MCQs' : 'Cards'}
+                {t('Practice')} {pendingPrompt.availableCount} {t('Existing')} {t(difficulty)} {mcqs ? t('MCQs') : t('Cards')}
               </button>
             )}
             <button type="button" className="secondary-action" onClick={() => setPendingPrompt(null)}>
-              Cancel
+              {t('Cancel')}
             </button>
           </div>
         </div>
       )}
-      {busy && <p role="status">Checking the shared bank / preparing your practice set…</p>}
-      {error && <p className="notice" role="alert">{error}</p>}
+      {busy && <p role="status">{t('Checking the shared bank / preparing your practice set…')}</p>}
+      {error && <p className="notice" role="alert">{t(error)}</p>}
     </>}
     <p role="status" className="practice-meta">
-      {saveMessage || (mcqs
-        ? 'Tap the heart on any MCQ (or save wrong answers) to practice it later in Saved MCQs or Saved.'
-        : 'Wishlist cards are saved to your account when connected, with browser-local fallback offline.')}
+      {saveMessage ? t(saveMessage) : (mcqs
+        ? t('Tap the heart on any MCQ (or save wrong answers) to practice it later in Saved MCQs or Saved.')
+        : t('Wishlist cards are saved to your account when connected, with browser-local fallback offline.'))}
     </p>
-    {mcqs && view === 'generate' && questions.length > 0 && <section aria-label="Generated questions">
+    {mcqs && view === 'generate' && translatedQuestions.length > 0 && <section aria-label="Generated questions">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px', marginBottom: '12px' }}>
         <div>
-          <h2>Your practice set</h2>
+          <h2>{t('Your practice set')}</h2>
           <p className="practice-meta" style={{ margin: 0 }}>
-            {questions[0].subject}{questions[0].module && ` / ${questions[0].module}`} · {questions.length} questions
+            {translatedQuestions[0].subject}{translatedQuestions[0].module && ` / ${translatedQuestions[0].module}`} · {translatedQuestions.length} {t('questions')}
             {practiceSource === 'bank'
-              ? ` · 📦 Served jumbled from topic bank (${bankStats?.total ?? questions.length} total saved)`
+              ? ` · 📦 ${t('Served jumbled from topic bank')} (${bankStats?.total ?? translatedQuestions.length} ${t('total saved')})`
               : practiceSource === 'hybrid'
-              ? ` · ⚡ Combined: ${generationMeta?.bankCount ?? (questions.length - (generationMeta?.generatedCount ?? 0))} from topic bank + ${generationMeta?.generatedCount ?? 0} generated fresh with AI (bank now has ${bankStats?.total ?? questions.length} questions)`
-              : ` · ✨ Generated fresh with AI (appended to topic bank, now ${bankStats?.total ?? questions.length} total)`}
+              ? ` · ⚡ ${t('Combined')}: ${generationMeta?.bankCount ?? (translatedQuestions.length - (generationMeta?.generatedCount ?? 0))} ${t('from topic bank')} + ${generationMeta?.generatedCount ?? 0} ${t('generated fresh with AI')}`
+              : ` · ✨ ${t('Generated fresh with AI')}`}
           </p>
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           {wrongQuestionIds.length > 0 && (
             <button className="secondary-action" type="button" onClick={saveWrongMcqs} title="Save every missed question from this set into Saved MCQs">
-              ♥ Save Wrong Answers ({wrongQuestionIds.length})
+              ♥ {t('Save Wrong Answers')} ({wrongQuestionIds.length})
             </button>
           )}
           <button className="secondary-action" type="button" onClick={() => generate(undefined, false)} title="Re-shuffle and practice again from topic bank">
-            🔀 Jumble & Practice Again
+            🔀 {t('Jumble & Practice Again')}
           </button>
           <button className="secondary-action" type="button" onClick={() => generate(undefined, true)} title="Generate fresh questions with AI and append to topic bank">
-            ✨ Generate More with AI
+            ✨ {t('Generate More with AI')}
           </button>
         </div>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap', marginBottom: '10px' }}>
         <p role="status" style={{ margin: 0 }}>
-          {score.correct} correct / {score.answered} answered · {questions.length - score.answered} remaining
+          {score.correct} {t('correct')} / {score.answered} {t('answered')} · {translatedQuestions.length - score.answered} {t('remaining')}
           {score.answered > 0 && ` (${Math.round((score.correct / score.answered) * 100)}%)`}
         </p>
         {score.answered > 0 && (
           <span style={{ fontSize: '12px', color: '#047857', fontWeight: 600 }}>
-            ✓ Saved to Progress ·{' '}
+            ✓ {t('Saved to Progress')} ·{' '}
             <button type="button" className="text-button" onClick={() => navigate('/progress')} style={{ padding: 0, textDecoration: 'underline' }}>
-              View Progress →
+              {t('View Progress')} →
             </button>
           </span>
         )}
       </div>
-      {questions.map((q, index) => (
+      {translatedQuestions.map((q, index) => (
         <QuestionView
           key={q.id}
           question={q}
@@ -674,15 +680,16 @@ export function PracticePage({
           saved={mcqWishlist.some(item => item.id === q.id)}
           toggleSaved={() => toggleMcqWishlist(q)}
           onAnswer={(correct, selectedIndex) => {
+            const origQ = questions[index] ?? q;
             if (!correct) {
-              setWrongQuestionIds(prev => (prev.includes(q.id) ? prev : [...prev, q.id]));
+              setWrongQuestionIds(prev => (prev.includes(origQ.id) ? prev : [...prev, origQ.id]));
             }
             recordQuestionAttempt({
-              questionId: q.id,
+              questionId: origQ.id,
               quizAttemptId: attemptMeta?.id,
-              subject: q.subject || subject,
-              topic: q.module || module || 'General',
-              difficulty: q.difficulty || difficulty,
+              subject: origQ.subject || subject,
+              topic: origQ.module || module || 'General',
+              difficulty: origQ.difficulty || difficulty,
               selectedIndex,
               correct,
             });
@@ -712,9 +719,9 @@ export function PracticePage({
     {mcqs && view === 'wishlist' && <section aria-label="Saved MCQs">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px', marginBottom: '12px' }}>
         <div>
-          <h2>Saved MCQs ({mcqWishlist.length})</h2>
+          <h2>{t('Saved MCQs')} ({mcqWishlist.length})</h2>
           <p className="practice-meta" style={{ margin: 0 }}>
-            Organized separately by subject and topic so you can revise missed questions cleanly.
+            {t('Organized separately by subject and topic so you can revise missed questions cleanly.')}
           </p>
         </div>
         {mcqWishlist.length > 0 && (
@@ -723,7 +730,7 @@ export function PracticePage({
             type="button"
             onClick={() => setSavedRetryNonce(n => n + 1)}
           >
-            ↻ Reset All &amp; Practice Again
+            ↻ {t('Reset All & Practice Again')}
           </button>
         )}
       </div>
@@ -731,7 +738,7 @@ export function PracticePage({
         kind="mcqs"
         items={mcqWishlist}
         initialSubject={subject}
-        emptyMessage='No saved MCQs yet. Practice a set and tap the heart on any question (or click "Save Wrong Answers") to save it here.'
+        emptyMessage={t('No saved MCQs yet. Practice a set and tap the heart on any question (or click "Save Wrong Answers") to save it here.')}
         onToggleItem={toggleMcqWishlist}
         retryNonce={savedRetryNonce}
       />
@@ -739,28 +746,25 @@ export function PracticePage({
     {!mcqs && <section aria-label={view === 'wishlist' ? 'Saved flashcards' : 'Generated flashcards'}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px', marginBottom: '12px' }}>
         <div>
-          <h2>{view === 'wishlist' ? `My wishlist (${wishlist.length})` : 'Your flashcards'}</h2>
+          <h2>{view === 'wishlist' ? `${t('My wishlist')} (${wishlist.length})` : t('Your flashcards')}</h2>
           {view === 'wishlist' && (
             <p className="practice-meta" style={{ margin: 0 }}>
-              Organized separately by subject and topic for focused active-recall revision.
+              {t('Organized separately by subject and topic for focused active-recall revision.')}
             </p>
           )}
-          {view === 'generate' && cards.length > 0 && (
+          {view === 'generate' && translatedCards.length > 0 && (
             <p className="practice-meta" style={{ margin: 0 }}>
-              {cards[0].subject}{cards[0].module && ` / ${cards[0].module}`} · {cards.length} cards
-              {practiceSource === 'bank'
-                ? ` · 📦 Served jumbled from topic bank (${bankStats?.total ?? cards.length} total saved)`
-                : ` · ✨ Generated fresh with AI (appended to topic bank, now ${bankStats?.total ?? cards.length} total)`}
+              {translatedCards[0].subject}{translatedCards[0].module && ` / ${translatedCards[0].module}`} · {translatedCards.length} {t('cards')}
             </p>
           )}
         </div>
-        {view === 'generate' && cards.length > 0 && (
+        {view === 'generate' && translatedCards.length > 0 && (
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             <button className="secondary-action" type="button" onClick={() => generate(undefined, false)} title="Re-shuffle and practice again from topic bank">
-              🔀 Jumble & Practice Again
+              🔀 {t('Jumble & Practice Again')}
             </button>
             <button className="secondary-action" type="button" onClick={() => generate(undefined, true)} title="Generate fresh cards with AI and append to topic bank">
-              ✨ Generate More with AI
+              ✨ {t('Generate More with AI')}
             </button>
           </div>
         )}
@@ -770,14 +774,14 @@ export function PracticePage({
           kind="flashcards"
           items={wishlist}
           initialSubject={subject}
-          emptyMessage="No saved cards yet. Generate a set and tap the heart on a card."
+          emptyMessage={t('No saved cards yet. Generate a set and tap the heart on a card.')}
           onToggleItem={toggleWishlist}
         />
-      ) : cards.length === 0 ? (
-        <div className="empty-state">Choose your topic above to generate your first set.</div>
+      ) : translatedCards.length === 0 ? (
+        <div className="empty-state">{t('Choose your topic above to generate your first set.')}</div>
       ) : (
         <div className="flashcard-grid">
-          {cards.map(card => (
+          {translatedCards.map(card => (
             <FlashcardView
               key={card.id}
               card={card}

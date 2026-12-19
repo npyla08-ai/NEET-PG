@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { assetUrl } from '../../lib/assets';
+import { useLanguage, useTranslatedObject } from '../i18n/translationContext';
 import {
   upperLimbSpotters,
   UPPER_LIMB_ATLAS_WIDTH,
@@ -9,6 +10,8 @@ import {
 } from '../learning/upperLimbSpotterData';
 
 export const UpperLimbSpotterLab: React.FC = () => {
+  const { t } = useLanguage();
+  const translatedSpotters = useTranslatedObject(upperLimbSpotters);
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
   const [seenIds, setSeenIds] = useState<Set<string>>(() => new Set(['A']));
   const [isAnswerRevealed, setIsAnswerRevealed] = useState<boolean>(false);
@@ -19,7 +22,7 @@ export const UpperLimbSpotterLab: React.FC = () => {
     height: 540,
   });
 
-  const current = upperLimbSpotters[selectedIndex] ?? upperLimbSpotters[0];
+  const current = translatedSpotters[selectedIndex] ?? translatedSpotters[0];
 
   useEffect(() => {
     const el = viewerRef.current;
@@ -77,10 +80,10 @@ export const UpperLimbSpotterLab: React.FC = () => {
       {/* Lab Sub-header */}
       <div className="embedded-spotter-header">
         <div>
-          <span className="eyebrow">UPPER LIMB · OSPE 3D IMAGE ATLAS</span>
-          <h2 style={{ margin: '4px 0 2px', fontSize: '20px' }}>Interactive Upper Limb Spotters</h2>
+          <span className="eyebrow">{t('UPPER LIMB · OSPE 3D IMAGE ATLAS')}</span>
+          <h2 style={{ margin: '4px 0 2px', fontSize: '20px' }}>{t('Interactive Upper Limb Spotters')}</h2>
           <p className="muted" style={{ margin: 0, fontSize: '13px' }}>
-            Study the 3D anatomical atlas, select any turquoise pin (A–F), and reveal high-yield viva answers.
+            {t('Study the 3D anatomical atlas, select any turquoise pin (A–F), and reveal high-yield viva answers.')}
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
@@ -94,7 +97,7 @@ export const UpperLimbSpotterLab: React.FC = () => {
               color: 'var(--accent)',
             }}
           >
-            {seenIds.size} / {upperLimbSpotters.length} Explored
+            {seenIds.size} / {translatedSpotters.length} {t('Explored')}
           </span>
           <button
             type="button"
@@ -102,7 +105,7 @@ export const UpperLimbSpotterLab: React.FC = () => {
             onClick={handleResetView}
             style={{ fontSize: '12px', padding: '6px 12px' }}
           >
-            Fit Image
+            {t('Fit Image')}
           </button>
         </div>
       </div>
@@ -124,10 +127,10 @@ export const UpperLimbSpotterLab: React.FC = () => {
                 }}
               />
               <strong style={{ color: '#e0f2fe', letterSpacing: '0.05em', fontSize: '11px' }}>
-                ANTERIOR 3D ANATOMY ATLAS
+                {t('ANTERIOR 3D ANATOMY ATLAS')}
               </strong>
             </div>
-            <span style={{ color: '#94a3b8', fontSize: '11px' }}>Click pins A–F to test yourself</span>
+            <span style={{ color: '#94a3b8', fontSize: '11px' }}>{t('Click pins A–F to test yourself')}</span>
           </div>
 
           <div ref={viewerRef} className="embedded-spotter-viewport">
@@ -174,7 +177,7 @@ export const UpperLimbSpotterLab: React.FC = () => {
           </div>
 
           <div className="embedded-spotter-stage-bar">
-            <span style={{ color: '#94a3b8', fontSize: '11px' }}>Anterior Dissection View</span>
+            <span style={{ color: '#94a3b8', fontSize: '11px' }}>{t('Anterior Dissection View')}</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <button
                 type="button"
@@ -231,16 +234,16 @@ export const UpperLimbSpotterLab: React.FC = () => {
         <aside className="embedded-spotter-detail" aria-label="Spotter details">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px', gap: '8px' }}>
             <span style={{ fontSize: '11px', fontWeight: 800, color: 'var(--accent)', letterSpacing: '0.08em' }}>
-              SPOTTER PIN {current.id}
+              {t('SPOTTER PIN')} {current.id}
             </span>
             <span style={{ fontSize: '11px', color: 'var(--muted)', fontWeight: 600 }}>
-              {selectedIndex + 1} / {upperLimbSpotters.length}
+              {selectedIndex + 1} / {translatedSpotters.length}
             </span>
           </div>
 
           {/* Blind Pin Selector Pills (Letters only — no structure names revealed) */}
           <div className="spotter-pin-pills" role="group" aria-label="Select spotter pin">
-            {upperLimbSpotters.map((spot, idx) => {
+            {translatedSpotters.map((spot, idx) => {
               const isSelected = selectedIndex === idx;
               const isVisited = seenIds.has(spot.id);
               return (
@@ -261,10 +264,10 @@ export const UpperLimbSpotterLab: React.FC = () => {
           {!isAnswerRevealed ? (
             <div style={{ marginBottom: '14px' }}>
               <h3 style={{ fontSize: '20px', margin: '4px 0 4px', color: 'var(--ink)' }}>
-                Identify Structure at Pin {current.id}
+                {t('Identify Structure at Pin')} {current.id}
               </h3>
               <p className="muted" style={{ fontSize: '12px', margin: 0 }}>
-                Inspect the 3D atlas pin and answer the viva question before revealing.
+                {t('Inspect the 3D atlas pin and answer the viva question before revealing.')}
               </p>
             </div>
           ) : (
@@ -306,7 +309,7 @@ export const UpperLimbSpotterLab: React.FC = () => {
                 marginBottom: '6px',
               }}
             >
-              PRACTICAL OSPE / VIVA QUESTION
+              {t('PRACTICAL OSPE / VIVA QUESTION')}
             </div>
             <p style={{ margin: '0 0 12px', fontSize: '13.5px', lineHeight: 1.55, color: 'var(--ink)', fontWeight: 550 }}>
               {current.question}
@@ -324,7 +327,7 @@ export const UpperLimbSpotterLab: React.FC = () => {
                 fontWeight: 700,
               }}
             >
-              {isAnswerRevealed ? 'Hide Answer' : 'Reveal Identification & Viva Points'}
+              {isAnswerRevealed ? t('Hide Answer') : t('Reveal Identification & Viva Points')}
             </button>
 
             {isAnswerRevealed && (
@@ -340,7 +343,7 @@ export const UpperLimbSpotterLab: React.FC = () => {
                   lineHeight: 1.55,
                 }}
               >
-                <strong>Identification &amp; Answer:</strong>
+                <strong>{t('Identification & Answer:')}</strong>
                 <p style={{ margin: '4px 0 0' }}>{current.answer}</p>
               </div>
             )}
@@ -358,13 +361,13 @@ export const UpperLimbSpotterLab: React.FC = () => {
                 marginBottom: '14px',
               }}
             >
-              💡 <strong>Active Recall Mode:</strong> Name the highlighted structure, its attachments or borders, and its nerve/blood supply before clicking <em>Reveal Identification &amp; Viva Points</em>.
+              💡 <strong>{t('Active Recall Mode:')}</strong> {t('Name the highlighted structure, its attachments or borders, and its nerve/blood supply before clicking')} <em>{t('Reveal Identification & Viva Points')}</em>.
             </div>
           ) : (
             <>
               <div style={{ marginBottom: '14px' }}>
                 <h4 style={{ fontSize: '11px', fontWeight: 800, color: 'var(--muted)', letterSpacing: '0.08em', margin: '0 0 6px' }}>
-                  KEY HIGH-YIELD FACTS
+                  {t('KEY HIGH-YIELD FACTS')}
                 </h4>
                 <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '12.5px', lineHeight: 1.55, color: 'var(--ink)' }}>
                   {current.facts.map((f, i) => (
@@ -388,7 +391,7 @@ export const UpperLimbSpotterLab: React.FC = () => {
                 }}
               >
                 <strong style={{ display: 'block', fontSize: '10.5px', letterSpacing: '0.06em', marginBottom: '2px' }}>
-                  ⚠️ NEET-PG EXAM TRAP
+                  ⚠️ {t('NEET-PG EXAM TRAP')}
                 </strong>
                 {current.tip}
               </div>
@@ -403,22 +406,22 @@ export const UpperLimbSpotterLab: React.FC = () => {
               onClick={() => selectSpotter(selectedIndex - 1)}
               style={{ flex: 1, fontSize: '12px' }}
             >
-              ← Previous Pin
+              ← {t('Previous Pin')}
             </button>
             <button
               type="button"
               className="learning-control"
-              disabled={selectedIndex === upperLimbSpotters.length - 1}
+              disabled={selectedIndex === translatedSpotters.length - 1}
               onClick={() => selectSpotter(selectedIndex + 1)}
               style={{ flex: 1, fontSize: '12px' }}
             >
-              Next Pin →
+              {t('Next Pin')} →
             </button>
           </div>
 
           {isAnswerRevealed && (
             <div style={{ marginTop: '10px', fontSize: '11px', color: 'var(--muted)', textAlign: 'center' }}>
-              Reference:{' '}
+              {t('Reference:')}{' '}
               <a href={current.referenceUrl} target="_blank" rel="noreferrer" style={{ color: 'var(--accent)' }}>
                 {current.referenceTitle}
               </a>

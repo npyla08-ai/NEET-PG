@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { assetUrl } from '../../lib/assets';
+import { useLanguage, useTranslatedObject } from '../i18n/translationContext';
 import stations from './diaphragmSpotters.json';
 import { CrossingPlayer } from './DiaphragmPlayer';
 import './DiaphragmLab.css';
@@ -19,7 +20,10 @@ export function DiaphragmSpotterLab({ userId }: { userId: string }) {
   const [zoom, setZoom] = useState(1);
   const [reviewMarker, setReviewMarker] = useState<number | null>(null);
   const [relationChoice, setRelationChoice] = useState<number | null>(null);
-  const station = stations[index];
+  const { t } = useLanguage();
+  const translatedStations = useTranslatedObject(stations);
+  const station = translatedStations[index];
+  const rawStation = stations[index];
   const relation = station.relation;
   const target = station.targets[pin];
   const storageKey = 'pg_diaphragm_visual_spotters_v1:' + userId;
@@ -121,7 +125,7 @@ export function DiaphragmSpotterLab({ userId }: { userId: string }) {
             <button className="u01-zoom-btn" type="button" aria-label="Zoom out" disabled={zoom <= 0.8} onClick={() => setZoom(Math.max(0.8, Number((zoom - 0.2).toFixed(1))))}>&minus;</button>
             <span>{Math.round(zoom * 100)}%</span>
             <button className="u01-zoom-btn" type="button" aria-label="Zoom in" disabled={zoom >= 2.6} onClick={() => setZoom(Math.min(2.6, Number((zoom + 0.2).toFixed(1))))}>+</button>
-            <button className="u01-subview-btn" type="button" disabled={zoom === 1} onClick={() => setZoom(1)}>Fit image</button>
+            <button className="u01-subview-btn" type="button" disabled={zoom === 1} onClick={() => setZoom(1)}>{t('Fit image')}</button>
           </div>
         </section>
         <aside className="embedded-spotter-detail diaphragm-question" aria-label="Spotter question">
@@ -129,7 +133,7 @@ export function DiaphragmSpotterLab({ userId }: { userId: string }) {
             <>
               <div className="spotter-pin-pills" aria-label="Choose a pin">
                 {station.targets.map((marker, i) => (
-                  <button key={marker.options[marker.correct]} type="button" aria-pressed={pin === i}
+                  <button key={`${rawStation.id}-pill-${marker.pin}-${i}`} type="button" aria-pressed={pin === i}
                     className={`spotter-pin-pill ${pin === i ? 'selected' : ''} ${explored.includes(station.level + pinLetter(i)) ? 'seen' : ''}`}
                     onClick={() => selectPin(i)}>{pinLetter(i)}</button>
                 ))}
@@ -137,14 +141,14 @@ export function DiaphragmSpotterLab({ userId }: { userId: string }) {
               <h4>{target.ask}</h4>
               <div className="sp-quiz-choices">
                 {target.options.map((option, i) => (
-                  <button key={option} type="button" disabled={chosen !== undefined}
+                  <button key={`${rawStation.id}-opt-${i}`} type="button" disabled={chosen !== undefined}
                     className={chosen === undefined ? '' : i === target.correct ? 'correct' : i === chosen ? 'wrong' : ''}
                     onClick={() => setAnswers(previous => ({ ...previous, [answerKey]: i }))}>{option}</button>
                 ))}
               </div>
-              {chosen !== undefined && <p className="u01-answer-box" aria-live="polite">{chosen === target.correct ? 'Correct. ' : 'Review answer. '}{target.options[target.correct]}. {target.detail}</p>}
+              {chosen !== undefined && <p className="u01-answer-box" aria-live="polite">{t(chosen === target.correct ? 'Correct.' : 'Review answer.')} {target.options[target.correct]}. {target.detail}</p>}
               <button className="primary-action learning-control" type="button" aria-expanded={revealed} onClick={toggleAnswer}>
-                {revealed ? 'Hide answer' : 'Reveal answer'}
+                {revealed ? t('Hide answer') : t('Reveal answer')}
               </button>
               {revealed && (
                 <div className="u01-answer-box" role="status">
@@ -153,23 +157,23 @@ export function DiaphragmSpotterLab({ userId }: { userId: string }) {
                 </div>
               )}
               <div className="diaphragm-actions" aria-label="Pin navigation">
-                <button type="button" onClick={() => selectPin((pin + station.targets.length - 1) % station.targets.length)}>Previous pin</button>
-                <button type="button" onClick={() => selectPin((pin + 1) % station.targets.length)}>Next pin</button>
+                <button type="button" onClick={() => selectPin((pin + station.targets.length - 1) % station.targets.length)}>{t('Previous pin')}</button>
+                <button type="button" onClick={() => selectPin((pin + 1) % station.targets.length)}>{t('Next pin')}</button>
               </div>
             </>
           ) : (
             <>
               <h4>{station.objective}</h4>
-              <p className="diaphragm-caption">A correct answer brings the image into full colour. An incorrect answer dims it and shows a hint.</p>
-              <p role="status">{choice === null ? 'Tap the pin on the structure named in the question.' : correct ? 'Correct landmark. Select a name below to locate it, then answer the relationship question.' : 'Try again. ' + station.hint}</p>
+              <p className="diaphragm-caption">{t('A correct answer brings the image into full colour. An incorrect answer dims it and shows a hint.')}</p>
+              <p role="status">{choice === null ? t('Tap the pin on the structure named in the question.') : correct ? t('Correct landmark. Select a name below to locate it, then answer the relationship question.') : `${t('Try again.')} ${station.hint}`}</p>
               {correct && (
                 <section className="diaphragm-marker-review" aria-label="Marker names">
-                  <h4>What each marker shows</h4>
+                  <h4>{t('What each marker shows')}</h4>
                   <ul className="diaphragm-actions">
                     {station.targets.map((marker, i) => (
-                      <li key={marker.options[marker.correct]}>
+                      <li key={`${rawStation.id}-rev-${marker.pin}-${i}`}>
                         <button type="button" aria-pressed={(reviewMarker ?? choice) === i} onClick={() => setReviewMarker(i)}>
-                          {marker.options[marker.correct]}{i === station.primaryTarget && ' (answer)'}
+                          {marker.options[marker.correct]}{i === station.primaryTarget && ` (${t('answer')})`}
                         </button>
                       </li>
                     ))}
@@ -181,21 +185,21 @@ export function DiaphragmSpotterLab({ userId }: { userId: string }) {
                   <legend>{relation.question}</legend>
                   <div className="diaphragm-actions">
                     {relation.options.map((option, i) => (
-                      <button key={option} type="button" data-result={relationChoice === i ? (i === relation.answer ? 'correct' : 'incorrect') : undefined} aria-pressed={relationChoice === i} onClick={() => setRelationChoice(i)}>{option}</button>
+                      <button key={`${rawStation.id}-rel-${i}`} type="button" data-result={relationChoice === i ? (i === relation.answer ? 'correct' : 'incorrect') : undefined} aria-pressed={relationChoice === i} onClick={() => setRelationChoice(i)}>{option}</button>
                     ))}
                   </div>
-                  <p role="status">{relationChoice === null ? '' : relationChoice === relation.answer ? station.targets[station.primaryTarget].detail : 'Try again. Use the relationship at the diaphragmatic crossing.'}</p>
+                  <p role="status">{relationChoice === null ? '' : relationChoice === relation.answer ? station.targets[station.primaryTarget].detail : t('Try again. Use the relationship at the diaphragmatic crossing.')}</p>
                 </fieldset>
               )}
             </>
           )}
           <div className="diaphragm-actions" aria-label="Spotter navigation">
-            <button type="button" disabled={index === 0} onClick={() => go(index - 1)}>Previous</button>
-            <button type="button" disabled={index === stations.length - 1} onClick={() => go(index + 1)}>Next spotter</button>
+            <button type="button" disabled={index === 0} onClick={() => go(index - 1)}>{t('Previous')}</button>
+            <button type="button" disabled={index === stations.length - 1} onClick={() => go(index + 1)}>{t('Next spotter')}</button>
           </div>
         </aside>
       </div>
-      <div className="diaphragm-ospe-reference"><details><summary>Review the crossing animation</summary><CrossingPlayer index={index} onSelect={go} /></details></div>
+      <div className="diaphragm-ospe-reference"><details><summary>{t('Review the crossing animation')}</summary><CrossingPlayer index={index} onSelect={go} /></details></div>
     </section>
   );
 }

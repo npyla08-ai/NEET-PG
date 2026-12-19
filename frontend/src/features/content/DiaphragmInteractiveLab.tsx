@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { assetUrl } from '../../lib/assets';
 import stations from './diaphragmSpotters.json';
 import { CrossingPlayer } from './DiaphragmPlayer';
+import { useLanguage, useTranslatedObject } from '../i18n/translationContext';
 import './DiaphragmLab.css';
 
 const media = assetUrl('media/diaphragm/');
@@ -44,10 +45,12 @@ const torsoLabels = [
 
 function TorsoLandmarks() {
   const [selected, setSelected] = useState<number | null>(null);
-  const part = selected === null ? null : torsoLabels[selected];
+  const { t } = useLanguage();
+  const translatedLabels = useTranslatedObject(torsoLabels);
+  const part = selected === null ? null : translatedLabels[selected];
   return (
     <section aria-labelledby="torso-landmarks">
-      <h4 id="torso-landmarks">Identify the structures on the torso</h4>
+      <h4 id="torso-landmarks">{t('Identify the structures on the torso')}</h4>
       <div className="diaphragm-grid">
         <figure>
           <div className="diaphragm-spotter diaphragm-torso">
@@ -58,15 +61,15 @@ function TorsoLandmarks() {
               </svg>
             )}
           </div>
-          <figcaption className="diaphragm-caption">Anterior teaching illustration</figcaption>
+          <figcaption className="diaphragm-caption">{t('Anterior teaching illustration')}</figcaption>
         </figure>
         <div>
           <div className="diaphragm-label-list" aria-label="Torso labels">
-            {torsoLabels.map((part, index) => (
-              <button key={part.name} type="button" aria-pressed={selected === index} onClick={() => setSelected(selected === index ? null : index)}>{part.name}</button>
+            {translatedLabels.map((item, index) => (
+              <button key={torsoLabels[index].name} type="button" aria-pressed={selected === index} onClick={() => setSelected(selected === index ? null : index)}>{item.name}</button>
             ))}
           </div>
-          <p className="diaphragm-caption" role="status">{part?.note ?? 'Choose a structure to highlight it. Select it again to clear the highlight.'}</p>
+          <p className="diaphragm-caption" role="status">{part?.note ?? t('Choose a structure to highlight it. Select it again to clear the highlight.')}</p>
         </div>
       </div>
     </section>
@@ -76,14 +79,16 @@ function TorsoLandmarks() {
 export function DiaphragmInteractiveLab({ onSpotters }: { onSpotters: () => void }) {
   const [index, setIndex] = useState(0);
   const [showLandmark, setShowLandmark] = useState(true);
+  const { t } = useLanguage();
+  const translatedStations = useTranslatedObject(stations);
 
-  const landmark = stations[index];
+  const landmark = translatedStations[index];
   const { x, y } = landmark.targets[landmark.primaryTarget];
 
   return (
     <section className="diaphragm-lab" aria-labelledby="crossings-heading">
-      <h3 id="crossings-heading">Three crossings of the diaphragm</h3>
-      <p>The diaphragm separates the chest from the abdomen. Use the torso to locate the three structures, then follow the slice plane to compare how each crosses.</p>
+      <h3 id="crossings-heading">{t('Three crossings of the diaphragm')}</h3>
+      <p>{t('The diaphragm separates the chest from the abdomen. Use the torso to locate the three structures, then follow the slice plane to compare how each crosses.')}</p>
       <TorsoLandmarks />
       <CrossingPlayer index={index} onSelect={(next) => { setIndex(next); setShowLandmark(true); }} />
       <div className="diaphragm-grid">
@@ -98,21 +103,21 @@ export function DiaphragmInteractiveLab({ onSpotters }: { onSpotters: () => void
           <strong>{landmark.title}</strong>
           <p>{landmark.explanation}</p>
           <div className="diaphragm-actions">
-            <button type="button" aria-pressed={showLandmark} onClick={() => setShowLandmark(!showLandmark)}>{showLandmark ? 'Hide landmark' : 'Show landmark'}</button>
+            <button type="button" aria-pressed={showLandmark} onClick={() => setShowLandmark(!showLandmark)}>{showLandmark ? t('Hide landmark') : t('Show landmark')}</button>
           </div>
         </div>
       </div>
       <table className="lesson-comparison-table">
-        <caption>Classical levels and their landmarks</caption>
-        <thead><tr><th scope="col">Level</th><th scope="col">Structure</th><th scope="col">Relationship</th></tr></thead>
+        <caption>{t('Classical levels and their landmarks')}</caption>
+        <thead><tr><th scope="col">{t('Level')}</th><th scope="col">{t('Structure')}</th><th scope="col">{t('Relationship')}</th></tr></thead>
         <tbody>
-          <tr><th scope="row">T8</th><td>IVC</td><td>Central tendon</td></tr>
-          <tr><th scope="row">T10</th><td>Oesophagus</td><td>Muscular sling, mainly right crus</td></tr>
-          <tr><th scope="row">T12</th><td>Aorta</td><td>Posterior to diaphragm, between crura</td></tr>
+          <tr><th scope="row">T8</th><td>{t('IVC')}</td><td>{t('Central tendon')}</td></tr>
+          <tr><th scope="row">T10</th><td>{t('Oesophagus')}</td><td>{t('Muscular sling, mainly right crus')}</td></tr>
+          <tr><th scope="row">T12</th><td>{t('Aorta')}</td><td>{t('Posterior to diaphragm, between crura')}</td></tr>
         </tbody>
       </table>
-      <div className="diaphragm-actions"><button type="button" onClick={onSpotters}>Test yourself with image spotters</button></div>
-      <small><a href="https://www.ncbi.nlm.nih.gov/books/NBK519558/">Anatomy reference</a></small>
+      <div className="diaphragm-actions"><button type="button" onClick={onSpotters}>{t('Test yourself with image spotters')}</button></div>
+      <small><a href="https://www.ncbi.nlm.nih.gov/books/NBK519558/">{t('Anatomy reference')}</a></small>
     </section>
   );
 }

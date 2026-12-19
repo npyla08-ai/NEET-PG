@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import type { SpotterSet } from './contentLibrary';
 import { LessonSpotterLab } from './LessonSpotterLab';
 import { assetUrl } from '../../lib/assets';
+import { useLanguage, useTranslatedObject } from '../i18n/translationContext';
 import spotterStationsData from './jointMovementsSpotters.json';
 import compoundSpottersData from './specialCompoundSpotters.json';
 
@@ -118,22 +119,29 @@ export function JointMovementsSpotterLab({
     }
   }, [saved]);
 
+  const { t } = useLanguage();
+  const translatedStationsByGroup = useTranslatedObject(ALL_STATIONS_BY_GROUP);
+  const translatedUnitTitle = t(unitTitle);
+
   const activeGroup: SpotterGroupKey = viewMode === 'compound' ? 'compound' : 'angular';
-  const groupConfig = ALL_STATIONS_BY_GROUP[activeGroup];
+  const groupConfig = translatedStationsByGroup[activeGroup];
   const groupStations = groupConfig.stations;
+  const rawStations = ALL_STATIONS_BY_GROUP[activeGroup].stations;
   const groupTotalPins = activeGroup === 'compound' ? COMPOUND_PIN_COUNT : ANGULAR_PIN_COUNT;
 
   const station = groupStations[stationIndex] ?? groupStations[0];
+  const rawStation = rawStations[stationIndex] ?? rawStations[0];
   const target = station.targets[focusIndex] ?? station.targets[0];
-  const currentKey = answerKey(activeGroup, station.id, target.pin);
+  const rawTarget = rawStation.targets[focusIndex] ?? rawStation.targets[0];
+  const currentKey = answerKey(activeGroup, rawStation.id, rawTarget.pin);
   const currentAnswer = saved[currentKey];
 
-  const answeredCount = groupStations.reduce(
-    (sum, st) => sum + st.targets.filter((t) => Boolean(saved[answerKey(activeGroup, st.id, t.pin)])).length,
+  const answeredCount = rawStations.reduce(
+    (sum, st) => sum + st.targets.filter((item) => Boolean(saved[answerKey(activeGroup, st.id, item.pin)])).length,
     0,
   );
-  const correctCount = groupStations.reduce(
-    (sum, st) => sum + st.targets.filter((t) => saved[answerKey(activeGroup, st.id, t.pin)]?.correct).length,
+  const correctCount = rawStations.reduce(
+    (sum, st) => sum + st.targets.filter((item) => saved[answerKey(activeGroup, st.id, item.pin)]?.correct).length,
     0,
   );
 
@@ -157,7 +165,7 @@ export function JointMovementsSpotterLab({
       ...prev,
       [currentKey]: {
         chosen: optionIdx,
-        correct: optionIdx === target.correct,
+        correct: optionIdx === rawTarget.correct,
       },
     }));
   }
@@ -184,14 +192,14 @@ export function JointMovementsSpotterLab({
     <div className="embedded-spotter-lab u01-atlas-spotter-lab">
       <div className="embedded-spotter-header">
         <div>
-          <span className="eyebrow">{unitId} · VISUAL SPOTTER LAB</span>
+          <span className="eyebrow">{unitId} · {t('VISUAL SPOTTER LAB')}</span>
           <h2 style={{ margin: '4px 0 2px', fontSize: '20px' }}>
-            {unitTitle} — {viewMode === 'overview' ? 'OSPE Overview Plate' : groupConfig.label}
+            {translatedUnitTitle} — {viewMode === 'overview' ? t('OSPE Overview Plate') : groupConfig.label}
           </h2>
           <p className="muted" style={{ margin: 0, fontSize: '13px' }}>
             {viewMode === 'overview'
-              ? 'Overview biomechanics & alignment pin atlas.'
-              : `${groupStations.length} illustrated stations · ${groupTotalPins} pinpoint anatomical questions.`}
+              ? t('Overview biomechanics & alignment pin atlas.')
+              : `${groupStations.length} ${t('illustrated stations')} · ${groupTotalPins} ${t('pinpoint anatomical questions.')}`}
           </p>
         </div>
 
@@ -208,7 +216,7 @@ export function JointMovementsSpotterLab({
                 color: 'var(--accent)',
               }}
             >
-              {answeredCount} / {groupTotalPins} answered ({correctCount} correct)
+              {answeredCount} / {groupTotalPins} {t('answered')} ({correctCount} {t('correct')})
             </span>
             <button
               type="button"
@@ -216,7 +224,7 @@ export function JointMovementsSpotterLab({
               onClick={() => setScale(1)}
               style={{ fontSize: '12px', padding: '6px 12px' }}
             >
-              Fit image
+              {t('Fit image')}
             </button>
             <button
               type="button"
@@ -224,7 +232,7 @@ export function JointMovementsSpotterLab({
               onClick={handleReset}
               style={{ fontSize: '12px', padding: '6px 12px' }}
             >
-              Reset answers
+              {t('Reset answers')}
             </button>
           </div>
         )}
@@ -239,7 +247,7 @@ export function JointMovementsSpotterLab({
           className={`learning-control ${viewMode === 'angular' ? 'primary-action' : ''}`}
           onClick={() => switchGroup('angular')}
         >
-          1 · Angular &amp; Rotational ({ANGULAR_PIN_COUNT})
+          1 · {t('Angular & Rotational')} ({ANGULAR_PIN_COUNT})
         </button>
         <button
           type="button"
@@ -248,7 +256,7 @@ export function JointMovementsSpotterLab({
           className={`learning-control ${viewMode === 'compound' ? 'primary-action' : ''}`}
           onClick={() => switchGroup('compound')}
         >
-          2 · Special Compound: Forearm, Foot, Jaw &amp; Scapula ({COMPOUND_PIN_COUNT})
+          2 · {t('Special Compound: Forearm, Foot, Jaw & Scapula')} ({COMPOUND_PIN_COUNT})
         </button>
         <button
           type="button"
@@ -257,7 +265,7 @@ export function JointMovementsSpotterLab({
           className={`learning-control ${viewMode === 'overview' ? 'primary-action' : ''}`}
           onClick={() => switchGroup('overview')}
         >
-          OSPE Overview Plate (A–D)
+          {t('OSPE Overview Plate (A–D)')}
         </button>
       </div>
 
@@ -265,7 +273,8 @@ export function JointMovementsSpotterLab({
       {viewMode !== 'overview' && (
         <div className="u01-topic-bar" style={{ borderTop: 0, paddingTop: 0 }} role="tablist" aria-label="Spotter stations">
           {groupStations.map((st, idx) => {
-            const doneInStation = st.targets.filter((t) => Boolean(saved[answerKey(activeGroup, st.id, t.pin)])).length;
+            const rawSt = rawStations[idx] ?? st;
+            const doneInStation = rawSt.targets.filter((item) => Boolean(saved[answerKey(activeGroup, rawSt.id, item.pin)])).length;
             const active = stationIndex === idx;
             return (
               <button
@@ -301,7 +310,7 @@ export function JointMovementsSpotterLab({
                   }}
                 />
                 <span style={{ color: '#e2e8f0', fontSize: '12px', fontWeight: 700 }}>
-                  Station {stationIndex + 1} of {groupStations.length} · {station.title}
+                  {t('Station')} {stationIndex + 1} / {groupStations.length} · {station.title}
                 </span>
               </div>
               <span style={{ color: '#94a3b8', fontSize: '11.5px' }}>{station.subtitle}</span>
@@ -326,20 +335,20 @@ export function JointMovementsSpotterLab({
                 />
 
                 <div className="u01-pin-layer">
-                  {station.targets.map((t, idx) => {
+                  {station.targets.map((pinTarget, idx) => {
                     const isSelected = idx === focusIndex;
-                    const isDone = Boolean(saved[answerKey(activeGroup, station.id, t.pin)]);
+                    const isDone = Boolean(saved[answerKey(activeGroup, rawStation.id, pinTarget.pin)]);
                     return (
                       <button
-                        key={t.pin}
+                        key={pinTarget.pin}
                         type="button"
-                        aria-label={`Identify structure at pin ${t.pin}`}
+                        aria-label={`Identify structure at pin ${pinTarget.pin}`}
                         aria-pressed={isSelected}
                         className={`spotter-pin-dot ${isDone ? 'visited' : ''} ${isSelected ? 'selected' : ''}`}
-                        style={{ left: `${t.x}%`, top: `${t.y}%` }}
+                        style={{ left: `${pinTarget.x}%`, top: `${pinTarget.y}%` }}
                         onClick={() => setFocusIndex(idx)}
                       >
-                        {t.pin}
+                        {pinTarget.pin}
                       </button>
                     );
                   })}
@@ -349,7 +358,7 @@ export function JointMovementsSpotterLab({
 
             <div className="embedded-spotter-stage-bar">
               <span style={{ color: '#94a3b8', fontSize: '11.5px' }}>
-                Pins stay fixed as compact pinpoints so marked anatomy remains visible.
+                {t('Pins stay fixed as compact pinpoints so marked anatomy remains visible.')}
               </span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <button
@@ -377,35 +386,35 @@ export function JointMovementsSpotterLab({
 
           <aside className="embedded-spotter-detail" aria-label="Visual identification question and station guide">
             <div className="spotter-pin-pills" role="group" aria-label="Station pins">
-              {station.targets.map((t, idx) => {
+              {station.targets.map((pinTarget, idx) => {
                 const isSelected = idx === focusIndex;
-                const isSeen = Boolean(saved[answerKey(activeGroup, station.id, t.pin)]);
+                const isSeen = Boolean(saved[answerKey(activeGroup, rawStation.id, pinTarget.pin)]);
                 return (
                   <button
-                    key={t.pin}
+                    key={pinTarget.pin}
                     type="button"
-                    aria-label={`Select pin ${t.pin}`}
+                    aria-label={`Select pin ${pinTarget.pin}`}
                     className={`spotter-pin-pill ${isSelected ? 'selected' : ''} ${isSeen ? 'seen' : ''}`}
                     onClick={() => setFocusIndex(idx)}
                   >
-                    {t.pin}
+                    {pinTarget.pin}
                   </button>
                 );
               })}
             </div>
 
-            <span className="eyebrow">VISUAL IDENTIFICATION · PIN {target.pin}</span>
+            <span className="eyebrow">{t('VISUAL IDENTIFICATION')} · PIN {target.pin}</span>
             <h3 style={{ margin: '6px 0 12px', fontSize: '16.5px', lineHeight: 1.4 }}>{target.ask}</h3>
 
             <div className="sp-quiz-choices" style={{ flexDirection: 'column', display: 'grid', gap: '8px' }}>
               {target.options.map((opt, idx) => {
                 const answered = Boolean(currentAnswer);
-                const isCorrectOpt = answered && idx === target.correct;
+                const isCorrectOpt = answered && idx === rawTarget.correct;
                 const isWrongPick = answered && !currentAnswer?.correct && idx === currentAnswer?.chosen;
                 const cls = isCorrectOpt ? 'correct' : isWrongPick ? 'wrong' : '';
                 return (
                   <button
-                    key={opt}
+                    key={`${rawTarget.pin}-${idx}`}
                     type="button"
                     className={cls}
                     disabled={answered}
@@ -420,17 +429,17 @@ export function JointMovementsSpotterLab({
 
             {currentAnswer && (
               <div className="u01-answer-box" aria-live="polite">
-                <strong>{currentAnswer.correct ? 'Correct.' : 'Review answer.'}</strong>{' '}
-                <span>{target.options[target.correct]}.</span>
+                <strong>{currentAnswer.correct ? t('Correct.') : t('Review answer.')}</strong>{' '}
+                <span>{target.options[rawTarget.correct]}.</span>
                 <p>{target.detail}</p>
               </div>
             )}
 
             <div className="u01-concept-note">
-              <strong>Station guide:</strong>
+              <strong>{t('Station guide:')}</strong>
               <p>{station.objective}</p>
               <p style={{ marginTop: '6px' }}>
-                <strong>Review note:</strong> {station.caution}
+                <strong>{t('Review note:')}</strong> {station.caution}
               </p>
             </div>
 
@@ -441,7 +450,7 @@ export function JointMovementsSpotterLab({
                 style={{ flex: 1, fontSize: '12px' }}
                 onClick={() => selectStation((stationIndex - 1 + groupStations.length) % groupStations.length)}
               >
-                ← Prev station
+                ← {t('Prev station')}
               </button>
               <button
                 type="button"
@@ -449,7 +458,7 @@ export function JointMovementsSpotterLab({
                 style={{ flex: 1, fontSize: '12px' }}
                 onClick={handleNextPin}
               >
-                {focusIndex === station.targets.length - 1 ? 'Next station →' : 'Next pin →'}
+                {focusIndex === station.targets.length - 1 ? `${t('Next station')} →` : `${t('Next pin')} →`}
               </button>
             </div>
           </aside>

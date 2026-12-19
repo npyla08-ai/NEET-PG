@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { assetUrl } from '../../lib/assets';
+import { useLanguage, useTranslatedObject } from '../i18n/translationContext';
 
 type FocusKey = 'overview' | 'plane' | 'axis' | 'movement';
 
@@ -79,8 +80,11 @@ export function SagittalPlaneInteractiveLab() {
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const { t } = useLanguage();
+  const focusPresets = useTranslatedObject(FOCUS_PRESETS);
+  const quizChoices = useTranslatedObject(QUIZ_CHOICES);
 
-  const preset = FOCUS_PRESETS.find((p) => p.key === focused) ?? FOCUS_PRESETS[0];
+  const preset = focusPresets.find((p) => p.key === focused) ?? focusPresets[0];
 
   function selectFocus(key: FocusKey) {
     const next = FOCUS_PRESETS.find((p) => p.key === key) ?? FOCUS_PRESETS[0];
@@ -181,9 +185,9 @@ export function SagittalPlaneInteractiveLab() {
               </video>
 
               <div className="sg-marks" aria-hidden="true">
-                {showPlaneMark && <span className="sg-marker sg-mark-plane">Midsagittal plane</span>}
-                {showAxisMark && <span className="sg-marker sg-mark-axis">Mediolateral axis</span>}
-                {showMovementMark && <span className="sg-marker sg-mark-movement">Shoulder flexion</span>}
+                {showPlaneMark && <span className="sg-marker sg-mark-plane">{t('Midsagittal plane')}</span>}
+                {showAxisMark && <span className="sg-marker sg-mark-axis">{t('Mediolateral axis')}</span>}
+                {showMovementMark && <span className="sg-marker sg-mark-movement">{t('Shoulder flexion')}</span>}
               </div>
             </div>
           </div>
@@ -255,12 +259,12 @@ export function SagittalPlaneInteractiveLab() {
         </div>
 
         <aside className="sp-lab-side" aria-label="Explore sagittal plane and axis concepts">
-          <h4>Explore a concept</h4>
+          <h4>{t('Explore a concept')}</h4>
           <p className="muted" style={{ margin: '4px 0 12px', fontSize: '13px' }}>
-            Choose a concept to seek the animation onto the plane, axis, or flexion arc. Use Manual zoom to zoom in.
+            {t('Choose a concept to seek the animation onto the plane, axis, or flexion arc. Use Manual zoom to zoom in.')}
           </p>
           <div className="sg-choices-col">
-            {FOCUS_PRESETS.map((item) => (
+            {focusPresets.map((item) => (
               <button
                 key={item.key}
                 type="button"
@@ -280,19 +284,19 @@ export function SagittalPlaneInteractiveLab() {
           </div>
 
           <div className="sg-legend" aria-label="Core rule summary">
-            <span>Plane = sheet of movement</span>
-            <span>Axis = line of rotation</span>
-            <span>Axis ⟂ plane</span>
+            <span>{t('Plane = sheet of movement')}</span>
+            <span>{t('Axis = line of rotation')}</span>
+            <span>{t('Axis perpendicular to plane')}</span>
           </div>
         </aside>
       </div>
 
       <div className="sp-quiz-box">
-        <h4>Check your understanding</h4>
+        <h4>{t('Check your understanding')}</h4>
         <div className="sp-quiz-q" style={{ borderTop: 0, marginTop: '6px', paddingTop: 0 }}>
-          <b>Which axis is perpendicular to the sagittal plane?</b>
+          <b>{t('Which axis is perpendicular to the sagittal plane?')}</b>
           <div className="sp-quiz-choices">
-            {QUIZ_CHOICES.map((c) => {
+            {quizChoices.map((c) => {
               const chosen = selectedAnswer === c.id;
               const cls = chosen ? (c.correct ? 'correct' : 'wrong') : '';
               return (

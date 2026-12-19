@@ -1,16 +1,25 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 const require = createRequire(import.meta.url);
-function compile(file) {
-  let code = ts.transpileModule(readFileSync(new URL(file, import.meta.url), 'utf8'), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, jsx: ts.JsxEmit.ReactJSX } }).outputText;
-  for (const name of ['react', 'react/jsx-runtime']) {
-    const url = pathToFileURL(require.resolve(name)).href;
-    code = code.replaceAll(`"${name}"`, JSON.stringify(url)).replaceAll(`'${name}'`, JSON.stringify(url));
+const runtime = pathToFileURL(require.resolve('react/jsx-runtime')).href;
+const reactUrl = pathToFileURL(require.resolve('react')).href;
+function compile(file, imports = {}) {
+  const url = file instanceof URL ? file : new URL(file, import.meta.url);
+  let code = ts.transpileModule(readFileSync(url, 'utf8'), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, jsx: ts.JsxEmit.ReactJSX } }).outputText;
+  for (const match of code.matchAll(/from ['"](\.[^'"]+)['"]/g)) {
+    const spec = match[1];
+    if (!imports[spec]) {
+      const tsx = new URL(spec + '.tsx', url);
+      imports[spec] = compile(existsSync(tsx) ? tsx : new URL(spec + '.ts', url));
+    }
+  }
+  for (const [from, to] of Object.entries({ 'react/jsx-runtime': runtime, 'react': reactUrl, ...imports })) {
+    code = code.replaceAll(`"${from}"`, JSON.stringify(to)).replaceAll(`'${from}'`, JSON.stringify(to));
   }
   return `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`;
 }

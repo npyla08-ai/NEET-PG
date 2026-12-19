@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { assetUrl } from '../../lib/assets';
+import { useLanguage, useTranslatedObject } from '../i18n/translationContext';
 
 type CompoundLessonId = 'forearm' | 'foot' | 'thumb' | 'jaw_open' | 'jaw_translate' | 'scapula';
 
@@ -180,9 +181,13 @@ export function SpecialCompoundInteractiveLab() {
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const { t } = useLanguage();
+  const translatedLessons = useTranslatedObject(COMPOUND_LESSONS);
+  const translatedGuides = useTranslatedObject(LABEL_GUIDES);
 
-  const lesson = COMPOUND_LESSONS[activeIndex];
-  const guides = LABEL_GUIDES[lesson.id];
+  const lesson = translatedLessons[activeIndex];
+  const rawLesson = COMPOUND_LESSONS[activeIndex];
+  const guides = translatedGuides[rawLesson.id];
   const effectiveLabelsOn = labelsOn && scale <= 1.01;
   const showLine = currentTime < 0.55 || currentTime > duration - 0.55;
   const chosenOption = answersByLesson[lesson.id];
@@ -265,11 +270,11 @@ export function SpecialCompoundInteractiveLab() {
       <div className="sp-lab-header">
         <div>
           <span className="callout-eyebrow" style={{ color: 'var(--accent)' }}>
-            INTERACTIVE MOVEMENT LAB · 6 SPECIAL COMPOUND ANIMATIONS
+            {t('INTERACTIVE MOVEMENT LAB · 6 SPECIAL COMPOUND ANIMATIONS')}
           </span>
-          <h3>Special Compound Movements: Forearm, Foot, Jaw &amp; Scapula</h3>
+          <h3>{t('Special Compound Movements: Forearm, Foot, Jaw & Scapula')}</h3>
           <p className="muted">
-            Forearm · Foot · Thumb · Temporomandibular joint · Scapula. Animations open at normal 1.0× view; use Manual zoom or Focus whenever you want to zoom in.
+            {t('Forearm · Foot · Thumb · Temporomandibular joint · Scapula. Animations open at normal 1.0× view; use Manual zoom or Focus whenever you want to zoom in.')}
           </p>
         </div>
         <span className={`jm-status-chip ${lesson.state === 'usable' ? '' : 'warn'}`}>
@@ -279,7 +284,7 @@ export function SpecialCompoundInteractiveLab() {
 
       {/* 6-Movement Selector Bar */}
       <div className="jm-lesson-strip" role="tablist" aria-label="Special compound movements">
-        {COMPOUND_LESSONS.map((item, idx) => (
+        {translatedLessons.map((item, idx) => (
           <button
             key={item.id}
             type="button"
@@ -339,8 +344,9 @@ export function SpecialCompoundInteractiveLab() {
                 aria-hidden="true"
               >
                 {guides.map((g) => {
-                  const width = Math.max(145, g.name.length * 8 + 22);
-                  const lineX1 = g.boxX < 500 ? g.boxX + width : g.boxX;
+                  const width = Math.min(420, Math.max(145, g.name.length * 9 + 24));
+                  const boxX = g.boxX >= 500 ? Math.min(g.boxX, 990 - width) : g.boxX;
+                  const lineX1 = boxX < 500 ? boxX + width : boxX;
                   return (
                     <g key={g.name}>
                       {showLine && (
@@ -355,14 +361,14 @@ export function SpecialCompoundInteractiveLab() {
                       )}
                       <rect
                         className="jm-callout-box"
-                        x={g.boxX}
+                        x={boxX}
                         y={g.boxY}
                         width={width}
                         height={29}
                         rx={9}
                         ry={9}
                       />
-                      <text className="jm-callout-text" style={{ fontSize: '12px' }} x={g.boxX + 12} y={g.boxY + 19}>
+                      <text className="jm-callout-text" style={{ fontSize: '12px' }} x={boxX + 12} y={g.boxY + 19}>
                         {g.name}
                       </text>
                       {showLine && (
@@ -460,12 +466,12 @@ export function SpecialCompoundInteractiveLab() {
 
         <aside className="sp-lab-side" aria-label="Movement concept and muscle innervation">
           <div className="sp-explain" style={{ marginTop: 0 }}>
-            <strong>Understand the movement</strong>
+            <strong>{t('Understand the movement')}</strong>
             <p>{lesson.concept}</p>
           </div>
 
           <div className="jm-side-block">
-            <h4>Muscles &amp; innervation</h4>
+            <h4>{t('Muscles & innervation')}</h4>
             <div className="jm-muscles-list">
               {lesson.muscles.map((m) => (
                 <div key={m.name} className="jm-muscle-item">
@@ -477,13 +483,13 @@ export function SpecialCompoundInteractiveLab() {
           </div>
 
           <div className="jm-caveat">
-            <strong>Video review note:</strong> {lesson.caution}
+            <strong>{t('Video review note')}:</strong> {lesson.caution}
           </div>
         </aside>
       </div>
 
       <div className="sp-quiz-box">
-        <h4>Quick self-check · {lesson.name}</h4>
+        <h4>{t('Quick self-check')} · {lesson.name}</h4>
         <div className="sp-quiz-q" style={{ borderTop: 0, marginTop: '6px', paddingTop: 0 }}>
           <b>{lesson.question}</b>
           <div className="sp-quiz-choices">

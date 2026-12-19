@@ -28,6 +28,7 @@ import {
 } from '../review/medicalValidationStorage';
 import { verifyUnitPermanently, type PublicCatalog } from '../../services/catalogApi';
 import { readLocalStudentProgress, recordSubtopicStudy } from '../progress/progressStorage';
+import { useLanguage, useTranslatedObject } from '../i18n/translationContext';
 import type { AuthSession } from '../auth/authStorage';
 import { GuestLockCard } from '../../components/GuestLockNotice';
 import { AudioOverviewPanel } from '../audio/AudioOverviewPanel';
@@ -64,7 +65,10 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
   const [position, setPosition] = useState(() => readLearningPosition(lesson.unitId, lesson.sessions.map((s) => s.id)));
   const [message, setMessage] = useState('Reading position is saved in this browser; it does not record mastery.');
   const [validationTick, setValidationTick] = useState(0);
+  const { t } = useLanguage();
+  const translatedLesson = useTranslatedObject(lesson);
   const current = lesson.sessions.find((s) => s.id === position.sessionId) ?? lesson.sessions[0];
+  const displayCurrent = translatedLesson.sessions.find((s) => s.id === position.sessionId) ?? translatedLesson.sessions[0];
   const mode = position.mode;
   const isSectionalAnatomy = lesson.unitId === DIAPHRAGM_UNIT;
   const { chapter, section } = locationFor(unitsById.get(lesson.unitId)!);
@@ -148,10 +152,10 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
           Back to Anatomy Library
         </button>
       </div>
-      <div className="eyebrow">{section?.title.toUpperCase()} · {isFaculty ? 'MEDICAL REVIEW WORKSPACE' : 'CLINICAL STUDY MODULE'}</div>
-      <h1>{lesson.title}</h1>
+      <div className="eyebrow">{section?.title ? t(section.title).toUpperCase() : ''} · {isFaculty ? t('MEDICAL REVIEW WORKSPACE') : t('CLINICAL STUDY MODULE')}</div>
+      <h1>{translatedLesson.title}</h1>
       <p className="breadcrumb">
-        {section?.title} / {chapter?.title}
+        {section?.title ? t(section.title) : ''} / {chapter?.title ? t(chapter.title) : ''}
       </p>
       {isFullyApproved ? (
         <div className="notice" style={{ background: '#ecfdf5', borderLeftColor: '#10b981', color: '#065f46', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
@@ -231,23 +235,23 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
       <div className="no-print">
         <nav className="learning-tabs" aria-label="Learning modes">
           <button aria-pressed={mode === 'study'} className={mode === 'study' ? 'selected' : ''} onClick={() => update(current.id, 'study')}>
-            📖 Detailed Study
+            📖 {t('Detailed Study')}
           </button>
           <button aria-pressed={mode === 'spotters'} className={mode === 'spotters' ? 'selected' : ''} onClick={() => update(current.id, 'spotters')}>
-            {isGuest ? '🔒 ' : '🎯 '}Visual Spotters (OSPE)
+            {isGuest ? '🔒 ' : '🎯 '}{t('Visual Spotters (OSPE)')}
             {isSectionalAnatomy ? ` (${DIAPHRAGM_SPOTTER_COUNT})` : lesson.spotterSet
               ? ` (${lesson.unitId === 'ANAT-S02-C02-U01' ? upperLimbSpotters.length : lesson.unitId === 'ANAT-S01-C01-U01' ? U01_TOTAL_SPOTTERS_COUNT : lesson.unitId === 'ANAT-S01-C01-U02' ? U02_TOTAL_SPOTTERS_COUNT : lesson.spotterSet.stations.length})`
               : ''}
           </button>
           <button aria-pressed={mode === 'scenarios'} className={mode === 'scenarios' ? 'selected' : ''} onClick={() => update(current.id, 'scenarios')}>
-            {isGuest ? '🔒 ' : '🩺 '}Bedside Scenarios
+            {isGuest ? '🔒 ' : '🩺 '}{t('Bedside Scenarios')}
             {lesson.bedsideScenarios?.length ? ` (${lesson.bedsideScenarios.length})` : ''}
           </button>
           <button aria-pressed={mode === 'revision'} className={mode === 'revision' ? 'selected' : ''} onClick={() => update(current.id, 'revision')}>
-            ⚡ Quick Revision
+            ⚡ {t('Quick Revision')}
           </button>
           <button aria-pressed={mode === 'audio'} className={mode === 'audio' ? 'selected' : ''} onClick={() => update(current.id, 'audio')}>
-            {isGuest ? '🔒 ' : '🎧 '}Audio Overview
+            {isGuest ? '🔒 ' : '🎧 '}{t('Audio Overview')}
           </button>
         </nav>
 
@@ -284,7 +288,7 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
                   )}
                 </div>
               )}
-              {lesson.sessions.map((s, i) => {
+              {translatedLesson.sessions.map((s, i) => {
                 const val = isFaculty ? readValidation(lesson.unitId, s.id) : null;
                 return (
                   <button
@@ -294,7 +298,7 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
                     onClick={() => update(s.id)}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-                      <span>Session {i + 1}</span>
+                      <span>{t('Session')} {i + 1}</span>
                       {isFaculty && val?.isPerfect && (
                         <span style={{ fontSize: '10px', color: '#047857', background: '#d1fae5', padding: '1px 6px', borderRadius: '4px', fontWeight: 700 }}>
                           ✓ Perfect
@@ -313,7 +317,7 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
             </nav>
             <section className="learning-pane">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-                <h2 style={{ margin: '6px 0' }}>{current.heading}</h2>
+                <h2 style={{ margin: '6px 0' }}>{displayCurrent.heading}</h2>
                 {isAuthenticated && (
                   <button
                     type="button"
@@ -328,43 +332,43 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
                       fontWeight: 700,
                     }}
                   >
-                    {subtopicCompleted ? '✓ Subtopic Completed' : '○ Mark Subtopic Completed'}
+                    {subtopicCompleted ? `✓ ${t('Subtopic Completed')}` : `○ ${t('Mark Subtopic Completed')}`}
                   </button>
                 )}
               </div>
               <p className="lesson-objective-box">
-                <strong>Objective:</strong> {current.objective}
+                <strong>{t('Objective')}:</strong> {displayCurrent.objective}
               </p>
               <p className="lesson-prose" style={{ lineHeight: 1.72, fontSize: '15.5px' }}>
-                {renderInlineBold(current.text)}
+                {renderInlineBold(displayCurrent.text)}
               </p>
 
               {current.id === DIAPHRAGM_UNIT + '-s1' && <DiaphragmInteractiveLab key={current.id} onSpotters={() => update(current.id, 'spotters')} />}
 
-              {current.keyPoints && current.keyPoints.length > 0 && (
+              {displayCurrent.keyPoints && displayCurrent.keyPoints.length > 0 && (
                 <div className="lesson-keypoints-card">
-                  <h3>Key Anatomical Concepts</h3>
+                  <h3>{t('Key Anatomical Concepts')}</h3>
                   <ul className="learning-points">
-                    {current.keyPoints.map((pt) => (
+                    {displayCurrent.keyPoints.map((pt) => (
                       <li key={pt}>{renderInlineBold(pt)}</li>
                     ))}
                   </ul>
                 </div>
               )}
 
-              {current.table && (
+              {displayCurrent.table && (
                 <div className="lesson-table-wrap">
-                  {current.table.caption && <div className="lesson-table-caption">{current.table.caption}</div>}
+                  {displayCurrent.table.caption && <div className="lesson-table-caption">{displayCurrent.table.caption}</div>}
                   <table className="lesson-comparison-table">
                     <thead>
                       <tr>
-                        {current.table.headers.map((h) => (
+                        {displayCurrent.table.headers.map((h) => (
                           <th key={h} scope="col">{h}</th>
                         ))}
                       </tr>
                     </thead>
                     <tbody>
-                      {current.table.rows.map((row, rIdx) => (
+                      {displayCurrent.table.rows.map((row, rIdx) => (
                         <tr key={rIdx}>
                           {row.map((cell, cIdx) => (
                             <td key={cIdx}>{cIdx === 0 ? <strong>{cell}</strong> : cell}</td>
@@ -376,18 +380,18 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
                 </div>
               )}
 
-              {(current.clinicalCorrelation || current.highYieldTrap) && (
+              {(displayCurrent.clinicalCorrelation || displayCurrent.highYieldTrap) && (
                 <div className="lesson-callouts-grid">
-                  {current.clinicalCorrelation && (
+                  {displayCurrent.clinicalCorrelation && (
                     <div className="lesson-callout clinical">
-                      <span className="callout-eyebrow">🩺 CLINICAL CORRELATION</span>
-                      <p>{renderInlineBold(current.clinicalCorrelation)}</p>
+                      <span className="callout-eyebrow">🩺 {t('CLINICAL CORRELATION')}</span>
+                      <p>{renderInlineBold(displayCurrent.clinicalCorrelation)}</p>
                     </div>
                   )}
-                  {current.highYieldTrap && (
+                  {displayCurrent.highYieldTrap && (
                     <div className="lesson-callout trap">
-                      <span className="callout-eyebrow">⚠️ NEET-PG EXAM TRAP</span>
-                      <p>{renderInlineBold(current.highYieldTrap)}</p>
+                      <span className="callout-eyebrow">⚠️ {t('NEET-PG EXAM TRAP')}</span>
+                      <p>{renderInlineBold(displayCurrent.highYieldTrap)}</p>
                     </div>
                   )}
                 </div>
@@ -408,8 +412,8 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
                   )}
                 </>
               )}
-              {lesson.clinicalPearls && lesson.clinicalPearls.length > 0 && (
-                <ClinicalPearlsCard pearls={lesson.clinicalPearls} />
+              {translatedLesson.clinicalPearls && translatedLesson.clinicalPearls.length > 0 && (
+                <ClinicalPearlsCard pearls={translatedLesson.clinicalPearls} />
               )}
 
               {/* Medical Expert Validation Box — strictly visible only to Medical Reviewer / Faculty accounts */}
@@ -446,31 +450,31 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
             <section className="learning-pane" aria-label="Practical exam spotter stations">
               <DiaphragmSpotterLab key={authSession!.user!.id} userId={authSession!.user!.id} />
             </section>
-          ) : lesson.unitId === 'ANAT-S01-C01-U01' && lesson.spotterSet ? (
+          ) : lesson.unitId === 'ANAT-S01-C01-U01' && translatedLesson.spotterSet ? (
             <section className="learning-pane" style={{ padding: 0, overflow: 'hidden' }} aria-label="Practical exam spotter stations">
               <GeneralAnatomyU01SpotterLab
                 unitId={lesson.unitId}
-                unitTitle={lesson.title}
+                unitTitle={translatedLesson.title}
                 sessionId={current.id}
-                spotterSet={lesson.spotterSet}
+                spotterSet={translatedLesson.spotterSet}
               />
             </section>
-          ) : lesson.unitId === 'ANAT-S01-C01-U02' && lesson.spotterSet ? (
+          ) : lesson.unitId === 'ANAT-S01-C01-U02' && translatedLesson.spotterSet ? (
             <section className="learning-pane" style={{ padding: 0, overflow: 'hidden' }} aria-label="Practical exam spotter stations">
               <JointMovementsSpotterLab
                 unitId={lesson.unitId}
-                unitTitle={lesson.title}
+                unitTitle={translatedLesson.title}
                 sessionId={current.id}
-                spotterSet={lesson.spotterSet}
+                spotterSet={translatedLesson.spotterSet}
               />
             </section>
-          ) : lesson.unitId === 'ANAT-S02-C02-U01' && lesson.spotterSet ? (
+          ) : lesson.unitId === 'ANAT-S02-C02-U01' && translatedLesson.spotterSet ? (
             <section className="learning-pane" style={{ padding: 0, overflow: 'hidden' }} aria-label="Practical exam spotter stations">
               <UpperLimbSpotterLab />
             </section>
-          ) : lesson.spotterSet && lesson.spotterSet.stations.length > 0 ? (
+          ) : translatedLesson.spotterSet && translatedLesson.spotterSet.stations.length > 0 ? (
             <section className="learning-pane" style={{ padding: 0, overflow: 'hidden' }} aria-label="Practical exam spotter stations">
-              <LessonSpotterLab unitId={lesson.unitId} unitTitle={lesson.title} spotterSet={lesson.spotterSet} />
+              <LessonSpotterLab unitId={lesson.unitId} unitTitle={translatedLesson.title} spotterSet={translatedLesson.spotterSet} />
             </section>
           ) : (
             <section className="learning-pane" aria-label="Practical exam spotter template">
@@ -488,13 +492,13 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
                 onSignIn={() => (onOpenLogin ? onOpenLogin() : navigate('/login'))}
               />
             </section>
-          ) : lesson.bedsideScenarios && lesson.bedsideScenarios.length > 0 ? (
+          ) : translatedLesson.bedsideScenarios && translatedLesson.bedsideScenarios.length > 0 ? (
             <section className="learning-pane" aria-label="Bedside clinical cases">
-              <h2>Bedside Clinical Scenarios & Examination Signs</h2>
+              <h2>{t('Bedside Clinical Scenarios & Examination Signs')}</h2>
               <p className="muted" style={{ margin: '4px 0 16px' }}>
-                Case-based problem solving linking living anatomy, surgical exposures, and physical examination findings.
+                {t('Case-based problem solving linking living anatomy, surgical exposures, and physical examination findings.')}
               </p>
-              {lesson.bedsideScenarios.map((sc, idx) => (
+              {translatedLesson.bedsideScenarios.map((sc, idx) => (
                 <BedsideScenarioCard key={sc.id} scenario={sc} index={idx} />
               ))}
             </section>
@@ -507,13 +511,13 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
 
         {mode === 'revision' && (
           <section className="learning-pane">
-            <h2>Quick Revision & High-Yield Takeaways</h2>
+            <h2>{t('Quick Revision & High-Yield Takeaways')}</h2>
             <ul className="learning-points">
-              {lesson.takeaways.map((t) => (
-                <li key={t}>{t}</li>
+              {translatedLesson.takeaways.map((tk) => (
+                <li key={tk}>{tk}</li>
               ))}
             </ul>
-            <p className="muted small">These points summarize key high-frequency exam concepts; they do not replace detailed dissection study.</p>
+            <p className="muted small">{t('These points summarize key high-frequency exam concepts; they do not replace detailed dissection study.')}</p>
           </section>
         )}
 
@@ -535,11 +539,11 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
         )}
 
         <section className="learning-pane recall-section" style={{ minHeight: 'auto', padding: '24px 28px', marginTop: '20px' }}>
-          <h2 style={{ marginTop: 0 }}>Check your understanding</h2>
-          <p style={{ fontSize: '15px', fontWeight: 600 }}>{lesson.recall.question}</p>
+          <h2 style={{ marginTop: 0 }}>{t('Check your understanding')}</h2>
+          <p style={{ fontSize: '15px', fontWeight: 600 }}>{translatedLesson.recall.question}</p>
           <details key={lesson.unitId} className="recall-answer" style={{ marginTop: '10px' }}>
-            <summary style={{ cursor: 'pointer', fontWeight: 600, color: 'var(--accent)' }}>Reveal explanation</summary>
-            <p style={{ marginTop: '8px', lineHeight: 1.6 }}>{lesson.recall.answer}</p>
+            <summary style={{ cursor: 'pointer', fontWeight: 600, color: 'var(--accent)' }}>{t('Reveal explanation')}</summary>
+            <p style={{ marginTop: '8px', lineHeight: 1.6 }}>{translatedLesson.recall.answer}</p>
           </details>
         </section>
       </div>

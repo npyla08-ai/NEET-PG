@@ -1,27 +1,30 @@
 import { useRef, useState } from 'react';
 import { assetUrl } from '../../lib/assets';
 import stations from './diaphragmSpotters.json';
+import { useLanguage, useTranslatedObject } from '../i18n/translationContext';
 
 type Station = typeof stations[number];
 
 export function CrossingPlayer({ index, onSelect }: { index: number; onSelect: (index: number) => void }) {
+  const { t } = useLanguage();
+  const translatedStations = useTranslatedObject(stations);
   return (
     <section className="sp-lab-card" aria-label="Diaphragm interactive video lab">
       <div className="sp-lab-header">
         <div>
-          <span className="callout-eyebrow">Interactive video lab</span>
-          <h3>Follow the diaphragmatic crossings</h3>
-          <p className="muted">Each clip opens at normal size (1.0&times;). Follow the slice plane and use Focus to inspect the torso.</p>
+          <span className="callout-eyebrow">{t('Interactive video lab')}</span>
+          <h3>{t('Follow the diaphragmatic crossings')}</h3>
+          <p className="muted">{t('Each clip opens at normal size (1.0×). Follow the slice plane and use Focus to inspect the torso.')}</p>
         </div>
-        <span className="jm-status-chip warn">Teaching model</span>
+        <span className="jm-status-chip warn">{t('Teaching model')}</span>
       </div>
       <div className="jm-lesson-strip" role="tablist" aria-label="Crossing clips">
-        {stations.map((station, i) => (
+        {translatedStations.map((station, i) => (
           <button className="sp-term-btn jm-lesson-tab" key={station.id} type="button" role="tab"
             aria-selected={i === index} onClick={() => onSelect(i)}><strong>{station.tab}</strong></button>
         ))}
       </div>
-      <Clip key={stations[index].id} station={stations[index]} />
+      <Clip key={translatedStations[index].id} station={translatedStations[index]} />
     </section>
   );
 }
@@ -31,6 +34,7 @@ function clock(seconds: number) {
 }
 
 function Clip({ station }: { station: Station }) {
+  const { t } = useLanguage();
   const video = useRef<HTMLVideoElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
@@ -71,8 +75,8 @@ function Clip({ station }: { station: Station }) {
                 onError={() => setMessage('The video could not load. The labeled torso and station image are available below the lesson explanation.')} />
             </div>
             {showLabels && <svg className="nx-svg-overlay" viewBox="0 0 480 270" aria-hidden="true">
-              <rect className="jm-callout-box" x="316" y="14" width="155" height="19" rx="4" />
-              <text className="jm-callout-text" x="323" y="26">{station.tab} · {station.title}</text>
+              <rect className="jm-callout-box" x="235" y="14" width="235" height="19" rx="4" />
+              <text className="jm-callout-text" x="242" y="26">{station.tab} · {station.title}</text>
             </svg>}
           </div>
           <div className="sp-tools">
@@ -95,14 +99,14 @@ function Clip({ station }: { station: Station }) {
           <div className="sp-stage-note" role="status">{message || 'The clip label is visible at normal zoom when Labels is on.'}</div>
         </div>
         <aside className="sp-lab-side">
-          <div className="sp-explain" aria-live="polite"><strong>{time < 2 ? 'Orient yourself' : 'Follow the crossing'}</strong><p>{time < 2 ? 'Locate the diaphragm and spine before following the horizontal plane.' : station.explanation}</p></div>
-          <div className="jm-side-block"><h4>Learning objective</h4><p>{station.objective}.</p></div>
-          <div className="jm-side-block"><h4>Landmark</h4><p>{station.targets[station.primaryTarget].detail}</p></div>
+          <div className="sp-explain" aria-live="polite"><strong>{time < 2 ? t('Orient yourself') : t('Follow the crossing')}</strong><p>{time < 2 ? t('Locate the diaphragm and spine before following the horizontal plane.') : station.explanation}</p></div>
+          <div className="jm-side-block"><h4>{t('Learning objective')}</h4><p>{station.objective}.</p></div>
+          <div className="jm-side-block"><h4>{t('Landmark')}</h4><p>{station.targets[station.primaryTarget].detail}</p></div>
           <div className="jm-caveat">{station.caution}</div>
         </aside>
       </div>
       <div className="sp-quiz-box">
-        <h4>Check your understanding</h4><p>{relation.question}</p>
+        <h4>{t('Check your understanding')}</h4><p>{relation.question}</p>
         <div className="sp-quiz-choices">{relation.options.map((option, i) => (
           <button key={option} type="button" disabled={chosen !== null} onClick={() => setChosen(i)}
             className={chosen === null ? '' : i === relation.answer ? 'correct' : i === chosen ? 'wrong' : ''}>{option}</button>
