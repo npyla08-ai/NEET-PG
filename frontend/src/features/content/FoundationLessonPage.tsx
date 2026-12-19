@@ -5,7 +5,8 @@ import { unitsById, locationFor } from '../../lib/catalog';
 import { readLearningPosition, saveLearningPosition, type LearningMode } from '../learning/learningPosition';
 import type { FoundationLesson } from './contentLibrary';
 import { DiaphragmInteractiveLab } from './DiaphragmInteractiveLab';
-import { SectionalSpotterLab, DIAPHRAGM_UNIT, DIAPHRAGM_SPOTTER_COUNT, ABDOMINAL_SPOTTER_COUNT } from './DiaphragmSpotterLab';
+import { SectionalSpotterLab, DIAPHRAGM_UNIT, sectionalSessions, pinCount } from './DiaphragmSpotterLab';
+import { ClinicalTrianglesInteractiveLab } from './ClinicalTrianglesInteractiveLab';
 import { AbdominalLevelsInteractiveLab } from './AbdominalLevelsInteractiveLab';
 import { GeneralAnatomyVisual } from './GeneralAnatomyVisual';
 import { StandardPositionInteractiveLab } from './StandardPositionInteractiveLab';
@@ -37,12 +38,7 @@ import {
   SpottersPlaceholderPanel,
 } from './TopicFieldPlaceholders';
 
-const sectionalSessions: Record<string, { title: string; pins: number }> = {
-  [DIAPHRAGM_UNIT + '-s1']: { title: 'Diaphragm · T8–T12', pins: DIAPHRAGM_SPOTTER_COUNT },
-  [DIAPHRAGM_UNIT + '-s2']: { title: 'Abdomen & pelvis · L1–S3', pins: ABDOMINAL_SPOTTER_COUNT },
-  [DIAPHRAGM_UNIT + '-s3']: { title: 'Imaging planes & triangles', pins: 0 },
-};
-const totalSectionalPins = Object.values(sectionalSessions).reduce((sum, item) => sum + item.pins, 0);
+const totalSectionalPins = Object.values(sectionalSessions).reduce((sum, item) => sum + pinCount(item), 0);
 
 function renderInlineBold(text: string) {
   const parts = text.split(/(\*\*[^*]+\*\*)/g);
@@ -272,7 +268,7 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
           <div className={isSectionalAnatomy ? 'foundation-layout sectional-layout' : 'foundation-layout'}>
             {isSectionalAnatomy && mode === 'spotters' && (
               <p className="sectional-guidance" role="status">
-                {currentSet?.pins ? 'Choose a session to switch spotters.' : 'Session 3 has no image spotters. Choose Session 1 or 2 to practise.'}
+                Choose a session to switch spotters.
               </p>
             )}
             <nav className="session-sidebar" aria-label="Lesson sessions">
@@ -314,7 +310,7 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
                     key={s.id}
                     className={`session-button ${current.id === s.id ? 'selected' : ''}`}
                     aria-current={current.id === s.id ? 'step' : undefined}
-                    onClick={() => update(s.id, set && !set.pins ? 'study' : mode)}
+                    onClick={() => update(s.id)}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
                       <span>Session {i + 1}</span>
@@ -330,9 +326,7 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
                       )}
                     </div>
                     <strong>{mode === 'study' && s.id === DIAPHRAGM_UNIT + '-s1' ? 'Neck & thorax · C3–T12' : set?.title ?? s.heading}</strong>
-                    {set && <span className="sectional-count">{set.pins
-                      ? `${set.pins} spotter pins`
-                      : mode === 'spotters' ? 'Open study · No spotters' : 'Study only · No spotters'}</span>}
+                    {set && <span className="sectional-count">{pinCount(set)} spotter pins</span>}
                   </button>
                 );
               })}
@@ -367,6 +361,7 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
 
               {current.id === DIAPHRAGM_UNIT + '-s1' && <DiaphragmInteractiveLab key={current.id} onSpotters={openSessionSpotters} />}
               {isAbdominalSession && <AbdominalLevelsInteractiveLab onSpotters={openSessionSpotters} />}
+              {current.id === DIAPHRAGM_UNIT + '-s3' && <ClinicalTrianglesInteractiveLab onSpotters={openSessionSpotters} />}
 
               {current.keyPoints && current.keyPoints.length > 0 && (
                 <div className="lesson-keypoints-card">
@@ -461,7 +456,7 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
         )}
 
         {mode === 'spotters' && (
-          isSectionalAnatomy && !currentSet?.pins ? null : isGuest ? (
+          isGuest ? (
             <section className="learning-pane" aria-label="Visual Spotters locked">
               <GuestLockCard
                 title="Visual Spotters (OSPE) Require Sign In"
@@ -469,9 +464,9 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
                 onSignIn={() => (onOpenLogin ? onOpenLogin() : navigate('/login'))}
               />
             </section>
-          ) : isSectionalAnatomy ? (
+          ) : currentSet ? (
             <section className="learning-pane abdominal-spotters" aria-label="Practical exam spotter stations">
-              <SectionalSpotterLab key={current.id + authSession!.user!.id} userId={authSession!.user!.id} pelvic={isAbdominalSession} />
+              <SectionalSpotterLab key={current.id + authSession!.user!.id} userId={authSession!.user!.id} sessionId={current.id} />
             </section>
           ) : lesson.unitId === 'ANAT-S01-C01-U01' && lesson.spotterSet ? (
             <section className="learning-pane" style={{ padding: 0, overflow: 'hidden' }} aria-label="Practical exam spotter stations">

@@ -1,0 +1,406 @@
+[
+  {
+    "id": "planes",
+    "tab": "Planes",
+    "level": "Planes",
+    "title": "Anatomical planes",
+    "subtitle": "Front oblique view",
+    "explanation": "Use the body as the reference. Sagittal divides right from left, coronal divides front from back, and transverse divides upper from lower.",
+    "objective": "Find the transverse plane",
+    "hint": "Look for the horizontal sheet across the abdomen.",
+    "primaryTarget": 2,
+    "relation": {
+      "question": "Which plane gives an axial section?",
+      "options": [
+        "Coronal",
+        "Transverse",
+        "Sagittal"
+      ],
+      "answer": 1
+    },
+    "targets": [
+      {
+        "pin": "A",
+        "x": 56,
+        "y": 23,
+        "ask": "Which structure is shown at pin A?",
+        "options": [
+          "Coronal plane",
+          "Transverse plane",
+          "Oblique plane",
+          "Sagittal plane"
+        ],
+        "correct": 3,
+        "detail": "The blue vertical sheet runs from front to back and divides the body into right and left portions."
+      },
+      {
+        "pin": "B",
+        "x": 37,
+        "y": 32,
+        "ask": "Which structure is shown at pin B?",
+        "options": [
+          "Oblique plane",
+          "Sagittal plane",
+          "Coronal plane",
+          "Transverse plane"
+        ],
+        "correct": 2,
+        "detail": "The green vertical sheet separates anterior and posterior portions. It is also called the frontal plane."
+      },
+      {
+        "pin": "C",
+        "x": 60,
+        "y": 54,
+        "ask": "Which structure is shown at pin C?",
+        "options": [
+          "Coronal plane",
+          "Transverse plane",
+          "Oblique plane",
+          "Sagittal plane"
+        ],
+        "correct": 1,
+        "detail": "The orange horizontal sheet separates superior and inferior portions. This is the axial plane used in the earlier sections."
+      }
+    ],
+    "imageFile": "spotter_01_planes.webp",
+    "caution": "Teaching illustration pending faculty review. Use it for identification only."
+  },
+  {
+    "id": "safety",
+    "tab": "Chest",
+    "level": "Chest",
+    "title": "Triangle of safety",
+    "subtitle": "Lateral chest wall",
+    "explanation": "Pectoralis major forms the anterior boundary and latissimus dorsi the posterior boundary. The base is near the fifth intercostal space.",
+    "objective": "Find the triangle of safety",
+    "hint": "Look below the axilla, between the two large muscles.",
+    "primaryTarget": 2,
+    "relation": {
+      "question": "Which muscle forms the posterior boundary?",
+      "options": [
+        "Latissimus dorsi",
+        "Pectoralis major",
+        "Trapezius"
+      ],
+      "answer": 0
+    },
+    "targets": [
+      {
+        "pin": "A",
+        "x": 55,
+        "y": 36,
+        "ask": "Which structure is shown at pin A?",
+        "options": [
+          "Triangle of safety",
+          "Serratus anterior",
+          "Pectoralis major",
+          "Latissimus dorsi"
+        ],
+        "correct": 2,
+        "detail": "The lateral edge of this fan-shaped muscle forms the anterior boundary."
+      },
+      {
+        "pin": "B",
+        "x": 37.5,
+        "y": 48,
+        "ask": "Which structure is shown at pin B?",
+        "options": [
+          "Pectoralis major",
+          "Latissimus dorsi",
+          "Triangle of safety",
+          "Serratus anterior"
+        ],
+        "correct": 1,
+        "detail": "The anterior edge of this muscle marks the posterior boundary."
+      },
+      {
+        "pin": "C",
+        "x": 44.5,
+        "y": 59,
+        "ask": "Which structure is shown at pin C?",
+        "options": [
+          "Triangle of safety",
+          "Serratus anterior",
+          "Pectoralis major",
+          "Latissimus dorsi"
+        ],
+        "correct": 0,
+        "detail": "The green region lies between the two muscles below the axilla. The drawing shows approximate surface relationships."
+      }
+    ],
+    "imageFile": "spotter_02_safety.webp",
+    "caution": "Teaching illustration pending faculty review. Use it for identification only.",
+    "clipFile": "01_safety.mp4",
+    "cue": "Watch the chest wall layers appear beneath the raised arm.",
+    "transition": 4,
+    "stageNote": "The green area shows the surface triangle below the axilla."
+  },
+  {
+    "id": "bundle",
+    "tab": "Intercostal",
+    "level": "Intercostal",
+    "title": "Intercostal bundle",
+    "subtitle": "Chest wall cutaway",
+    "explanation": "The main intercostal bundle lies in the costal groove along the lower margin of the rib above. Read it from superior to inferior as vein, artery, nerve (VAN).",
+    "objective": "Find the intercostal nerve",
+    "hint": "Look for the yellow cord below the red vessel in the upper bundle.",
+    "primaryTarget": 2,
+    "relation": {
+      "question": "Which structure is lowest in the main bundle?",
+      "options": [
+        "Vein",
+        "Artery",
+        "Nerve"
+      ],
+      "answer": 2
+    },
+    "targets": [
+      {
+        "pin": "A",
+        "x": 48,
+        "y": 38.6,
+        "ask": "Which structure is shown at pin A?",
+        "options": [
+          "Intercostal muscle",
+          "Intercostal vein",
+          "Intercostal artery",
+          "Intercostal nerve"
+        ],
+        "correct": 1,
+        "detail": "The blue vessel is the uppermost member of the main bundle."
+      },
+      {
+        "pin": "B",
+        "x": 62,
+        "y": 47.5,
+        "ask": "Which structure is shown at pin B?",
+        "options": [
+          "Intercostal artery",
+          "Intercostal nerve",
+          "Intercostal muscle",
+          "Intercostal vein"
+        ],
+        "correct": 0,
+        "detail": "The red artery lies between the vein above and the nerve below."
+      },
+      {
+        "pin": "C",
+        "x": 53,
+        "y": 51,
+        "ask": "Which structure is shown at pin C?",
+        "options": [
+          "Intercostal muscle",
+          "Intercostal vein",
+          "Intercostal artery",
+          "Intercostal nerve"
+        ],
+        "correct": 3,
+        "detail": "The yellow nerve runs below the artery. A smaller collateral bundle is visible lower in the image."
+      }
+    ],
+    "imageFile": "spotter_03_bundle.webp",
+    "caution": "Teaching illustration pending faculty review. Use it for identification only."
+  },
+  {
+    "id": "auscultation",
+    "tab": "Back",
+    "level": "Back",
+    "title": "Triangle of auscultation",
+    "subtitle": "Posterior chest wall",
+    "explanation": "The triangle lies between trapezius medially, latissimus dorsi inferiorly and the scapula laterally. The relatively thin muscular covering helps transmit breath sounds.",
+    "objective": "Find the triangle of auscultation",
+    "hint": "Look just medial to the scapula on the right of the image.",
+    "primaryTarget": 1,
+    "relation": {
+      "question": "Which muscle forms the inferior boundary?",
+      "options": [
+        "Trapezius",
+        "Latissimus dorsi",
+        "Deltoid"
+      ],
+      "answer": 1
+    },
+    "targets": [
+      {
+        "pin": "A",
+        "x": 54,
+        "y": 32,
+        "ask": "Which structure is shown at pin A?",
+        "options": [
+          "Trapezius",
+          "Triangle of auscultation",
+          "Latissimus dorsi",
+          "Deltoid"
+        ],
+        "correct": 0,
+        "detail": "The lateral edge of trapezius forms the medial side of the triangle."
+      },
+      {
+        "pin": "B",
+        "x": 57.5,
+        "y": 58,
+        "ask": "Which structure is shown at pin B?",
+        "options": [
+          "Latissimus dorsi",
+          "Deltoid",
+          "Trapezius",
+          "Triangle of auscultation"
+        ],
+        "correct": 3,
+        "detail": "The highlighted space lies next to the medial border of the scapula."
+      },
+      {
+        "pin": "C",
+        "x": 61,
+        "y": 74,
+        "ask": "Which structure is shown at pin C?",
+        "options": [
+          "Trapezius",
+          "Triangle of auscultation",
+          "Latissimus dorsi",
+          "Deltoid"
+        ],
+        "correct": 2,
+        "detail": "The upper edge of this broad back muscle forms the lower boundary."
+      }
+    ],
+    "imageFile": "spotter_04_auscultation.webp",
+    "caution": "Teaching illustration pending faculty review. Use it for identification only."
+  },
+  {
+    "id": "hernia",
+    "tab": "Groin",
+    "level": "Groin",
+    "title": "Direct and indirect hernias",
+    "subtitle": "Paired groin illustrations",
+    "explanation": "Use the inferior epigastric vessels as the dividing line. A direct hernia lies medial to them in Hesselbach’s triangle. An indirect hernia enters the deep inguinal ring lateral to them.",
+    "objective": "Find the direct inguinal hernia",
+    "hint": "Look for the rounded bulge in the green area on the left panel.",
+    "primaryTarget": 1,
+    "relation": {
+      "question": "Which hernia enters the deep ring lateral to the inferior epigastric vessels?",
+      "options": [
+        "Direct inguinal",
+        "Femoral",
+        "Indirect inguinal"
+      ],
+      "answer": 2
+    },
+    "targets": [
+      {
+        "pin": "A",
+        "x": 27,
+        "y": 36,
+        "ask": "Which structure is shown at pin A?",
+        "options": [
+          "Direct inguinal hernia",
+          "Indirect inguinal hernia",
+          "Femoral hernia",
+          "Inferior epigastric vessels"
+        ],
+        "correct": 3,
+        "detail": "Follow the red and blue vessels along the lateral boundary of the green triangle in the left panel."
+      },
+      {
+        "pin": "B",
+        "x": 30,
+        "y": 51,
+        "ask": "Which structure is shown at pin B?",
+        "options": [
+          "Femoral hernia",
+          "Inferior epigastric vessels",
+          "Direct inguinal hernia",
+          "Indirect inguinal hernia"
+        ],
+        "correct": 2,
+        "detail": "The left panel shows a bulge medial to the vessels within Hesselbach’s triangle."
+      },
+      {
+        "pin": "C",
+        "x": 76,
+        "y": 59,
+        "ask": "Which structure is shown at pin C?",
+        "options": [
+          "Direct inguinal hernia",
+          "Indirect inguinal hernia",
+          "Femoral hernia",
+          "Inferior epigastric vessels"
+        ],
+        "correct": 1,
+        "detail": "On the right, the hernia follows the canal from the deep ring. Classify it by its origin relative to the vessels."
+      }
+    ],
+    "imageFile": "spotter_05_hernia.webp",
+    "caution": "Teaching illustration pending faculty review. Use it for identification only.",
+    "clipFile": "02_hernia.mp4",
+    "cue": "Compare the same vessels in both panels as the bulges develop.",
+    "transition": 3,
+    "stageNote": "Left panel = direct hernia. Right panel = indirect hernia."
+  },
+  {
+    "id": "femoral",
+    "tab": "Thigh",
+    "level": "Thigh",
+    "title": "Femoral triangle",
+    "subtitle": "Anterior upper thigh",
+    "explanation": "Read from lateral to medial as nerve, artery, vein, then the femoral canal with lymphatics. The femoral nerve lies outside the femoral sheath.",
+    "objective": "Find the femoral nerve",
+    "hint": "Look for the yellow branches lateral to the artery.",
+    "primaryTarget": 0,
+    "relation": {
+      "question": "Which structure lies outside the femoral sheath?",
+      "options": [
+        "Femoral nerve",
+        "Femoral vein",
+        "Femoral artery"
+      ],
+      "answer": 0
+    },
+    "targets": [
+      {
+        "pin": "A",
+        "x": 42.4,
+        "y": 34,
+        "ask": "Which structure is shown at pin A?",
+        "options": [
+          "Femoral vein",
+          "Femoral canal",
+          "Femoral nerve",
+          "Femoral artery"
+        ],
+        "correct": 2,
+        "detail": "The yellow nerve branches lateral to the red artery and outside the sheath."
+      },
+      {
+        "pin": "B",
+        "x": 45.8,
+        "y": 50,
+        "ask": "Which structure is shown at pin B?",
+        "options": [
+          "Femoral nerve",
+          "Femoral artery",
+          "Femoral vein",
+          "Femoral canal"
+        ],
+        "correct": 1,
+        "detail": "The red artery is medial to the nerve and lateral to the vein."
+      },
+      {
+        "pin": "C",
+        "x": 49.7,
+        "y": 35,
+        "ask": "Which structure is shown at pin C?",
+        "options": [
+          "Femoral vein",
+          "Femoral canal",
+          "Femoral nerve",
+          "Femoral artery"
+        ],
+        "correct": 0,
+        "detail": "The blue vein is medial to the artery just below the inguinal ligament. The green lymphatics lie further medially."
+      }
+    ],
+    "imageFile": "spotter_06_femoral.webp",
+    "caution": "Teaching illustration pending faculty review. Use it for identification only."
+  }
+]

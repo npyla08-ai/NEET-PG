@@ -117,3 +117,15 @@
   .sectional-layout .session-button strong { grid-column: 1 / -1; }
   .sectional-layout .session-button .sectional-count { grid-area: 1 / 2; text-align: right; }
 }
+.clinical-tour-panel { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+.clinical-tour { margin-bottom: .75rem; }
+.clinical-trace { fill: none; stroke: #5eead4; stroke-width: 3; stroke-dasharray: 1; filter: drop-shadow(0 0 2px #061722); }
+@media (prefers-reduced-motion: no-preference) {
+  .clinical-trace { animation: torso-draw 1.2s ease-out; }
+}
+@media (max-width: 750px) {
+  .clinical-tour-panel .sp-lab-layout { grid-template-columns: minmax(0, 1fr); }
+  .clinical-triangles .jm-lesson-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .clinical-triangles .sp-zoom-row label { display: flex; align-items: center; flex: 1; min-width: 0; }
+  .clinical-triangles .sp-zoom-row input { width: 0; min-width: 0; }
+}

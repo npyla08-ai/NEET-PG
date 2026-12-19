@@ -1,17 +1,27 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { assetUrl } from '../../lib/assets';
 import diaphragm from './diaphragmSpotters.json';
+import clinical from './clinicalTrianglesSpotters.json';
 import abdominal from './abdominalLevelsSpotters.json';
 import { CrossingPlayer } from './DiaphragmPlayer';
 import './DiaphragmLab.css';
 
 export const DIAPHRAGM_UNIT = 'ANAT-S01-C07-U02';
-export const DIAPHRAGM_SPOTTER_COUNT = diaphragm.reduce((sum, station) => sum + station.targets.length, 0);
-export const ABDOMINAL_SPOTTER_COUNT = abdominal.reduce((sum, station) => sum + station.targets.length, 0);
+export const sectionalSessions = {
+  [DIAPHRAGM_UNIT + '-s1']: { title: 'Diaphragm · T8–T12', folder: 'diaphragm', key: 'diaphragm', stations: diaphragm },
+  [DIAPHRAGM_UNIT + '-s2']: { title: 'Abdomen & pelvis · L1–S3', folder: 'abdominal_levels', key: 'abdominal', stations: abdominal },
+  [DIAPHRAGM_UNIT + '-s3']: { title: 'Imaging planes & triangles', folder: 'clinical_triangles', key: 'clinical', stations: clinical },
+};
 
-export function SectionalSpotterLab({ userId, pelvic }: { userId: string; pelvic: boolean }) {
-  const stations = pelvic ? abdominal : diaphragm;
-  const media = assetUrl(pelvic ? 'media/abdominal_levels/' : 'media/diaphragm/');
+export function pinCount(set: typeof sectionalSessions[string]) {
+  return set.stations.reduce((sum, station) => sum + station.targets.length, 0);
+}
+
+export function SectionalSpotterLab({ userId, sessionId }: { userId: string; sessionId: string }) {
+  const set = sectionalSessions[sessionId];
+  const { stations } = set;
+  const isDiaphragm = set.key === 'diaphragm';
+  const media = assetUrl('media/' + set.folder + '/');
   const [index, setIndex] = useState(0);
   const [recall, setRecall] = useState(true);
   const [pin, setPin] = useState(0);
@@ -25,7 +35,7 @@ export function SectionalSpotterLab({ userId, pelvic }: { userId: string; pelvic
   const station = stations[index];
   const relation = station.relation;
   const target = station.targets[pin];
-  const storageKey = (pelvic ? 'pg_abdominal_visual_spotters_v1:' : 'pg_diaphragm_visual_spotters_v1:') + userId;
+  const storageKey = 'pg_' + set.key + '_visual_spotters_v1:' + userId;
   const [answers, setAnswers] = useState<Record<string, number>>(() => {
     try {
       const stored = JSON.parse(localStorage.getItem(storageKey) ?? '{}');
@@ -76,9 +86,9 @@ export function SectionalSpotterLab({ userId, pelvic }: { userId: string; pelvic
   return (
     <section className="embedded-spotter-lab u01-atlas-spotter-lab diaphragm-ospe" aria-labelledby="crossing-spotters-heading">
       <header className="embedded-spotter-header">
-        <h3 id="crossing-spotters-heading">{pelvic ? 'Abdominal & pelvic spotters · L1–S3' : 'Diaphragm image spotters'}</h3>
+        <h3 id="crossing-spotters-heading">{set.title} · Visual spotters</h3>
         <div className="diaphragm-ospe-header-actions">
-          <span className="diaphragm-ospe-progress" role="status">{recall ? Object.keys(answers).length + ' / ' + stations.reduce((sum, item) => sum + item.targets.length, 0) + ' pins answered' : completed.length + ' / ' + stations.length + ' identified'}</span>
+          <span className="diaphragm-ospe-progress" role="status">{recall ? Object.keys(answers).length + ' / ' + pinCount(set) + ' pins answered' : completed.length + ' / ' + stations.length + ' identified'}</span>
           <button className="learning-control" type="button" onClick={reset} disabled={!Object.keys(answers).length && !explored.length && !completed.length && choice === null && index === 0 && pin === 0}>Reset progress</button>
         </div>
       </header>
@@ -152,7 +162,7 @@ export function SectionalSpotterLab({ userId, pelvic }: { userId: string; pelvic
               {revealed && (
                 <div className="u01-answer-box" role="status">
                   <strong>{station.targets[pin].options[station.targets[pin].correct]}</strong>
-                  {(pelvic || pin === station.primaryTarget) && <p>{target.detail}</p>}
+                  {(!isDiaphragm || pin === station.primaryTarget) && <p>{target.detail}</p>}
                 </div>
               )}
               <div className="diaphragm-actions" aria-label="Pin navigation">
@@ -187,7 +197,7 @@ export function SectionalSpotterLab({ userId, pelvic }: { userId: string; pelvic
                       <button key={option} type="button" data-result={relationChoice === i ? (i === relation.answer ? 'correct' : 'incorrect') : undefined} aria-pressed={relationChoice === i} onClick={() => setRelationChoice(i)}>{option}</button>
                     ))}
                   </div>
-                  <p role="status">{relationChoice === null ? '' : relationChoice === relation.answer ? station.explanation : pelvic ? 'Try again. ' + station.explanation : 'Try again. Use the relationship at the diaphragmatic crossing.'}</p>
+                  <p role="status">{relationChoice === null ? '' : relationChoice === relation.answer ? station.explanation : !isDiaphragm ? 'Try again. ' + station.explanation : 'Try again. Use the relationship at the diaphragmatic crossing.'}</p>
                 </fieldset>
               )}
             </>
@@ -198,7 +208,7 @@ export function SectionalSpotterLab({ userId, pelvic }: { userId: string; pelvic
           </div>
         </aside>
       </div>
-      {!pelvic && <div className="diaphragm-ospe-reference"><details><summary>Review the crossing animation</summary><CrossingPlayer index={index} onSelect={go} /></details></div>}
+      {isDiaphragm && <div className="diaphragm-ospe-reference"><details><summary>Review the crossing animation</summary><CrossingPlayer index={index} onSelect={go} /></details></div>}
     </section>
   );
 }
