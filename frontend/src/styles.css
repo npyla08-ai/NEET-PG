@@ -560,3 +560,16 @@
 .jm-muscle-item strong{display:block;color:#ffffff}
 .jm-muscle-item span{color:#b2cbd5}
 .jm-caveat{margin-top:12px;border:1px solid #46533f;background:#211f16;border-radius:10px;padding:10px 12px;color:#e9d6aa;font-size:12.5px;line-height:1.45}
+
+/* Radiography/CT: apply the canonical touch-target and pinpoint rules. */
+.radiography-ct-lab, .radiography-ct-spotters { min-width: 0; }
+.radiography-ct-spotters .embedded-spotter-stage-bar { flex-wrap: wrap; }
+.radiography-ct-spotters .embedded-spotter-detail { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 750px) {
+  .radiography-ct-lab { padding: 10px; }
+  .radiography-ct-lab button, .radiography-ct-lab select,
+  .radiography-ct-spotters button:not(.spotter-pin-dot) { min-height: 44px; }
+  .radiography-ct-spotters .spotter-pin-dot::before { inset: -10px; }
+  .radiography-ct-lab .sp-zoom-row label { display: flex; align-items: center; flex: 1; min-width: 0; gap: 5px; }
+  .radiography-ct-lab .sp-zoom-row input { width: 0; min-width: 0; height: 44px; }
+}

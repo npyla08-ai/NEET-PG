@@ -40,6 +40,7 @@ __pycache__/
 !frontend/public/media/diaphragm/*.mp4
 !frontend/public/media/abdominal_levels/*.mp4
 !frontend/public/media/clinical_triangles/*.mp4
+!frontend/public/media/radiography_ct/*.mp4
 *.dmg
 *.zip
 *.zip.sha256

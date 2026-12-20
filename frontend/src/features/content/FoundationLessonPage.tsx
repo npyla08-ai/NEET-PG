@@ -8,6 +8,8 @@ import { DiaphragmInteractiveLab } from './DiaphragmInteractiveLab';
 import { SectionalSpotterLab, DIAPHRAGM_UNIT, sectionalSessions, pinCount } from './DiaphragmSpotterLab';
 import { ClinicalTrianglesInteractiveLab } from './ClinicalTrianglesInteractiveLab';
 import { AbdominalLevelsInteractiveLab } from './AbdominalLevelsInteractiveLab';
+import { RadiographyCTInteractiveLab } from './RadiographyCTInteractiveLab';
+import { RadiographyCTSpotterLab, RADIOGRAPHY_CT_UNIT, RADIOGRAPHY_CT_SESSION, RADIOGRAPHY_CT_PIN_COUNT, radiographyStations } from './RadiographyCTSpotterLab';
 import { GeneralAnatomyVisual } from './GeneralAnatomyVisual';
 import { StandardPositionInteractiveLab } from './StandardPositionInteractiveLab';
 import { SagittalPlaneInteractiveLab } from './SagittalPlaneInteractiveLab';
@@ -71,6 +73,8 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
   const current = lesson.sessions.find((s) => s.id === position.sessionId) ?? lesson.sessions[0];
   const mode = position.mode;
   const isSectionalAnatomy = lesson.unitId === DIAPHRAGM_UNIT;
+  const isRadiographySession = current.id === RADIOGRAPHY_CT_SESSION;
+  const hasSessionSpotters = isSectionalAnatomy || lesson.unitId === RADIOGRAPHY_CT_UNIT;
   const isAbdominalSession = current.id === DIAPHRAGM_UNIT + '-s2';
   const currentSet = sectionalSessions[current.id];
   const spotterButton = useRef<HTMLButtonElement>(null);
@@ -248,7 +252,7 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
           </button>
           <button ref={spotterButton} aria-pressed={mode === 'spotters'} className={mode === 'spotters' ? 'selected' : ''} onClick={() => update(current.id, 'spotters')}>
             {isGuest ? '🔒 ' : '🎯 '}Visual Spotters (OSPE)
-            {isSectionalAnatomy ? ` · ${totalSectionalPins} pins total` : lesson.spotterSet
+            {isSectionalAnatomy ? ` · ${totalSectionalPins} pins total` : isRadiographySession ? ` · ${RADIOGRAPHY_CT_PIN_COUNT} pins` : lesson.spotterSet
               ? ` (${lesson.unitId === 'ANAT-S02-C02-U01' ? upperLimbSpotters.length : lesson.unitId === 'ANAT-S01-C01-U01' ? U01_TOTAL_SPOTTERS_COUNT : lesson.unitId === 'ANAT-S01-C01-U02' ? U02_TOTAL_SPOTTERS_COUNT : lesson.spotterSet.stations.length})`
               : ''}
           </button>
@@ -264,9 +268,9 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
           </button>
         </nav>
 
-        {(mode === 'study' || (isSectionalAnatomy && mode === 'spotters')) && (
-          <div className={isSectionalAnatomy ? 'foundation-layout sectional-layout' : 'foundation-layout'}>
-            {isSectionalAnatomy && mode === 'spotters' && (
+        {(mode === 'study' || (hasSessionSpotters && mode === 'spotters')) && (
+          <div className={hasSessionSpotters ? 'foundation-layout sectional-layout' : 'foundation-layout'}>
+            {hasSessionSpotters && mode === 'spotters' && (
               <p className="sectional-guidance" role="status">
                 Choose a session to switch spotters.
               </p>
@@ -327,6 +331,7 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
                     </div>
                     <strong>{mode === 'study' && s.id === DIAPHRAGM_UNIT + '-s1' ? 'Neck & thorax · C3–T12' : set?.title ?? s.heading}</strong>
                     {set && <span className="sectional-count">{pinCount(set)} spotter pins</span>}
+                    {s.id === RADIOGRAPHY_CT_SESSION && <span className="sectional-count">{RADIOGRAPHY_CT_PIN_COUNT} spotter pins</span>}
                   </button>
                 );
               })}
@@ -362,6 +367,7 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
               {current.id === DIAPHRAGM_UNIT + '-s1' && <DiaphragmInteractiveLab key={current.id} onSpotters={openSessionSpotters} />}
               {isAbdominalSession && <AbdominalLevelsInteractiveLab onSpotters={openSessionSpotters} />}
               {current.id === DIAPHRAGM_UNIT + '-s3' && <ClinicalTrianglesInteractiveLab onSpotters={openSessionSpotters} />}
+              {isRadiographySession && <RadiographyCTInteractiveLab key={current.id} onSpotters={openSessionSpotters} />}
 
               {current.keyPoints && current.keyPoints.length > 0 && (
                 <div className="lesson-keypoints-card">
@@ -423,7 +429,7 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
                   {current.id === 'ANAT-S01-C01-U01-s3' && <NeuraxisInteractiveLab />}
                   {current.id === 'ANAT-S01-C01-U02-s1' && <JointMovementsInteractiveLab />}
                   {current.id === 'ANAT-S01-C01-U02-s2' && <SpecialCompoundInteractiveLab />}
-                  {lesson.unitId.startsWith('ANAT-S01-') && !isSectionalAnatomy &&
+                  {lesson.unitId.startsWith('ANAT-S01-') && !isSectionalAnatomy && !isRadiographySession &&
                     current.id !== 'ANAT-S01-C01-U02-s1' &&
                     current.id !== 'ANAT-S01-C01-U02-s2' && (
                     <GeneralAnatomyVisual unitId={lesson.unitId} sessionId={current.id} />
@@ -463,6 +469,10 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
                 description="Interactive OSPE image spotters, pinned anatomical landmarks, and timed spotter questions are restricted in Guest Mode. Sign in or create a free Student account to access Visual Spotters."
                 onSignIn={() => (onOpenLogin ? onOpenLogin() : navigate('/login'))}
               />
+            </section>
+          ) : isRadiographySession ? (
+            <section className="learning-pane" style={{ padding: 0, overflow: 'hidden' }} aria-label="Practical exam spotter stations">
+              <RadiographyCTSpotterLab key={current.id + authSession!.user!.id} userId={authSession!.user!.id} />
             </section>
           ) : currentSet ? (
             <section className="learning-pane abdominal-spotters" aria-label="Practical exam spotter stations">
@@ -589,6 +599,19 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
             )}
           </section>
         ))}
+
+        {isAuthenticated && lesson.unitId === RADIOGRAPHY_CT_UNIT && (
+          <section>
+            <h2>Session 1 — Radiography and CT visual spotters</h2>
+            {radiographyStations.map(station => (
+              <div key={station.id}>
+                <h3>{station.title}</h3>
+                <p>{station.caution}</p>
+                {station.targets.map(target => <p key={target.pin}><strong>Pin {target.pin}: {target.ask}</strong> — {target.options[target.correct]}. {target.detail}</p>)}
+              </div>
+            ))}
+          </section>
+        )}
 
         {isAuthenticated && lesson.spotterSet && (
           <section>

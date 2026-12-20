@@ -1,0 +1,488 @@
+[
+  {
+    "id": "densities",
+    "title": "Five X-ray densities",
+    "subtitle": "Plain-film attenuation · dark to bright",
+    "objective": "Identify the five classic radiographic densities in increasing attenuation.",
+    "caution": "AI-generated educational illustration; use for concept recognition, not diagnosis. Pending faculty review.",
+    "imageFile": "spotter_01_radiographic_densities.webp",
+    "targets": [
+      {
+        "pin": "A",
+        "x": 12.0,
+        "y": 51,
+        "ask": "Which radiographic density predominates at pin A?",
+        "options": [
+          "Fat",
+          "Air / gas",
+          "Soft tissue",
+          "Bone"
+        ],
+        "correct": 1,
+        "detail": "Air attenuates least among the five categories and is radiolucent (black)."
+      },
+      {
+        "pin": "B",
+        "x": 31.0,
+        "y": 51,
+        "ask": "Which density is represented by pin B?",
+        "options": [
+          "Metal",
+          "Water / soft tissue",
+          "Fat",
+          "Air"
+        ],
+        "correct": 2,
+        "detail": "Fat usually appears darker than water-equivalent soft tissue but lighter than air."
+      },
+      {
+        "pin": "C",
+        "x": 49.7,
+        "y": 51,
+        "ask": "Which density is illustrated at pin C?",
+        "options": [
+          "Water / soft tissue",
+          "Air",
+          "Bone",
+          "Metal"
+        ],
+        "correct": 0,
+        "detail": "Fluid and many soft tissues have similar plain-film attenuation. A border can disappear when adjacent structures have similar attenuation."
+      },
+      {
+        "pin": "D",
+        "x": 69.0,
+        "y": 51,
+        "ask": "Which density is marked at pin D?",
+        "options": [
+          "Soft tissue",
+          "Fat",
+          "Air",
+          "Bone / calcium"
+        ],
+        "correct": 3,
+        "detail": "Calcium-rich cortex is relatively radiopaque and appears white."
+      },
+      {
+        "pin": "E",
+        "x": 90.0,
+        "y": 51,
+        "ask": "Which density is marked at pin E?",
+        "options": [
+          "Air",
+          "Fat",
+          "Metal",
+          "Muscle"
+        ],
+        "correct": 2,
+        "detail": "Metal hardware is strongly radiopaque and typically appears very bright."
+      }
+    ]
+  },
+  {
+    "id": "pa",
+    "title": "Normal PA chest",
+    "subtitle": "Frontal chest illustration · PA reference",
+    "objective": "Recognize normal landmarks and the relatively narrow heart silhouette.",
+    "caution": "Simulated PA reference; no actual acquisition geometry or clinical cardiothoracic ratio measurement can be verified from these pixels.",
+    "imageFile": "spotter_02_pa_chest.webp",
+    "targets": [
+      {
+        "pin": "A",
+        "x": 62.0,
+        "y": 65.0,
+        "ask": "Which structure forms the left cardiac silhouette at pin A?",
+        "options": [
+          "Right lung",
+          "Gastric air",
+          "Heart",
+          "Clavicle"
+        ],
+        "correct": 2,
+        "detail": "The left heart border is largely formed by the left ventricle. Magnification is minimized in a standard upright PA view."
+      },
+      {
+        "pin": "B",
+        "x": 32.5,
+        "y": 40,
+        "ask": "What accounts for the dark appearance at pin B?",
+        "options": [
+          "Aerated lung",
+          "Cortical bone",
+          "Pleural fluid",
+          "Metal"
+        ],
+        "correct": 0,
+        "detail": "Aerated lungs transmit more X-rays and appear dark, with normal vascular markings."
+      },
+      {
+        "pin": "C",
+        "x": 62.3,
+        "y": 80.3,
+        "ask": "Identify the dark structure beneath the left hemidiaphragm.",
+        "options": [
+          "Right atrium",
+          "Left kidney",
+          "Pleural effusion",
+          "Gastric air bubble"
+        ],
+        "correct": 3,
+        "detail": "A normal gastric air bubble may be visible beneath the left hemidiaphragm (viewer’s right)."
+      },
+      {
+        "pin": "D",
+        "x": 34.4,
+        "y": 75.1,
+        "ask": "Identify the curved boundary at pin D.",
+        "options": [
+          "Left cardiac border",
+          "Right hemidiaphragm",
+          "Trachea",
+          "Clavicle"
+        ],
+        "correct": 1,
+        "detail": "In standard frontal orientation, the patient’s right diaphragm is on the viewer’s left."
+      }
+    ]
+  },
+  {
+    "id": "ap",
+    "title": "Portable AP chest",
+    "subtitle": "Frontal chest illustration · AP comparison",
+    "objective": "Recognize the projection-related apparent enlargement of the cardiac silhouette.",
+    "caution": "The paired PA/AP renders are illustrative rather than true same-patient acquisitions. Do not diagnose cardiomegaly using this AP example.",
+    "imageFile": "spotter_03_ap_chest.webp",
+    "targets": [
+      {
+        "pin": "A",
+        "x": 61.0,
+        "y": 60.8,
+        "ask": "Which structure appears wider because it is farther from the posterior detector in AP projection?",
+        "options": [
+          "Gastric bubble",
+          "Trachea",
+          "Right clavicle",
+          "Cardiac silhouette"
+        ],
+        "correct": 3,
+        "detail": "The anterior heart is farther from the detector during AP projection than PA, causing additional geometric magnification without true heart enlargement."
+      },
+      {
+        "pin": "B",
+        "x": 70.5,
+        "y": 21.0,
+        "ask": "Which bony structure can overlap the lung field more in portable AP positioning?",
+        "options": [
+          "Vertebral body",
+          "Scapula",
+          "Sternum",
+          "Mandible"
+        ],
+        "correct": 1,
+        "detail": "Scapular positioning can differ on AP and PA views; patient position and source distance also affect the image."
+      }
+    ]
+  },
+  {
+    "id": "axial",
+    "title": "Axial CT orientation",
+    "subtitle": "Upper abdominal CT illustration · radiological convention",
+    "objective": "Use liver, stomach, spleen and spine to orient a standard axial image.",
+    "caution": "Simulated contrast-enhanced appearing upper-abdominal CT. Teach orientation only; the exact level and quantitative HU cannot be confirmed.",
+    "imageFile": "spotter_04_axial_abdomen.webp",
+    "targets": [
+      {
+        "pin": "A",
+        "x": 32.1,
+        "y": 45,
+        "ask": "Identify the large solid organ at pin A on the viewer’s left.",
+        "options": [
+          "Spleen",
+          "Liver",
+          "Stomach",
+          "Left kidney"
+        ],
+        "correct": 1,
+        "detail": "The patient’s right appears on the viewer’s left in standard axial display; the liver is predominantly on the patient’s right."
+      },
+      {
+        "pin": "B",
+        "x": 72.3,
+        "y": 57.3,
+        "ask": "Identify the solid organ on the viewer’s right at pin B.",
+        "options": [
+          "Liver",
+          "Right kidney",
+          "Aorta",
+          "Spleen"
+        ],
+        "correct": 3,
+        "detail": "The spleen lies on the patient’s left; it appears on the viewer’s right."
+      },
+      {
+        "pin": "C",
+        "x": 61.4,
+        "y": 31.0,
+        "ask": "Identify the hollow viscus containing gas at pin C.",
+        "options": [
+          "Stomach",
+          "Spleen",
+          "Vertebral body",
+          "Liver"
+        ],
+        "correct": 0,
+        "detail": "The stomach is mainly left-sided, anterior to the spleen. Gas is very low attenuation."
+      },
+      {
+        "pin": "D",
+        "x": 50.0,
+        "y": 64.6,
+        "ask": "Identify the posterior central bony landmark.",
+        "options": [
+          "Sternum",
+          "Right atrium",
+          "Vertebral body",
+          "Liver"
+        ],
+        "correct": 2,
+        "detail": "Posterior is at the bottom of the displayed axial image. The vertebral body anchors the posterior midline."
+      }
+    ]
+  },
+  {
+    "id": "hu",
+    "title": "Hounsfield unit scale",
+    "subtitle": "Illustrative CT attenuation · not calibrated",
+    "objective": "Associate each tissue category with its typical HU range; brightness changes with window and level.",
+    "caution": "Grayscale panels are representative illustrations, not a calibrated DICOM HU scale. CT brightness depends on the selected window and level; HU cannot be measured from this image.",
+    "imageFile": "spotter_05_hu_scale.webp",
+    "targets": [
+      {
+        "pin": "A",
+        "x": 9.4,
+        "y": 52.0,
+        "ask": "Which tissue category corresponds to the black panel and approximately −1000 HU?",
+        "options": [
+          "Water",
+          "Muscle",
+          "Air",
+          "Bone"
+        ],
+        "correct": 2,
+        "detail": "Air is the lower reference point of the HU scale at −1000 HU."
+      },
+      {
+        "pin": "B",
+        "x": 23.1,
+        "y": 52.0,
+        "ask": "Which tissue category typically has strongly negative HU with visible parenchymal texture?",
+        "options": [
+          "Aerated lung",
+          "Acute blood",
+          "Cortical bone",
+          "Water"
+        ],
+        "correct": 0,
+        "detail": "Aerated lung may have attenuation around −700 to −500 HU; lung density varies with aeration."
+      },
+      {
+        "pin": "C",
+        "x": 36.4,
+        "y": 52.0,
+        "ask": "Which category typically measures about −100 to −50 HU?",
+        "options": [
+          "Water",
+          "Muscle",
+          "Bone",
+          "Fat"
+        ],
+        "correct": 3,
+        "detail": "Fat has negative HU, usually around −100 to −50 HU in this teaching range."
+      },
+      {
+        "pin": "D",
+        "x": 50.1,
+        "y": 52.0,
+        "ask": "Which reference material is defined as 0 HU?",
+        "options": [
+          "Air",
+          "Water",
+          "Cortical bone",
+          "Acute blood"
+        ],
+        "correct": 1,
+        "detail": "Water is defined as 0 HU. Simple CSF is near water attenuation, though actual measurements vary."
+      },
+      {
+        "pin": "E",
+        "x": 63.5,
+        "y": 52.0,
+        "ask": "Which typical category is around +30 to +50 HU?",
+        "options": [
+          "Air",
+          "Fat",
+          "Ordinary soft tissue",
+          "Dense cortical bone"
+        ],
+        "correct": 2,
+        "detail": "Many soft tissues, including muscle, have moderately positive HU. Exact values depend on tissue, contrast and scan technique."
+      },
+      {
+        "pin": "F",
+        "x": 77.0,
+        "y": 52.0,
+        "ask": "Which category is illustrated as denser than ordinary soft tissue?",
+        "options": [
+          "Acute clotted blood",
+          "Aerated lung",
+          "Fat",
+          "Water"
+        ],
+        "correct": 0,
+        "detail": "Acute blood is often relatively hyperattenuating on noncontrast CT (approximately +50 to +80 HU)."
+      },
+      {
+        "pin": "G",
+        "x": 90.5,
+        "y": 52.0,
+        "ask": "Which category generally has high positive HU?",
+        "options": [
+          "Air",
+          "Water",
+          "Fat",
+          "Cortical bone"
+        ],
+        "correct": 3,
+        "detail": "Mineralized bone has high attenuation; common teaching values are several hundred HU or higher."
+      }
+    ]
+  },
+  {
+    "id": "blood",
+    "title": "Acute epidural hematoma",
+    "subtitle": "Axial head CT illustration · hyperdense extra-axial blood",
+    "objective": "Recognize a lens-shaped extra-axial hyperdense collection and contrast it with bone and CSF.",
+    "caution": "Simulated brain CT, not a clinical study. No direct HU measurement, assessment of suture boundaries or treatment decision is possible.",
+    "imageFile": "spotter_06_epidural_hematoma.webp",
+    "targets": [
+      {
+        "pin": "A",
+        "x": 33.8,
+        "y": 56.1,
+        "ask": "Identify the lens-shaped bright extra-axial collection.",
+        "options": [
+          "Subarachnoid hemorrhage",
+          "Ventricular CSF",
+          "Epidural hematoma",
+          "Normal scalp fat"
+        ],
+        "correct": 2,
+        "detail": "An epidural hematoma often appears biconvex and hyperattenuating on noncontrast CT, between skull and dura. This illustration demonstrates the shape."
+      },
+      {
+        "pin": "B",
+        "x": 50.1,
+        "y": 11.0,
+        "ask": "What is the very bright rim at pin B?",
+        "options": [
+          "Cortical skull bone",
+          "Ventricular CSF",
+          "Muscle",
+          "Aerated lung"
+        ],
+        "correct": 0,
+        "detail": "Cortical bone is highly attenuating. Its bright rim is distinct from blood within the cranial cavity."
+      },
+      {
+        "pin": "C",
+        "x": 49.8,
+        "y": 36.1,
+        "ask": "Identify the dark central structure at pin C.",
+        "options": [
+          "Epidural blood",
+          "Lateral ventricular CSF",
+          "Skull cortex",
+          "Scalp fat"
+        ],
+        "correct": 1,
+        "detail": "CSF normally has low attenuation near water and appears darker than acute clotted blood in a brain window."
+      }
+    ]
+  },
+  {
+    "id": "rml",
+    "title": "Right middle lobe silhouette sign",
+    "subtitle": "PA chest illustration · obscured right cardiac border",
+    "objective": "Identify the opacity abutting the right heart border and relate it to the right middle lobe.",
+    "caution": "Illustrative pneumonia-like opacity. The silhouette sign helps localize an opacity; it does not establish the etiology.",
+    "imageFile": "spotter_07_rml_silhouette.webp",
+    "targets": [
+      {
+        "pin": "A",
+        "x": 36.0,
+        "y": 58.6,
+        "ask": "Which lobe is suggested by opacity adjacent to the right cardiac border at pin A?",
+        "options": [
+          "Lingula",
+          "Right middle lobe",
+          "Left lower lobe",
+          "Right upper lobe"
+        ],
+        "correct": 1,
+        "detail": "An airspace opacity that abuts and obscures the right heart border suggests right middle lobe involvement."
+      },
+      {
+        "pin": "B",
+        "x": 46.5,
+        "y": 65.0,
+        "ask": "Which anatomical border is obscured where the opacity meets the heart?",
+        "options": [
+          "Left cardiac border",
+          "Left hemidiaphragm",
+          "Tracheal border",
+          "Right cardiac border"
+        ],
+        "correct": 3,
+        "detail": "Loss of an interface between adjacent structures of similar radiographic density is the silhouette sign."
+      }
+    ]
+  },
+  {
+    "id": "lingula",
+    "title": "Lingular silhouette sign",
+    "subtitle": "PA chest illustration · obscured left cardiac border",
+    "objective": "Identify the opacity adjacent to the left heart border and distinguish it from a right-sided silhouette sign.",
+    "caution": "Illustrative pneumonia-like opacity. The border is partially obscured; prioritize this relationship rather than diagnosis.",
+    "imageFile": "spotter_08_lingular_silhouette.webp",
+    "targets": [
+      {
+        "pin": "A",
+        "x": 64.6,
+        "y": 58.6,
+        "ask": "Which lung region is suggested by opacity adjacent to the left heart border?",
+        "options": [
+          "Right middle lobe",
+          "Right lower lobe",
+          "Lingula of left upper lobe",
+          "Left lower lobe"
+        ],
+        "correct": 2,
+        "detail": "The lingula lies against the left heart border. Opacity in contact with it may obscure that border."
+      },
+      {
+        "pin": "B",
+        "x": 58.8,
+        "y": 66.1,
+        "ask": "Which anatomical border is obscured in this example?",
+        "options": [
+          "Left cardiac border",
+          "Right cardiac border",
+          "Right hemidiaphragm",
+          "Trachea"
+        ],
+        "correct": 0,
+        "detail": "Left cardiac silhouette loss suggests lingular involvement when the opacity is contiguous with that border."
+      }
+    ]
+  }
+]
