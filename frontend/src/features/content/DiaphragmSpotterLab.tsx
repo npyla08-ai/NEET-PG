@@ -1,15 +1,28 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { assetUrl } from '../../lib/assets';
 import { useLanguage, useTranslatedObject } from '../i18n/translationContext';
-import stations from './diaphragmSpotters.json';
+import diaphragm from './diaphragmSpotters.json';
+import clinical from './clinicalTrianglesSpotters.json';
+import abdominal from './abdominalLevelsSpotters.json';
 import { CrossingPlayer } from './DiaphragmPlayer';
 import './DiaphragmLab.css';
 
-const media = assetUrl('media/diaphragm/');
 export const DIAPHRAGM_UNIT = 'ANAT-S01-C07-U02';
-export const DIAPHRAGM_SPOTTER_COUNT = stations.reduce((sum, station) => sum + station.targets.length, 0);
+export const sectionalSessions = {
+  [DIAPHRAGM_UNIT + '-s1']: { title: 'Diaphragm · T8–T12', folder: 'diaphragm', key: 'diaphragm', stations: diaphragm },
+  [DIAPHRAGM_UNIT + '-s2']: { title: 'Abdomen & pelvis · L1–S3', folder: 'abdominal_levels', key: 'abdominal', stations: abdominal },
+  [DIAPHRAGM_UNIT + '-s3']: { title: 'Imaging planes & triangles', folder: 'clinical_triangles', key: 'clinical', stations: clinical },
+};
 
-export function DiaphragmSpotterLab({ userId }: { userId: string }) {
+export function pinCount(set: typeof sectionalSessions[string]) {
+  return set.stations.reduce((sum, station) => sum + station.targets.length, 0);
+}
+
+export function SectionalSpotterLab({ userId, sessionId }: { userId: string; sessionId: string }) {
+  const set = sectionalSessions[sessionId];
+  const rawStations = set.stations;
+  const isDiaphragm = set.key === 'diaphragm';
+  const media = assetUrl('media/' + set.folder + '/');
   const [index, setIndex] = useState(0);
   const [recall, setRecall] = useState(true);
   const [pin, setPin] = useState(0);
@@ -21,12 +34,13 @@ export function DiaphragmSpotterLab({ userId }: { userId: string }) {
   const [reviewMarker, setReviewMarker] = useState<number | null>(null);
   const [relationChoice, setRelationChoice] = useState<number | null>(null);
   const { t } = useLanguage();
-  const translatedStations = useTranslatedObject(stations);
-  const station = translatedStations[index];
-  const rawStation = stations[index];
+  const translatedSet = useTranslatedObject(set);
+  const stations = translatedSet.stations;
+  const station = stations[index];
+  const rawStation = rawStations[index];
   const relation = station.relation;
   const target = station.targets[pin];
-  const storageKey = 'pg_diaphragm_visual_spotters_v1:' + userId;
+  const storageKey = 'pg_' + set.key + '_visual_spotters_v1:' + userId;
   const [answers, setAnswers] = useState<Record<string, number>>(() => {
     try {
       const stored = JSON.parse(localStorage.getItem(storageKey) ?? '{}');
@@ -36,24 +50,24 @@ export function DiaphragmSpotterLab({ userId }: { userId: string }) {
   useEffect(() => {
     try { localStorage.setItem(storageKey, JSON.stringify(answers)); } catch { /* Storage is optional. */ }
   }, [answers, storageKey]);
-  const answerKey = station.id + ':' + target.pin;
+  const answerKey = rawStation.id + ':' + rawStation.targets[pin].pin;
   const chosen = answers[answerKey];
   const activePin = recall ? pin : reviewMarker ?? choice ?? 0;
   const focus = station.targets[activePin];
-  const correct = choice === station.primaryTarget;
+  const correct = choice === rawStation.primaryTarget;
   const pinLetter = (i: number) => String.fromCharCode(65 + i);
   function selectPin(next: number) {
     setPin(next);
     setRevealed(false);
   }
   function toggleAnswer() {
-    const id = station.level + pinLetter(pin);
+    const id = rawStation.level + pinLetter(pin);
     if (!revealed && !explored.includes(id)) setExplored([...explored, id]);
     setRevealed(!revealed);
   }
   function go(next: number) {
     selectPin(0);
-    setChoice(completed.includes(next) ? stations[next].primaryTarget : null);
+    setChoice(completed.includes(next) ? rawStations[next].primaryTarget : null);
     setZoom(1);
     setReviewMarker(null);
     setRelationChoice(null);
@@ -65,7 +79,7 @@ export function DiaphragmSpotterLab({ userId }: { userId: string }) {
       return;
     }
     setChoice(marker);
-    if (marker === station.primaryTarget) setCompleted([...completed, index]);
+    if (marker === rawStation.primaryTarget) setCompleted([...completed, index]);
   }
   function reset() {
     setAnswers({});
@@ -77,20 +91,20 @@ export function DiaphragmSpotterLab({ userId }: { userId: string }) {
   return (
     <section className="embedded-spotter-lab u01-atlas-spotter-lab diaphragm-ospe" aria-labelledby="crossing-spotters-heading">
       <header className="embedded-spotter-header">
-        <h3 id="crossing-spotters-heading">Diaphragm image spotters</h3>
+        <h3 id="crossing-spotters-heading">{translatedSet.title} · {t('Visual spotters')}</h3>
         <div className="diaphragm-ospe-header-actions">
-          <span className="diaphragm-ospe-progress" role="status">{recall ? Object.keys(answers).length + ' / ' + stations.reduce((sum, item) => sum + item.targets.length, 0) + ' pins answered' : completed.length + ' / ' + stations.length + ' identified'}</span>
-          <button className="learning-control" type="button" onClick={reset} disabled={!Object.keys(answers).length && !explored.length && !completed.length && choice === null && index === 0 && pin === 0}>Reset progress</button>
+          <span className="diaphragm-ospe-progress" role="status">{recall ? `${Object.keys(answers).length} / ${pinCount(set)} ${t('pins answered')}` : `${completed.length} / ${stations.length} ${t('identified')}`}</span>
+          <button className="learning-control" type="button" onClick={reset} disabled={!Object.keys(answers).length && !explored.length && !completed.length && choice === null && index === 0 && pin === 0}>{t('Reset progress')}</button>
         </div>
       </header>
       <div className="diaphragm-actions diaphragm-mode" aria-label="Practice mode">
-        <button type="button" aria-pressed={recall} onClick={() => { setRecall(true); setZoom(1); }}>Pin recall</button>
-        <button type="button" aria-pressed={!recall} onClick={() => { setRecall(false); setZoom(1); }}>Test yourself</button>
+        <button type="button" aria-pressed={recall} onClick={() => { setRecall(true); setZoom(1); }}>{t('Pin recall')}</button>
+        <button type="button" aria-pressed={!recall} onClick={() => { setRecall(false); setZoom(1); }}>{t('Test yourself')}</button>
       </div>
       <nav role="tablist" className="u01-topic-bar" aria-label="Spotter stations">
         {stations.map((item, i) => (
-          <button key={item.level} type="button" className="learning-control" role="tab" aria-selected={index === i} onClick={() => go(i)}>
-            {recall ? item.tab : 'Station ' + (i + 1)}{!recall && completed.includes(i) && ' (identified)'}
+          <button key={rawStations[i].level} type="button" className="learning-control" role="tab" aria-selected={index === i} onClick={() => go(i)}>
+            {recall ? item.tab : `${t('Station')} ${i + 1}`}{!recall && completed.includes(i) && ` (${t('identified')})`}
           </button>
         ))}
       </nav>
@@ -98,9 +112,9 @@ export function DiaphragmSpotterLab({ userId }: { userId: string }) {
         <section className="embedded-spotter-stage" aria-label="Spotter image stage">
           <div className="embedded-spotter-stage-bar">
             <span>{station.subtitle}</span>
-            <span>Station {index + 1} / {stations.length}</span>
+            <span>{t('Station')} {index + 1} / {stations.length}</span>
           </div>
-          <p className="diaphragm-mobile-prompt">{recall ? `Identify the structure at pin ${pinLetter(pin)}` : station.objective}</p>
+          <p className="diaphragm-mobile-prompt">{recall ? `${t('Identify the structure at pin')} ${pinLetter(pin)}` : station.objective}</p>
           <div className="u01-atlas-viewport" key={index} tabIndex={zoom > 1 ? 0 : undefined} aria-label="Spotter image view">
             <div className="u01-atlas-canvas" style={{ transform: `scale(${zoom})`, transformOrigin: zoom <= 1 ? '50% 50%' : `${focus.x}% ${focus.y}%`, '--spotter-scale': zoom } as CSSProperties}>
               <img className={recall ? undefined : choice === null ? 'uncued-spotter' : correct ? undefined : 'dimmed-spotter'} src={media + station.imageFile} alt={station.subtitle} />
@@ -109,7 +123,7 @@ export function DiaphragmSpotterLab({ userId }: { userId: string }) {
                 <button
                   key={letter}
                   type="button"
-                  className={`spotter-pin-dot ${(recall || choice !== null) && activePin === i ? 'selected' : ''} ${answers[station.id + ':' + letter] !== undefined ? 'visited' : ''}`}
+                  className={`spotter-pin-dot ${(recall || choice !== null) && activePin === i ? 'selected' : ''} ${answers[rawStation.id + ':' + letter] !== undefined ? 'visited' : ''}`}
                   style={{ left: x + '%', top: y + '%' }}
                   data-result={!recall && choice === i ? (correct ? 'correct' : 'incorrect') : undefined}
                   data-review={(recall ? pin === i : correct && reviewMarker === i) ? 'true' : undefined}
@@ -153,7 +167,7 @@ export function DiaphragmSpotterLab({ userId }: { userId: string }) {
               {revealed && (
                 <div className="u01-answer-box" role="status">
                   <strong>{station.targets[pin].options[station.targets[pin].correct]}</strong>
-                  {pin === station.primaryTarget && <p>{station.targets[station.primaryTarget].detail}</p>}
+                  {(!isDiaphragm || pin === station.primaryTarget) && <p>{target.detail}</p>}
                 </div>
               )}
               <div className="diaphragm-actions" aria-label="Pin navigation">
@@ -188,7 +202,7 @@ export function DiaphragmSpotterLab({ userId }: { userId: string }) {
                       <button key={`${rawStation.id}-rel-${i}`} type="button" data-result={relationChoice === i ? (i === relation.answer ? 'correct' : 'incorrect') : undefined} aria-pressed={relationChoice === i} onClick={() => setRelationChoice(i)}>{option}</button>
                     ))}
                   </div>
-                  <p role="status">{relationChoice === null ? '' : relationChoice === relation.answer ? station.targets[station.primaryTarget].detail : t('Try again. Use the relationship at the diaphragmatic crossing.')}</p>
+                  <p role="status">{relationChoice === null ? '' : relationChoice === relation.answer ? station.explanation : !isDiaphragm ? `${t('Try again.')} ${station.explanation}` : t('Try again. Use the relationship at the diaphragmatic crossing.')}</p>
                 </fieldset>
               )}
             </>
@@ -199,7 +213,7 @@ export function DiaphragmSpotterLab({ userId }: { userId: string }) {
           </div>
         </aside>
       </div>
-      <div className="diaphragm-ospe-reference"><details><summary>{t('Review the crossing animation')}</summary><CrossingPlayer index={index} onSelect={go} /></details></div>
+      {isDiaphragm && <div className="diaphragm-ospe-reference"><details><summary>{t('Review the crossing animation')}</summary><CrossingPlayer index={index} onSelect={go} /></details></div>}
     </section>
   );
 }

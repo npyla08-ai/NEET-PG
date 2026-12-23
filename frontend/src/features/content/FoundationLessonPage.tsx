@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { QuickReview } from '../review/QuickReview';
 import { navigate } from '../../lib/routes';
 import { unitsById, locationFor } from '../../lib/catalog';
 import { readLearningPosition, saveLearningPosition, type LearningMode } from '../learning/learningPosition';
 import type { FoundationLesson } from './contentLibrary';
 import { DiaphragmInteractiveLab } from './DiaphragmInteractiveLab';
-import { DiaphragmSpotterLab, DIAPHRAGM_UNIT, DIAPHRAGM_SPOTTER_COUNT } from './DiaphragmSpotterLab';
+import { SectionalSpotterLab, DIAPHRAGM_UNIT, sectionalSessions, pinCount } from './DiaphragmSpotterLab';
+import { ClinicalTrianglesInteractiveLab } from './ClinicalTrianglesInteractiveLab';
+import { AbdominalLevelsInteractiveLab } from './AbdominalLevelsInteractiveLab';
 import { GeneralAnatomyVisual } from './GeneralAnatomyVisual';
 import { StandardPositionInteractiveLab } from './StandardPositionInteractiveLab';
 import { SagittalPlaneInteractiveLab } from './SagittalPlaneInteractiveLab';
@@ -36,6 +38,8 @@ import {
   BedsideScenariosPlaceholderPanel,
   SpottersPlaceholderPanel,
 } from './TopicFieldPlaceholders';
+
+const totalSectionalPins = Object.values(sectionalSessions).reduce((sum, item) => sum + pinCount(item), 0);
 
 function renderInlineBold(text: string) {
   const parts = text.split(/(\*\*[^*]+\*\*)/g);
@@ -71,6 +75,9 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
   const displayCurrent = translatedLesson.sessions.find((s) => s.id === position.sessionId) ?? translatedLesson.sessions[0];
   const mode = position.mode;
   const isSectionalAnatomy = lesson.unitId === DIAPHRAGM_UNIT;
+  const isAbdominalSession = current.id === DIAPHRAGM_UNIT + '-s2';
+  const currentSet = sectionalSessions[current.id];
+  const spotterButton = useRef<HTMLButtonElement>(null);
   const { chapter, section } = locationFor(unitsById.get(lesson.unitId)!);
   const validatedSessions = validationTick >= 0 ? lesson.sessions.map((s) => readValidation(lesson.unitId, s.id)).filter((v): v is NonNullable<typeof v> => v !== null) : [];
   const validatedCount = validatedSessions.length;
@@ -138,6 +145,12 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
     const next = { sessionId, mode: nextMode };
     setPosition(next);
     setMessage(saveLearningPosition(lesson.unitId, next) ? 'Reading position saved in this browser.' : 'Storage is unavailable. This reading position will not survive reload.');
+  }
+
+  function openSessionSpotters() {
+    update(current.id, 'spotters');
+    spotterButton.current?.focus({ preventScroll: true });
+    spotterButton.current?.scrollIntoView({ block: 'start' });
   }
 
   return (
@@ -237,9 +250,9 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
           <button aria-pressed={mode === 'study'} className={mode === 'study' ? 'selected' : ''} onClick={() => update(current.id, 'study')}>
             📖 {t('Detailed Study')}
           </button>
-          <button aria-pressed={mode === 'spotters'} className={mode === 'spotters' ? 'selected' : ''} onClick={() => update(current.id, 'spotters')}>
+          <button ref={spotterButton} aria-pressed={mode === 'spotters'} className={mode === 'spotters' ? 'selected' : ''} onClick={() => update(current.id, 'spotters')}>
             {isGuest ? '🔒 ' : '🎯 '}{t('Visual Spotters (OSPE)')}
-            {isSectionalAnatomy ? ` (${DIAPHRAGM_SPOTTER_COUNT})` : lesson.spotterSet
+            {isSectionalAnatomy ? ` · ${totalSectionalPins} ${t('pins total')}` : lesson.spotterSet
               ? ` (${lesson.unitId === 'ANAT-S02-C02-U01' ? upperLimbSpotters.length : lesson.unitId === 'ANAT-S01-C01-U01' ? U01_TOTAL_SPOTTERS_COUNT : lesson.unitId === 'ANAT-S01-C01-U02' ? U02_TOTAL_SPOTTERS_COUNT : lesson.spotterSet.stations.length})`
               : ''}
           </button>
@@ -255,10 +268,15 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
           </button>
         </nav>
 
-        {mode === 'study' && (
-          <div className="foundation-layout">
+        {(mode === 'study' || (isSectionalAnatomy && mode === 'spotters')) && (
+          <div className={isSectionalAnatomy ? 'foundation-layout sectional-layout' : 'foundation-layout'}>
+            {isSectionalAnatomy && mode === 'spotters' && (
+              <p className="sectional-guidance" role="status">
+                {t('Choose a session to switch spotters.')}
+              </p>
+            )}
             <nav className="session-sidebar" aria-label="Lesson sessions">
-              {isFaculty && (
+              {isFaculty && mode === 'study' && (
                 <div style={{ padding: '4px 6px 12px', borderBottom: '1px solid var(--border)', marginBottom: '10px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--ink)' }}>🩺 Medical Review</span>
@@ -290,6 +308,7 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
               )}
               {translatedLesson.sessions.map((s, i) => {
                 const val = isFaculty ? readValidation(lesson.unitId, s.id) : null;
+                const set = sectionalSessions[s.id];
                 return (
                   <button
                     key={s.id}
@@ -310,12 +329,13 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
                         </span>
                       )}
                     </div>
-                    <strong>{s.heading}</strong>
+                    <strong>{mode === 'study' && s.id === DIAPHRAGM_UNIT + '-s1' ? 'Neck & thorax · C3–T12' : set?.title ?? s.heading}</strong>
+                    {set && <span className="sectional-count">{pinCount(set)} spotter pins</span>}
                   </button>
                 );
               })}
             </nav>
-            <section className="learning-pane">
+            {mode === 'study' && <section className="learning-pane">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
                 <h2 style={{ margin: '6px 0' }}>{displayCurrent.heading}</h2>
                 {isAuthenticated && (
@@ -343,7 +363,9 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
                 {renderInlineBold(displayCurrent.text)}
               </p>
 
-              {current.id === DIAPHRAGM_UNIT + '-s1' && <DiaphragmInteractiveLab key={current.id} onSpotters={() => update(current.id, 'spotters')} />}
+              {current.id === DIAPHRAGM_UNIT + '-s1' && <DiaphragmInteractiveLab key={current.id} onSpotters={openSessionSpotters} />}
+              {isAbdominalSession && <AbdominalLevelsInteractiveLab onSpotters={openSessionSpotters} />}
+              {current.id === DIAPHRAGM_UNIT + '-s3' && <ClinicalTrianglesInteractiveLab onSpotters={openSessionSpotters} />}
 
               {displayCurrent.keyPoints && displayCurrent.keyPoints.length > 0 && (
                 <div className="lesson-keypoints-card">
@@ -433,7 +455,7 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
                   }}
                 />
               )}
-            </section>
+            </section>}
           </div>
         )}
 
@@ -446,9 +468,9 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
                 onSignIn={() => (onOpenLogin ? onOpenLogin() : navigate('/login'))}
               />
             </section>
-          ) : isSectionalAnatomy ? (
-            <section className="learning-pane" aria-label="Practical exam spotter stations">
-              <DiaphragmSpotterLab key={authSession!.user!.id} userId={authSession!.user!.id} />
+          ) : currentSet ? (
+            <section className="learning-pane abdominal-spotters" aria-label="Practical exam spotter stations">
+              <SectionalSpotterLab key={current.id + authSession!.user!.id} userId={authSession!.user!.id} sessionId={current.id} />
             </section>
           ) : lesson.unitId === 'ANAT-S01-C01-U01' && translatedLesson.spotterSet ? (
             <section className="learning-pane" style={{ padding: 0, overflow: 'hidden' }} aria-label="Practical exam spotter stations">

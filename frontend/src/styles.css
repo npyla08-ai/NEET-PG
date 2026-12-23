@@ -395,7 +395,7 @@
 .lesson-comparison-table th,.lesson-comparison-table td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.45}
 .lesson-comparison-table th{background:var(--surface-soft);font-weight:750;color:var(--ink)}
 .lesson-comparison-table tr:last-child td{border-bottom:none}
-.lesson-callouts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:16px 0}
+.lesson-callouts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px;margin:16px 0}
 .lesson-callout{border-radius:12px;padding:13px 15px;border:1px solid var(--border);font-size:13.5px;line-height:1.55}
 .lesson-callout p{margin:6px 0 0}
 .callout-eyebrow{font-size:11.5px;font-weight:800;letter-spacing:.04em}
@@ -430,6 +430,14 @@
 .sp-lab-header h3{margin:2px 0 4px;font-size:18px}
 .sp-lab-header p{margin:0;max-width:720px;font-size:13.5px}
 .sp-lab-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,.95fr);gap:16px;align-items:start}
+.learning-pane.abdominal-spotters{padding:0;overflow:hidden}
+@media (max-width:750px){
+  .abdominal-spotters .embedded-spotter-stage{min-height:0}
+  .foundation-layout > .learning-pane:has(.abdominal-levels){min-width:0}
+  .abdominal-levels button,.abdominal-levels select,.abdominal-levels input{min-height:44px}
+  .abdominal-levels{padding:12px}
+  .abdominal-levels .sp-zoom-row input{min-width:0}
+}
 @media (max-width:960px){.sp-lab-layout{grid-template-columns:1fr}}
 .sp-lab-stage-panel,.sp-lab-side{border:1px solid #304456;border-radius:14px;background:#132235;color:#eef5f7;overflow:hidden}
 .sp-lab-panel-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #2c4153;gap:10px}

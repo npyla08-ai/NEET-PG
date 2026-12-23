@@ -38,6 +38,8 @@ __pycache__/
 !frontend/public/media/joint_movements/*.mp4
 !frontend/public/media/special_compound/*.mp4
 !frontend/public/media/diaphragm/*.mp4
+!frontend/public/media/abdominal_levels/*.mp4
+!frontend/public/media/clinical_triangles/*.mp4
 *.dmg
 *.zip
 *.zip.sha256

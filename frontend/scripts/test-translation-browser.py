@@ -144,6 +144,29 @@ def run() -> None:
         page.locator(".spotter-pin-dot").first.click()
         print("PASS: Lesson study, animation lab, and visual spotters translated & interactive")
 
+        # Navigate to merged Sectional Anatomy lab (ANAT-S01-C07-U02) sessions & spotters
+        page.goto(f"{BASE}/#/study/ANAT-S01-C07-U02", wait_until="domcontentloaded")
+        page.wait_for_function(
+            "() => (document.querySelector('.diaphragm-lab')?.innerText || '').includes('తెలుగు:')",
+            timeout=12000,
+        )
+        page.locator(".session-sidebar button.session-button").nth(1).click()
+        page.wait_for_function(
+            "() => (document.querySelector('.abdominal-levels')?.innerText || '').includes('తెలుగు:')",
+            timeout=12000,
+        )
+        page.locator(".session-sidebar button.session-button").nth(2).click()
+        page.wait_for_function(
+            "() => (document.querySelector('.clinical-triangles')?.innerText || '').includes('తెలుగు:')",
+            timeout=12000,
+        )
+        page.locator(".learning-tabs button", has_text="Visual Spotters").click()
+        page.wait_for_function(
+            "() => (document.querySelector('.diaphragm-ospe')?.innerText || '').includes('తెలుగు:')",
+            timeout=12000,
+        )
+        print("PASS: Merged Sectional Anatomy (Diaphragm, Abdominal Levels, Clinical Triangles & Spotters) translated cleanly")
+
         # Verify MCQs translation (stubbing /api/practice/fetch with sufficient bank items)
         sample_questions = [
             {
