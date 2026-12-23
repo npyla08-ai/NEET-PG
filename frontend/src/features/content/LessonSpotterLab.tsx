@@ -488,6 +488,100 @@ function renderPlateArtwork(diagramType: string, unitId: string) {
     );
   }
 
+  if (ch === 'ANAT-S03-C01') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Pelvis, acetabulum, femoral head/neck, piriformis & sciatic nerve */}
+        <path d="M120 75 Q225 45 310 115 Q340 165 290 225 L195 275 Q135 205 120 75 Z" fill="rgba(226,232,240,0.12)" stroke="#e2e8f0" strokeWidth="2.5" />
+        <circle cx="290" cy="185" r="42" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" strokeWidth="3" />
+        <path d="M320 212 L385 250 L412 375 H365 L350 265 L302 225" fill="rgba(226,232,240,0.12)" stroke="#cbd5e1" strokeWidth="2.5" />
+        <path d="M175 135 L365 188" fill="none" stroke="#2dd4bf" strokeWidth="10" strokeOpacity="0.65" />
+        <path d="M235 162 Q245 235 255 365" fill="none" stroke="#facc15" strokeWidth="6" />
+        <circle cx="215" cy="128" r="14" fill="rgba(244,63,94,0.22)" stroke="#f43f5e" strokeWidth="2" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S03-C02') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Femoral triangle (inguinal ligament, sartorius, adductor longus) & Hunter adductor canal */}
+        <path d="M110 85 L445 65" fill="none" stroke="#e2e8f0" strokeWidth="8" strokeLinecap="round" />
+        <path d="M115 88 L265 345" fill="none" stroke="#2dd4bf" strokeWidth="10" strokeOpacity="0.7" />
+        <path d="M405 110 L265 345" fill="none" stroke="#fb7185" strokeWidth="10" strokeOpacity="0.6" />
+        <polygon points="120,88 395,72 265,310" fill="rgba(45,212,191,0.1)" stroke="#2dd4bf" strokeWidth="2" strokeDasharray="5 4" />
+        {/* NAVEL lateral to medial: Nerve (yellow), Artery (red), Vein (blue), Lymphatic ring */}
+        <path d="M205 78 L195 225" fill="none" stroke="#facc15" strokeWidth="5" />
+        <path d="M250 75 L258 355" fill="none" stroke="#f43f5e" strokeWidth="9" />
+        <path d="M292 73 L285 355" fill="none" stroke="#38bdf8" strokeWidth="9" />
+        <ellipse cx="332" cy="95" rx="18" ry="12" fill="rgba(167,139,250,0.25)" stroke="#a78bfa" strokeWidth="2" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S03-C03') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Knee joint, menisci, ACL/PCL cruciate X, collaterals & diamond popliteal fossa */}
+        <path d="M180 55 H320 V155 C320 185, 180 185, 180 155 Z" fill="rgba(226,232,240,0.12)" stroke="#e2e8f0" strokeWidth="2.5" />
+        <path d="M180 225 C180 198, 320 198, 320 225 V365 H180 Z" fill="rgba(226,232,240,0.12)" stroke="#e2e8f0" strokeWidth="2.5" />
+        <ellipse cx="218" cy="195" rx="34" ry="10" fill="rgba(45,212,191,0.22)" stroke="#2dd4bf" strokeWidth="2.5" />
+        <ellipse cx="282" cy="195" rx="34" ry="10" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" strokeWidth="2.5" />
+        <path d="M235 210 L272 168 M270 210 L232 168" fill="none" stroke="#f43f5e" strokeWidth="5" strokeLinecap="round" />
+        {/* Popliteal diamond schematic on right */}
+        <polygon points="465,75 535,195 465,335 395,195" fill="rgba(250,204,21,0.1)" stroke="#facc15" strokeWidth="2.5" />
+        <path d="M465 80 V330" fill="none" stroke="#f43f5e" strokeWidth="6" />
+        <path d="M478 85 V325" fill="none" stroke="#38bdf8" strokeWidth="6" />
+        <path d="M450 85 V325 M482 145 L525 235" fill="none" stroke="#facc15" strokeWidth="4" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S03-C04') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Leg cross-section / tibia-fibula compartments & common fibular neck wrap */}
+        <ellipse cx="300" cy="206" rx="165" ry="145" fill="rgba(15,23,42,0.55)" stroke="#64748b" strokeWidth="3" />
+        <circle cx="255" cy="185" r="44" fill="rgba(226,232,240,0.2)" stroke="#e2e8f0" strokeWidth="3" />
+        <circle cx="385" cy="212" r="22" fill="rgba(226,232,240,0.2)" stroke="#e2e8f0" strokeWidth="2.5" />
+        {/* Interosseous membrane + anterior/posterior intermuscular septa */}
+        <path d="M298 192 L363 210 M398 228 L455 268 M392 192 L442 128 M212 192 L138 225" stroke="#2dd4bf" strokeWidth="3" strokeDasharray="5 4" />
+        <circle cx="315" cy="128" r="14" fill="rgba(244,63,94,0.28)" stroke="#f43f5e" strokeWidth="2.5" />
+        <circle cx="422" cy="175" r="13" fill="rgba(250,204,21,0.28)" stroke="#facc15" strokeWidth="2.5" />
+        <circle cx="315" cy="275" r="15" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" strokeWidth="2.5" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S03-C05') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Ankle mortise, medial/lateral arches & plantar layers */}
+        <path d="M105 285 Q245 205 345 255 Q425 295 495 290" fill="none" stroke="#e2e8f0" strokeWidth="14" strokeLinecap="round" />
+        <ellipse cx="220" cy="185" rx="52" ry="38" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" strokeWidth="2.5" />
+        <path d="M150 295 H485" fill="none" stroke="#2dd4bf" strokeWidth="7" />
+        <path d="M168 258 L272 238 L372 268" fill="none" stroke="#f59e0b" strokeWidth="4" strokeDasharray="6 4" />
+        <path d="M195 190 Q218 255 315 268 L455 278" fill="none" stroke="#facc15" strokeWidth="4" />
+        <path d="M180 180 Q215 265 320 276 L460 284" fill="none" stroke="#f43f5e" strokeWidth="4" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S03-C06') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Applied lower limb nerve lesions, vascular pulse map & compartment syndrome */}
+        <path d="M145 70 L215 165 L315 215 L445 315" fill="none" stroke="#e2e8f0" strokeWidth="14" strokeOpacity="0.22" strokeLinecap="round" />
+        <path d="M135 88 L225 148 L335 200 L445 278" fill="none" stroke="#f43f5e" strokeWidth="4" />
+        <path d="M165 65 L230 175 L315 245 L455 330" fill="none" stroke="#facc15" strokeWidth="4" />
+        <circle cx="195" cy="118" r="22" fill="rgba(244,63,94,0.22)" stroke="#f43f5e" strokeWidth="2.5" strokeDasharray="4 3" />
+        <circle cx="295" cy="198" r="22" fill="rgba(250,204,21,0.22)" stroke="#facc15" strokeWidth="2.5" strokeDasharray="4 3" />
+        <circle cx="372" cy="245" r="24" fill="rgba(45,212,191,0.22)" stroke="#2dd4bf" strokeWidth="2.5" />
+        <circle cx="448" cy="308" r="20" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" strokeWidth="2.5" />
+      </svg>
+    );
+  }
+
   return (
     <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
       {/* Axial CT / Radiological vertebral plate */}
