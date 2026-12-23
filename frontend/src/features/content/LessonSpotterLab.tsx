@@ -400,6 +400,94 @@ function renderPlateArtwork(diagramType: string, unitId: string) {
     );
   }
 
+  if (ch === 'ANAT-S02-C01') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Pectoral & shoulder girdle osteology/joint plate */}
+        <path d="M120 92 Q215 62 305 102 Q365 128 405 108" fill="none" stroke="#e2e8f0" strokeWidth="14" strokeLinecap="round" />
+        <path d="M250 135 L420 135 L335 315 Z" fill="rgba(45,212,191,0.12)" stroke="#2dd4bf" strokeWidth="2.5" />
+        <circle cx="430" cy="185" r="46" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" strokeWidth="3" />
+        <path d="M402 225 V368 H458 V225" fill="rgba(226,232,240,0.12)" stroke="#cbd5e1" strokeWidth="2.5" />
+        <path d="M250 175 L395 160 L385 210 L220 260 Z" fill="rgba(244,63,94,0.16)" stroke="#fb7185" strokeWidth="2" strokeDasharray="5 4" />
+        <ellipse cx="165" cy="245" rx="68" ry="74" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" strokeWidth="2.5" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S02-C02') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Axillary vessels, brachial plexus cords & nodal chains */}
+        <path d="M85 110 C185 115, 290 145, 495 190" fill="none" stroke="#f43f5e" strokeWidth="14" strokeOpacity="0.55" />
+        <path d="M85 145 C185 152, 290 182, 495 228" fill="none" stroke="#38bdf8" strokeWidth="14" strokeOpacity="0.45" />
+        <path d="M95 85 L220 120 L345 145 L470 155" fill="none" stroke="#facc15" strokeWidth="4" />
+        <path d="M95 165 L220 180 L345 188 L475 210" fill="none" stroke="#facc15" strokeWidth="4" />
+        <path d="M220 120 L345 188 M220 180 L345 145" fill="none" stroke="#fde047" strokeWidth="3" strokeDasharray="5 4" />
+        <rect x="248" y="95" width="76" height="145" rx="12" fill="rgba(45,212,191,0.18)" stroke="#2dd4bf" strokeWidth="2.5" />
+        <circle cx="170" cy="285" r="22" fill="rgba(167,139,250,0.22)" stroke="#a78bfa" strokeWidth="2.5" />
+        <circle cx="290" cy="295" r="22" fill="rgba(167,139,250,0.22)" stroke="#a78bfa" strokeWidth="2.5" />
+        <circle cx="415" cy="285" r="22" fill="rgba(167,139,250,0.22)" stroke="#a78bfa" strokeWidth="2.5" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S02-C03') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Humerus, arm compartments & cubital fossa */}
+        <path d="M262 56 C262 24,338 24,338 56 C338 82,322 95,322 120 V268 C322 292,356 300,356 324 C356 346,244 346,244 324 C244 300,278 292,278 268 V120 C278 95,262 82,262 56 Z" fill="rgba(226,232,240,0.12)" stroke="#e2e8f0" strokeWidth="2.5" />
+        <path d="M265 135 Q300 175 335 215" fill="none" stroke="#facc15" strokeWidth="4" strokeDasharray="6 4" />
+        <path d="M312 85 L312 295 L268 365 M312 295 L350 365" fill="none" stroke="#f43f5e" strokeWidth="4" />
+        <path d="M225 278 L375 278 L300 375 Z" fill="rgba(45,212,191,0.14)" stroke="#2dd4bf" strokeWidth="2.5" />
+        <path d="M230 330 L368 295" fill="none" stroke="#38bdf8" strokeWidth="5" strokeOpacity="0.8" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S02-C04') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Radius, Ulna, Interosseous membrane & forearm vessels */}
+        <path d="M208 82 C192 82,192 110,208 118 L215 292 C202 318,195 344,230 344 C252 344,250 315,242 292 L232 118 C242 108,236 82,208 82 Z" fill="rgba(226,232,240,0.12)" stroke="#e2e8f0" strokeWidth="2.5" />
+        <path d="M372 56 C394 56,396 95,380 112 L378 308 C388 326,386 346,362 346 C346 346,348 324,354 308 L352 112 C340 96,346 56,372 56 Z" fill="rgba(226,232,240,0.12)" stroke="#e2e8f0" strokeWidth="2.5" />
+        <path d="M240 135 L354 155 M240 185 L354 205 M240 235 L354 255 M240 285 L354 305" stroke="#2dd4bf" strokeWidth="2.5" strokeDasharray="5 4" />
+        <path d="M185 110 Q175 215 190 330" fill="none" stroke="#f43f5e" strokeWidth="4" />
+        <path d="M398 110 Q412 215 402 330" fill="none" stroke="#fb7185" strokeWidth="4" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S02-C05') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Carpal tunnel, palmar arches & intrinsic hand */}
+        <rect x="200" y="275" width="200" height="72" rx="18" fill="rgba(226,232,240,0.12)" stroke="#cbd5e1" strokeWidth="2.5" />
+        <path d="M210 268 Q300 242 390 268" fill="none" stroke="#2dd4bf" strokeWidth="8" />
+        <ellipse cx="300" cy="285" rx="28" ry="12" fill="rgba(250,204,21,0.28)" stroke="#facc15" strokeWidth="2.5" />
+        <ellipse cx="205" cy="215" rx="46" ry="56" fill="rgba(244,63,94,0.14)" stroke="#fb7185" strokeWidth="2" />
+        <ellipse cx="395" cy="222" rx="34" ry="50" fill="rgba(167,139,250,0.16)" stroke="#a78bfa" strokeWidth="2" />
+        <path d="M215 195 Q300 135 385 195" fill="none" stroke="#f43f5e" strokeWidth="4" />
+        <path d="M245 140 V54 M282 128 V42 M322 132 V48 M362 146 V68 M185 215 L125 148" fill="none" stroke="#38bdf8" strokeWidth="4" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S02-C06') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Applied upper-limb nerve lesions, fracture zones & surface map */}
+        <path d="M120 90 L220 120 L340 195 L455 280" fill="none" stroke="#e2e8f0" strokeWidth="14" strokeOpacity="0.22" strokeLinecap="round" />
+        <path d="M135 72 L255 135 L350 200 L448 270" fill="none" stroke="#facc15" strokeWidth="3.5" />
+        <path d="M135 110 L235 160 L340 232 L465 292" fill="none" stroke="#38bdf8" strokeWidth="3.5" />
+        <path d="M135 140 L215 200 L330 262 L440 315" fill="none" stroke="#2dd4bf" strokeWidth="3.5" />
+        <circle cx="195" cy="105" r="22" fill="rgba(244,63,94,0.22)" stroke="#f43f5e" strokeWidth="2.5" strokeDasharray="4 3" />
+        <circle cx="290" cy="165" r="22" fill="rgba(245,158,11,0.22)" stroke="#f59e0b" strokeWidth="2.5" strokeDasharray="4 3" />
+        <circle cx="355" cy="212" r="22" fill="rgba(244,63,94,0.22)" stroke="#f43f5e" strokeWidth="2.5" strokeDasharray="4 3" />
+        <circle cx="448" cy="282" r="26" fill="rgba(167,139,250,0.22)" stroke="#a78bfa" strokeWidth="2.5" />
+      </svg>
+    );
+  }
+
   return (
     <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
       {/* Axial CT / Radiological vertebral plate */}
