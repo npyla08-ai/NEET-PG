@@ -582,6 +582,86 @@ function renderPlateArtwork(diagramType: string, unitId: string) {
     );
   }
 
+  if (ch === 'ANAT-S04-C01') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Sternum, Angle of Louis (T4/T5), ribs, intercostal VAN groove & diaphragm apertures */}
+        <rect x="275" y="48" width="50" height="225" rx="10" fill="rgba(226,232,240,0.16)" stroke="#e2e8f0" strokeWidth="2.5" />
+        <line x1="260" y1="112" x2="340" y2="112" stroke="#facc15" strokeWidth="4" />
+        <path d="M120 90 Q200 108 275 112 M480 90 Q400 108 325 112" fill="none" stroke="#cbd5e1" strokeWidth="8" />
+        <path d="M105 165 Q195 182 275 178 M495 165 Q405 182 325 178" fill="none" stroke="#cbd5e1" strokeWidth="8" />
+        <path d="M115 128 H270 M115 138 H270 M115 148 H270" fill="none" stroke="#38bdf8" strokeWidth="2.5" />
+        <path d="M115 138 H270" fill="none" stroke="#f43f5e" strokeWidth="2.5" />
+        <path d="M115 148 H270" fill="none" stroke="#facc15" strokeWidth="2.5" />
+        {/* Diaphragm domes + T8/T10/T12 caval/esophageal/aortic openings */}
+        <path d="M105 320 Q200 250 300 288 Q400 256 495 320" fill="rgba(45,212,191,0.14)" stroke="#2dd4bf" strokeWidth="4" />
+        <circle cx="258" cy="272" r="14" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" strokeWidth="2" />
+        <circle cx="300" cy="302" r="14" fill="rgba(45,212,191,0.28)" stroke="#2dd4bf" strokeWidth="2" />
+        <circle cx="315" cy="342" r="15" fill="rgba(244,63,94,0.28)" stroke="#f43f5e" strokeWidth="2" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S04-C02') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Right (3 lobes) & Left (2 lobes + lingula) lungs, oblique/horizontal fissures, carina & pleural recesses */}
+        <path d="M235 65 C155 72, 105 165, 105 295 Q185 328 245 312 L245 95 Z" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" strokeWidth="2.5" />
+        <path d="M365 65 C445 72, 495 165, 495 295 Q415 328 355 312 L355 95 Z" fill="rgba(45,212,191,0.12)" stroke="#2dd4bf" strokeWidth="2.5" />
+        {/* Right Horizontal (4th rib) + Oblique fissures; Left Oblique fissure */}
+        <path d="M128 195 H245 M108 265 L245 145" fill="none" stroke="#facc15" strokeWidth="3" strokeDasharray="6 4" />
+        <path d="M492 265 L355 145" fill="none" stroke="#facc15" strokeWidth="3" strokeDasharray="6 4" />
+        {/* Trachea + wider vertical Right main bronchus + Costodiaphragmatic recesses */}
+        <path d="M300 42 V135 M300 135 L235 190 M300 135 L372 205" fill="none" stroke="#e2e8f0" strokeWidth="8" strokeLinecap="round" />
+        <path d="M105 295 L105 342 L245 342 M495 295 L495 342 L355 342" fill="none" stroke="#fb7185" strokeWidth="3" strokeDasharray="4 4" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S04-C03') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Sagittal/frontal mediastinum, arch of aorta, SVC, azygos, esophagus & thoracic duct */}
+        <line x1="85" y1="145" x2="515" y2="145" stroke="#facc15" strokeWidth="3" strokeDasharray="6 5" />
+        <path d="M265 205 C265 95, 365 95, 365 185 V355" fill="none" stroke="#f43f5e" strokeWidth="14" strokeOpacity="0.6" />
+        <path d="M205 62 V215" fill="none" stroke="#38bdf8" strokeWidth="14" strokeOpacity="0.55" />
+        <path d="M305 65 V355" fill="none" stroke="#2dd4bf" strokeWidth="10" strokeOpacity="0.55" />
+        <path d="M322 345 V165 L258 95" fill="none" stroke="#a78bfa" strokeWidth="4" />
+        <path d="M218 65 L195 265 M335 65 L312 295" fill="none" stroke="#fde047" strokeWidth="3" strokeDasharray="4 3" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S04-C04') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Heart outline, 4 valves, RCA/LAD/LCX coronary tree & SA/AV conduction nodes */}
+        <path d="M240 120 C175 135, 165 235, 215 295 C265 348, 395 362, 412 315 C425 270, 395 155, 315 125 Z" fill="rgba(244,63,94,0.12)" stroke="#f43f5e" strokeWidth="3" />
+        {/* Transverse & Oblique pericardial sinus zone behind great vessels */}
+        <circle cx="295" cy="148" r="24" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" strokeWidth="2.5" />
+        <circle cx="332" cy="175" r="22" fill="rgba(45,212,191,0.18)" stroke="#2dd4bf" strokeWidth="2.5" />
+        {/* Coronary arterial tree + SA/AV nodes */}
+        <path d="M295 162 C255 180, 225 240, 245 305" fill="none" stroke="#f43f5e" strokeWidth="4.5" />
+        <path d="M312 162 L392 318 M312 162 Q378 195 395 255" fill="none" stroke="#fb7185" strokeWidth="4.5" />
+        <circle cx="235" cy="155" r="10" fill="#facc15" stroke="#fde047" strokeWidth="2" />
+        <circle cx="288" cy="212" r="10" fill="#f59e0b" stroke="#fde047" strokeWidth="2" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S04-C05') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* PA Chest radiograph silhouette (SVC, RA, Aortic knob, PA, LV) + Axial CT window */}
+        <rect x="85" y="45" width="430" height="322" rx="18" fill="rgba(15,23,42,0.75)" stroke="#64748b" strokeWidth="3" />
+        <path d="M245 85 V165 C205 185, 200 265, 232 295 H375 C395 255, 382 185, 338 158 C345 128, 332 98, 305 95" fill="rgba(226,232,240,0.18)" stroke="#e2e8f0" strokeWidth="3" />
+        <circle cx="322" cy="108" r="16" fill="rgba(244,63,94,0.28)" stroke="#f43f5e" strokeWidth="2.5" />
+        <path d="M125 322 Q205 288 265 318 M335 322 Q405 292 475 326" fill="none" stroke="#2dd4bf" strokeWidth="3" />
+        <line x1="200" y1="335" x2="395" y2="335" stroke="#facc15" strokeWidth="2.5" strokeDasharray="5 4" />
+      </svg>
+    );
+  }
+
   return (
     <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
       {/* Axial CT / Radiological vertebral plate */}
