@@ -4,7 +4,7 @@ import { foundationById } from '../features/content/contentLibrary';
 import { FoundationLessonPage } from '../features/content/FoundationLessonPage';
 import { useLanguage, useTranslatedObject } from '../features/i18n/translationContext';
 import { catalog, locationFor, unitsById } from '../lib/catalog';
-import { navigate } from '../lib/routes';
+import { navigate, saveStoredSectionFilter } from '../lib/routes';
 import { getLessonPrototype } from '../features/learning/prototypeLessons';
 import { StudyPane } from '../features/learning/StudyPane';
 import { RevisionPane } from '../features/learning/RevisionPane';
@@ -150,7 +150,17 @@ function PilotLearningPage({ unitId, onBack, authSession, catalog: liveCatalog, 
     return <main className="main-content learning-page" id="main">
       <div className="page-back-bar no-print" style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
         {onBack && <button type="button" className="back-nav-button" onClick={onBack}>← {t('Back')}</button>}
-        <button className="text-button" onClick={()=>navigate('/anatomy')}>{t('Back to Anatomy syllabus')}</button>
+        <button
+          className="text-button"
+          onClick={() => {
+            if (rawLoc.section?.id) {
+              saveStoredSectionFilter('anatomy', { sectionId: rawLoc.section.id, chapterId: 'all', page: 1 });
+            }
+            navigate('/anatomy');
+          }}
+        >
+          {t('Back to Anatomy syllabus')}
+        </button>
       </div>
       <div className="eyebrow">{section?.title.toUpperCase()} · {t('TOPIC STUDY WORKSPACE')}</div>
       <h1>{translatedUnit.title}</h1>

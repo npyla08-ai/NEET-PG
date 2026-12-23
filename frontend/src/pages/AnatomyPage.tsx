@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { chaptersById, sectionsById, unitsById } from '../lib/catalog';
+import { readStoredSectionFilter, saveStoredSectionFilter } from '../lib/routes';
 import type { PublicCatalog, CatalogSource } from '../services/catalogApi';
 import { UnitList } from '../components/UnitList';
 import { CatalogConnection } from '../components/CatalogConnection';
@@ -11,10 +12,13 @@ export function AnatomyPage({ catalog, source, loading, error, retry, unitId, bo
   const { t } = useLanguage();
   const selected = unitId ? unitsById.get(unitId) : undefined;
   const initialSection = selected ? chaptersById.get(selected.chapterId)?.sectionId : undefined;
-  const [sectionId, setSectionId] = useState(initialSection ?? catalog.sections[0]?.id ?? '');
-  const [chapterId, setChapterId] = useState('all');
+  const savedFilter = !initialSection ? readStoredSectionFilter('anatomy') : null;
+  const validSectionIds = useMemo(() => new Set(catalog.sections.map(s => s.id)), [catalog.sections]);
+  const fallbackSection = savedFilter && validSectionIds.has(savedFilter.sectionId) ? savedFilter.sectionId : (catalog.sections[0]?.id ?? '');
+  const [sectionId, setSectionId] = useState(initialSection ?? fallbackSection);
+  const [chapterId, setChapterId] = useState(initialSection ? 'all' : (savedFilter?.chapterId ?? 'all'));
   const [search, setSearch] = useState('');
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(initialSection ? 1 : (savedFilter?.page ?? 1));
   // Opening a topic link after the page mounted must update the syllabus filters too.
   useEffect(() => {
     if (!selected) return;
@@ -25,6 +29,9 @@ export function AnatomyPage({ catalog, source, loading, error, retry, unitId, bo
     setSearch('');
     setPage(1);
   }, [unitId]);
+  useEffect(() => {
+    saveStoredSectionFilter('anatomy', { sectionId, chapterId, page });
+  }, [sectionId, chapterId, page]);
   const chapters = catalog.chapters.filter(ch => ch.sectionId === sectionId);
   const filtered = useMemo(() => catalog.units.filter(unit => {
     const chapter = chaptersById.get(unit.chapterId);

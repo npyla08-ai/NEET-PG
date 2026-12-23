@@ -2,6 +2,7 @@ import drafts from './foundationLessons.json';
 import upperLimbDrafts from './upperLimbLessons.json';
 import lowerLimbDrafts from './lowerLimbLessons.json';
 import thoraxDrafts from './thoraxLessons.json';
+import abdomenDrafts from './abdomenLessons.json';
 import { catalog, locationFor } from '../../lib/catalog';
 import { lessonPrototypes } from '../learning/prototypeLessons';
 import { getLessonDraft, draftMetadata } from '../learning/lessonDrafts';
@@ -95,7 +96,7 @@ export type FoundationLesson = {
 };
 
 export const foundationLessons: FoundationLesson[] = drafts;
-export const authoredLessons: FoundationLesson[] = [...foundationLessons, ...upperLimbDrafts, ...lowerLimbDrafts, ...thoraxDrafts];
+export const authoredLessons: FoundationLesson[] = [...foundationLessons, ...upperLimbDrafts, ...lowerLimbDrafts, ...thoraxDrafts, ...abdomenDrafts];
 export const foundationById = new Map(authoredLessons.map(lesson => [lesson.unitId, lesson]));
 export const curriculumBaseline = { expectedCompetencies: 413, individuallyCheckedIds: ['AN1.1','AN1.2','AN2.1','AN2.2','AN2.3','AN2.4','AN2.5','AN2.6'], year: 2024 };
 export type ContentRecord = {

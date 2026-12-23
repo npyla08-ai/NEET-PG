@@ -662,6 +662,103 @@ function renderPlateArtwork(diagramType: string, unitId: string) {
     );
   }
 
+  if (ch === 'ANAT-S05-C01') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Abdominal wall layers, rectus sheath above/below arcuate line & inguinal canal / Hesselbach triangle */}
+        <rect x="215" y="45" width="75" height="250" rx="8" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" strokeWidth="2.5" />
+        <rect x="310" y="45" width="75" height="250" rx="8" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" strokeWidth="2.5" />
+        <line x1="300" y1="40" x2="300" y2="335" stroke="#e2e8f0" strokeWidth="4" />
+        <path d="M205 205 Q300 185 395 205" fill="none" stroke="#facc15" strokeWidth="4" strokeDasharray="6 4" />
+        <circle cx="300" cy="170" r="14" fill="rgba(45,212,191,0.28)" stroke="#2dd4bf" strokeWidth="2.5" />
+        {/* Inguinal ligament + Inferior epigastric + Hesselbach triangle */}
+        <path d="M125 275 L295 342" fill="none" stroke="#cbd5e1" strokeWidth="6" strokeLinecap="round" />
+        <path d="M240 342 L265 215" fill="none" stroke="#f43f5e" strokeWidth="4" />
+        <polygon points="242,332 292,340 264,252" fill="rgba(244,63,94,0.16)" stroke="#fb7185" strokeWidth="2" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S05-C02') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Peritoneum sagittal/coronal sacs: Greater sac, Lesser sac, Epiploic foramen, Gutters & Retroperitoneum */}
+        <ellipse cx="300" cy="206" rx="195" ry="150" fill="rgba(15,23,42,0.55)" stroke="#64748b" strokeWidth="3" />
+        <path d="M165 115 Q295 75 435 120 Q465 205 425 290 Q300 325 175 290 Z" fill="rgba(45,212,191,0.1)" stroke="#2dd4bf" strokeWidth="2.5" />
+        <ellipse cx="285" cy="155" rx="68" ry="38" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" strokeWidth="2.5" />
+        <circle cx="215" cy="155" r="14" fill="rgba(250,204,21,0.3)" stroke="#facc15" strokeWidth="2.5" />
+        {/* Morison pouch / Paracolic gutters / Pelvic Douglas */}
+        <path d="M150 135 V285 M450 135 V285" fill="none" stroke="#a78bfa" strokeWidth="6" strokeOpacity="0.6" strokeDasharray="6 4" />
+        <path d="M220 315 Q300 348 380 315" fill="none" stroke="#fb7185" strokeWidth="4" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S05-C03') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* GI tract: Stomach -> C-duodenum -> Colon frame + Appendix + Celiac/SMA/IMA vascular arcades */}
+        <path d="M325 68 C255 75, 235 145, 295 162 C335 172, 342 125, 305 112" fill="rgba(244,63,94,0.14)" stroke="#f43f5e" strokeWidth="3.5" />
+        {/* Colon frame + appendix */}
+        <path d="M155 315 V135 Q160 110 300 125 Q440 135 445 165 V310 Q385 335 305 350" fill="none" stroke="#2dd4bf" strokeWidth="14" strokeOpacity="0.45" strokeLinecap="round" />
+        <path d="M155 322 Q132 342 145 362" fill="none" stroke="#facc15" strokeWidth="5" strokeLinecap="round" />
+        {/* Celiac / SMA / IMA trunks down midline */}
+        <circle cx="300" cy="142" r="10" fill="#f43f5e" />
+        <circle cx="300" cy="198" r="10" fill="#fb7185" />
+        <circle cx="300" cy="265" r="10" fill="#f59e0b" />
+        <line x1="300" y1="85" x2="300" y2="335" stroke="#f43f5e" strokeWidth="4" strokeOpacity="0.65" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S05-C04') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Liver Cantlie lobes + Gallbladder/Calot triad + Pancreas + Spleen */}
+        <path d="M105 95 L295 82 L275 188 L112 205 Z" fill="rgba(244,63,94,0.14)" stroke="#f43f5e" strokeWidth="2.5" />
+        <line x1="215" y1="85" x2="215" y2="195" stroke="#facc15" strokeWidth="3" strokeDasharray="5 4" />
+        {/* Biliary tree + Gallbladder */}
+        <ellipse cx="185" cy="212" rx="20" ry="12" fill="rgba(45,212,191,0.28)" stroke="#2dd4bf" strokeWidth="2.5" />
+        <path d="M215 165 L235 235 L268 272 M205 212 L232 212" fill="none" stroke="#2dd4bf" strokeWidth="4" />
+        {/* Pancreas & Spleen on right of viewer */}
+        <path d="M255 245 Q340 220 435 192 L442 225 Q350 255 260 288 Z" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" strokeWidth="2.5" />
+        <ellipse cx="475" cy="175" rx="34" ry="48" fill="rgba(167,139,250,0.2)" stroke="#a78bfa" strokeWidth="2.5" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S05-C05') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Posterior abdominal wall: Right lower / Left higher kidneys, Ureters, Aorta, IVC & Psoas/Lumbar plexus */}
+        <ellipse cx="195" cy="175" rx="36" ry="54" fill="rgba(244,63,94,0.16)" stroke="#f43f5e" strokeWidth="2.5" />
+        <ellipse cx="405" cy="152" rx="36" ry="54" fill="rgba(244,63,94,0.16)" stroke="#f43f5e" strokeWidth="2.5" />
+        <line x1="275" y1="68" x2="275" y2="310" stroke="#38bdf8" strokeWidth="14" strokeOpacity="0.65" />
+        <line x1="315" y1="68" x2="315" y2="295" stroke="#f43f5e" strokeWidth="14" strokeOpacity="0.7" />
+        <path d="M225 185 L220 355 M375 162 L380 355" fill="none" stroke="#facc15" strokeWidth="3.5" />
+        <path d="M315 162 L405 162 M275 168 L195 168" fill="none" stroke="#cbd5e1" strokeWidth="4" />
+        <path d="M405 180 L435 315 M195 180 L165 315" fill="none" stroke="#2dd4bf" strokeWidth="3" strokeDasharray="5 4" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S05-C06') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Portosystemic hubs, McBurney & Nine-region quadrants + Surgical incisions */}
+        <rect x="135" y="65" width="330" height="285" rx="22" fill="rgba(15,23,42,0.55)" stroke="#64748b" strokeWidth="2.5" />
+        <line x1="245" y1="65" x2="245" y2="350" stroke="#475569" strokeWidth="2" strokeDasharray="4 4" />
+        <line x1="355" y1="65" x2="355" y2="350" stroke="#475569" strokeWidth="2" strokeDasharray="4 4" />
+        <line x1="135" y1="160" x2="465" y2="160" stroke="#475569" strokeWidth="2" strokeDasharray="4 4" />
+        <line x1="135" y1="255" x2="465" y2="255" stroke="#475569" strokeWidth="2" strokeDasharray="4 4" />
+        <circle cx="300" cy="105" r="20" fill="rgba(244,63,94,0.22)" stroke="#f43f5e" strokeWidth="2.5" />
+        <circle cx="300" cy="205" r="22" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" strokeWidth="2.5" />
+        <circle cx="205" cy="292" r="20" fill="rgba(250,204,21,0.25)" stroke="#facc15" strokeWidth="2.5" />
+        <circle cx="300" cy="322" r="20" fill="rgba(167,139,250,0.25)" stroke="#a78bfa" strokeWidth="2.5" />
+      </svg>
+    );
+  }
+
   return (
     <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
       {/* Axial CT / Radiological vertebral plate */}

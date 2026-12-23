@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { QuickReview } from '../review/QuickReview';
-import { navigate } from '../../lib/routes';
+import { navigate, saveStoredSectionFilter } from '../../lib/routes';
 import { unitsById, locationFor } from '../../lib/catalog';
 import { readLearningPosition, saveLearningPosition, type LearningMode } from '../learning/learningPosition';
 import type { FoundationLesson } from './contentLibrary';
@@ -161,7 +161,13 @@ export function FoundationLessonPage({ lesson, onBack, authSession, catalog, onC
             ← Back
           </button>
         )}
-        <button className="text-button" onClick={() => navigate('/library')}>
+        <button
+          className="text-button"
+          onClick={() => {
+            if (section?.id) saveStoredSectionFilter('library', { sectionId: section.id });
+            navigate('/library');
+          }}
+        >
           Back to Anatomy Library
         </button>
       </div>

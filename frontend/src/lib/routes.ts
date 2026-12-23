@@ -68,3 +68,44 @@ export function navigate(path: string, resetRoot = false) {
   pendingResetRoot = resetRoot;
   window.location.hash = path;
 }
+
+const ANATOMY_FILTER_KEY = 'pg-notebook:anatomy-filter:v1';
+const LIBRARY_FILTER_KEY = 'pg-notebook:library-filter:v1';
+
+export type StoredSectionFilter = {
+  sectionId: string;
+  chapterId?: string;
+  page?: number;
+};
+
+/**
+ * Reads the last active Anatomy section/chapter filter for Back navigation recovery.
+ */
+export function readStoredSectionFilter(kind: 'anatomy' | 'library'): StoredSectionFilter | null {
+  try {
+    const key = kind === 'anatomy' ? ANATOMY_FILTER_KEY : LIBRARY_FILTER_KEY;
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<StoredSectionFilter>;
+    if (typeof parsed.sectionId !== 'string') return null;
+    return {
+      sectionId: parsed.sectionId,
+      chapterId: typeof parsed.chapterId === 'string' ? parsed.chapterId : 'all',
+      page: typeof parsed.page === 'number' && parsed.page >= 1 ? parsed.page : 1,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Persists the user's active Anatomy section/chapter filter across route transitions.
+ */
+export function saveStoredSectionFilter(kind: 'anatomy' | 'library', filter: StoredSectionFilter): void {
+  try {
+    const key = kind === 'anatomy' ? ANATOMY_FILTER_KEY : LIBRARY_FILTER_KEY;
+    sessionStorage.setItem(key, JSON.stringify(filter));
+  } catch {
+    /* sessionStorage unavailable */
+  }
+}

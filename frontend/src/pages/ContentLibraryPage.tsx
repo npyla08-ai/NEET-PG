@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import audit from '../features/content/contentAudit.json';
 import { catalog as defaultCatalog } from '../lib/catalog';
-import { navigate } from '../lib/routes';
+import { navigate, readStoredSectionFilter, saveStoredSectionFilter } from '../lib/routes';
 import { contentRecords, curriculumBaseline, authoredLessons, downloadCoverage } from '../features/content/contentLibrary';
 import { BackButton } from '../components/BackButton';
 import type { PublicCatalog } from '../services/catalogApi';
@@ -10,10 +10,13 @@ import { getUnitVerification } from '../features/review/medicalValidationStorage
 
 export function ContentLibraryPage({ onBack, catalog = defaultCatalog, authSession }: { onBack?: () => void; catalog?: PublicCatalog; authSession?: AuthSession }) {
  const isFaculty = authSession?.user?.role === 'faculty';
- const [section,setSection]=useState('S01');
+ const [section,setSection]=useState(() => readStoredSectionFilter('library')?.sectionId ?? 'S01');
  const [query,setQuery]=useState('');
  const [status,setStatus]=useState('all');
  const [view,setView]=useState<'lessons'|'revision'|'coverage'>('lessons');
+ useEffect(() => {
+   saveStoredSectionFilter('library', { sectionId: section });
+ }, [section]);
  const visible=contentRecords.filter(r=>(!section||r.sectionId===section)&&(!query||`${r.title} ${r.unitId} ${r.candidateCompetencies.join(' ')}`.toLowerCase().includes(query.toLowerCase()))&&(status==='all'||r.status===status));
  const drafts=contentRecords.filter(r=>r.status==='draft');
  const foundations=authoredLessons.filter(l=>visible.some(r=>r.unitId===l.unitId));

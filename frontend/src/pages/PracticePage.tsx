@@ -373,7 +373,10 @@ export function PracticePage({
   }
 
   return <main className="main-content practice-page" id="main">
-    {unit ? <button className="text-button" onClick={() => navigate(`/${hasLesson ? 'study' : 'anatomy'}/${encodeURIComponent(unit.id)}`)}>{hasLesson ? t('Back to lesson') : t('Back to topic')}</button> : (onBack && <BackButton onBack={onBack} />)}
+    <div className="page-back-bar no-print" style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+      {onBack && <BackButton onBack={onBack} />}
+      {unit && <button className="text-button" onClick={() => navigate(`/${hasLesson ? 'study' : 'anatomy'}/${encodeURIComponent(unit.id)}`)}>{hasLesson ? t('Back to lesson') : t('Back to topic')}</button>}
+    </div>
     <div className="eyebrow">{t('PERSONAL PRACTICE · TOPIC QUESTION BANK & AI')}</div>
     <h1>{mcqs ? t('MCQs') : t('Flashcards')}</h1>
     <p className="lead">{mcqs ? t('Build a focused question set, then save tricky or missed MCQs to practice again later.') : t('Turn a topic into active recall, then keep useful cards in your wishlist.')}</p>
