@@ -844,6 +844,131 @@ function renderPlateArtwork(diagramType: string, unitId: string) {
     );
   }
 
+  if (ch === 'ANAT-S07-C01') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Lateral cranium, Scalp 5-layer dome, Pterion H, Cranial base foramina & Facial Danger Area */}
+        <ellipse cx="325" cy="168" rx="165" ry="108" fill="rgba(226,232,240,0.12)" stroke="#e2e8f0" strokeWidth="3" />
+        <path d="M180 112 Q325 45 470 112" fill="none" stroke="#2dd4bf" strokeWidth="5" strokeDasharray="7 4" />
+        <path d="M225 118 V182 M255 118 V182 M225 150 H255" fill="none" stroke="#facc15" strokeWidth="4" />
+        <polygon points="105,215 142,272 178,215" fill="rgba(244,63,94,0.22)" stroke="#f43f5e" strokeWidth="2.5" />
+        <circle cx="235" cy="318" r="18" fill="rgba(56,189,248,0.24)" stroke="#38bdf8" strokeWidth="2.5" />
+        <circle cx="325" cy="318" r="18" fill="rgba(167,139,250,0.24)" stroke="#a78bfa" strokeWidth="2.5" />
+        <circle cx="415" cy="318" r="18" fill="rgba(250,204,21,0.24)" stroke="#facc15" strokeWidth="2.5" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S07-C02') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Lateral neck triangles divided obliquely by SCM + Carotid sheath + Omohyoid/Digastric + Cervical plexus */}
+        <rect x="130" y="65" width="340" height="285" rx="22" fill="rgba(15,23,42,0.55)" stroke="#94a3b8" strokeWidth="2.5" />
+        <path d="M175 82 L385 335" fill="none" stroke="#2dd4bf" strokeWidth="18" strokeOpacity="0.45" strokeLinecap="round" />
+        <path d="M155 295 L325 225 L435 235" fill="none" stroke="#a78bfa" strokeWidth="6" />
+        <path d="M175 90 L305 142 L435 90" fill="none" stroke="#facc15" strokeWidth="5" />
+        <path d="M312 105 V330" fill="none" stroke="#f43f5e" strokeWidth="7" />
+        <path d="M330 105 V330" fill="none" stroke="#38bdf8" strokeWidth="7" />
+        <ellipse cx="215" cy="225" rx="34" ry="22" fill="rgba(250,204,21,0.2)" stroke="#facc15" strokeWidth="2.5" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S07-C03') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Parotid wedge + Stensen duct + CN VII pes anserinus + TMJ condyle & Infratemporal fossa / V3 / Maxillary artery */}
+        <path d="M135 125 L245 108 L245 275 L155 288 Z" fill="rgba(45,212,191,0.18)" stroke="#2dd4bf" strokeWidth="2.5" />
+        <path d="M245 182 H395" fill="none" stroke="#38bdf8" strokeWidth="6" strokeLinecap="round" />
+        <path d="M185 188 L275 135 M185 192 L285 168 M185 196 L285 212 M185 202 L265 258" fill="none" stroke="#facc15" strokeWidth="3.5" />
+        <ellipse cx="325" cy="112" rx="38" ry="24" fill="rgba(226,232,240,0.18)" stroke="#e2e8f0" strokeWidth="2.5" />
+        <path d="M345 155 L455 185 L435 285 L345 255 Z" fill="rgba(167,139,250,0.16)" stroke="#a78bfa" strokeWidth="2.5" />
+        <path d="M325 255 Q395 225 465 185" fill="none" stroke="#f43f5e" strokeWidth="5" />
+        <path d="M378 135 V325" fill="none" stroke="#fde047" strokeWidth="4" strokeDasharray="5 4" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S07-C04') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Sagittal oral cavity: Palate arch, Tongue, Submandibular Wharton duct, Palatine Tonsil & Pharyngeal Constrictors / Killian */}
+        <path d="M115 152 Q215 125 325 148 L355 192" fill="none" stroke="#f43f5e" strokeWidth="9" strokeLinecap="round" />
+        <path d="M125 252 Q225 192 315 265 L275 305 H145 Z" fill="rgba(244,63,94,0.22)" stroke="#fb7185" strokeWidth="2.5" />
+        <path d="M165 320 L275 308" fill="none" stroke="#38bdf8" strokeWidth="5" />
+        <ellipse cx="332" cy="212" rx="22" ry="26" fill="rgba(250,204,21,0.25)" stroke="#facc15" strokeWidth="2.5" />
+        <path d="M380 88 V348 H465 V88" fill="rgba(45,212,191,0.12)" stroke="#2dd4bf" strokeWidth="2.5" />
+        <line x1="380" y1="175" x2="465" y2="175" stroke="#a78bfa" strokeWidth="3" />
+        <line x1="380" y1="265" x2="465" y2="265" stroke="#a78bfa" strokeWidth="3" />
+        <circle cx="422" cy="292" r="14" fill="rgba(244,63,94,0.3)" stroke="#f43f5e" strokeWidth="2" strokeDasharray="3 3" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S07-C05') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Larynx coronal/sagittal stack: Epiglottis, Hyoid, Thyroid cartilage, Vocal folds/Rima, Cricoid signet & Trachea/Esophagus */}
+        <path d="M275 68 Q300 42 325 68 L312 135 H288 Z" fill="rgba(250,204,21,0.22)" stroke="#facc15" strokeWidth="2.5" />
+        <path d="M205 112 H395" fill="none" stroke="#cbd5e1" strokeWidth="7" strokeLinecap="round" />
+        <rect x="215" y="142" width="170" height="82" rx="14" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" strokeWidth="2.5" />
+        <path d="M245 192 L300 178 L355 192" fill="none" stroke="#f43f5e" strokeWidth="5" />
+        <ellipse cx="300" cy="264" rx="68" ry="22" fill="rgba(45,212,191,0.2)" stroke="#2dd4bf" strokeWidth="3" />
+        <path d="M248 298 V372 M352 298 V372" fill="none" stroke="#cbd5e1" strokeWidth="8" />
+        <path d="M185 128 Q235 155 255 178 M395 345 Q365 288 345 245" fill="none" stroke="#facc15" strokeWidth="3.5" strokeDasharray="5 4" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S07-C06') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Three ENT panels: Nasal septum/sinuses (left), Orbit EOM cone (center), Ear TM/ossicles/cochlea (right) */}
+        <rect x="55" y="88" width="145" height="232" rx="16" fill="rgba(45,212,191,0.12)" stroke="#2dd4bf" strokeWidth="2.5" />
+        <path d="M78 155 Q128 145 155 162 M78 210 Q128 200 160 218 M78 265 Q128 255 162 272" fill="none" stroke="#5eead4" strokeWidth="5" />
+        <polygon points="240,108 365,155 365,255 240,302" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" strokeWidth="2.5" />
+        <circle cx="268" cy="205" r="32" fill="rgba(226,232,240,0.18)" stroke="#e2e8f0" strokeWidth="2.5" />
+        <line x1="295" y1="205" x2="365" y2="205" stroke="#facc15" strokeWidth="4" />
+        <rect x="405" y="92" width="142" height="225" rx="16" fill="rgba(167,139,250,0.14)" stroke="#a78bfa" strokeWidth="2.5" />
+        <ellipse cx="445" cy="205" rx="12" ry="44" fill="rgba(244,63,94,0.22)" stroke="#f43f5e" strokeWidth="2.5" />
+        <path d="M455 190 L488 182 L505 208 M512 205 A22 22 0 1 1 495 235" fill="none" stroke="#facc15" strokeWidth="4" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S07-C07') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Cranial nerves V, VII, IX/X/XI & XII ganglia & foraminal exit map */}
+        <circle cx="195" cy="145" r="28" fill="rgba(250,204,21,0.22)" stroke="#facc15" strokeWidth="3" />
+        <path d="M220 132 L345 95 M222 145 L355 148 M218 162 L335 235" fill="none" stroke="#facc15" strokeWidth="4" />
+        <path d="M205 225 L345 205 M265 215 L295 275" fill="none" stroke="#2dd4bf" strokeWidth="5" />
+        <circle cx="425" cy="185" r="26" fill="rgba(167,139,250,0.24)" stroke="#a78bfa" strokeWidth="3" />
+        <path d="M425 212 V338 M442 202 L515 292 M405 198 L335 292" fill="none" stroke="#a78bfa" strokeWidth="4" />
+        <path d="M295 318 Q365 305 425 268 L175 335" fill="none" stroke="#38bdf8" strokeWidth="5" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S07-C08') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Cervical lymph node levels I-VII overlay (left) + Axial C6/skull-base section (right) */}
+        <rect x="62" y="68" width="225" height="275" rx="22" fill="rgba(15,23,42,0.55)" stroke="#64748b" strokeWidth="2.5" />
+        <circle cx="148" cy="108" r="18" fill="rgba(45,212,191,0.26)" stroke="#2dd4bf" strokeWidth="2.5" />
+        <circle cx="205" cy="158" r="20" fill="rgba(56,189,248,0.26)" stroke="#38bdf8" strokeWidth="2.5" />
+        <circle cx="205" cy="222" r="20" fill="rgba(56,189,248,0.26)" stroke="#38bdf8" strokeWidth="2.5" />
+        <circle cx="205" cy="288" r="20" fill="rgba(250,204,21,0.26)" stroke="#facc15" strokeWidth="2.5" />
+        <circle cx="115" cy="235" r="22" fill="rgba(167,139,250,0.26)" stroke="#a78bfa" strokeWidth="2.5" />
+        <circle cx="435" cy="206" r="115" fill="rgba(15,23,42,0.7)" stroke="#94a3b8" strokeWidth="3" />
+        <circle cx="435" cy="165" r="28" fill="rgba(45,212,191,0.22)" stroke="#2dd4bf" strokeWidth="2.5" />
+        <circle cx="435" cy="268" r="24" fill="rgba(226,232,240,0.75)" stroke="#38bdf8" strokeWidth="2.5" />
+        <circle cx="378" cy="206" r="16" fill="rgba(244,63,94,0.3)" stroke="#f43f5e" strokeWidth="2" />
+        <circle cx="492" cy="206" r="16" fill="rgba(244,63,94,0.3)" stroke="#f43f5e" strokeWidth="2" />
+      </svg>
+    );
+  }
+
   return (
     <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
       {/* Axial CT / Radiological vertebral plate */}
