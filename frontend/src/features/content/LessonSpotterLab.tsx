@@ -969,6 +969,138 @@ function renderPlateArtwork(diagramType: string, unitId: string) {
     );
   }
 
+  if (ch === 'ANAT-S08-C01') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Neural tube cross-section (Alar dorsal, Sulcus limitans, Basal ventral) + Meningeal / CSF layers */}
+        <ellipse cx="205" cy="206" rx="95" ry="122" fill="rgba(15,23,42,0.55)" stroke="#94a3b8" strokeWidth="3" />
+        <path d="M125 145 Q205 182 285 145" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" strokeWidth="3" />
+        <line x1="115" y1="206" x2="295" y2="206" stroke="#facc15" strokeWidth="3" strokeDasharray="5 4" />
+        <path d="M125 268 Q205 228 285 268" fill="rgba(244,63,94,0.22)" stroke="#f43f5e" strokeWidth="3" />
+        <rect x="355" y="75" width="175" height="262" rx="18" fill="rgba(45,212,191,0.1)" stroke="#2dd4bf" strokeWidth="2.5" />
+        <line x1="355" y1="145" x2="530" y2="145" stroke="#a78bfa" strokeWidth="3" />
+        <line x1="355" y1="215" x2="530" y2="215" stroke="#38bdf8" strokeWidth="3" strokeDasharray="6 4" />
+        <line x1="355" y1="282" x2="530" y2="282" stroke="#f43f5e" strokeWidth="3" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S08-C02') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Spinal cord transverse butterfly H-gray matter + Dorsal columns + Lateral CST/STT + ASA/PSA */}
+        <ellipse cx="300" cy="206" rx="185" ry="138" fill="rgba(15,23,42,0.65)" stroke="#cbd5e1" strokeWidth="3" />
+        <path d="M225 110 Q255 185 215 288 L265 292 Q285 218 300 206 Q315 218 335 292 L385 288 Q345 185 375 110 L335 106 Q315 178 300 185 Q285 178 265 106 Z" fill="rgba(167,139,250,0.28)" stroke="#a78bfa" strokeWidth="2.5" />
+        <circle cx="300" cy="115" r="24" fill="rgba(56,189,248,0.25)" stroke="#38bdf8" strokeWidth="2.5" />
+        <ellipse cx="185" cy="205" rx="28" ry="42" fill="rgba(45,212,191,0.22)" stroke="#2dd4bf" strokeWidth="2.5" />
+        <circle cx="300" cy="342" r="16" fill="rgba(244,63,94,0.35)" stroke="#f43f5e" strokeWidth="2.5" />
+        <circle cx="242" cy="76" r="12" fill="rgba(244,63,94,0.3)" stroke="#f43f5e" strokeWidth="2" />
+        <circle cx="358" cy="76" r="12" fill="rgba(244,63,94,0.3)" stroke="#f43f5e" strokeWidth="2" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S08-C03') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Brainstem 3 levels: Midbrain (top-left), Pons (center), Medulla (bottom-right) */}
+        <ellipse cx="165" cy="135" rx="88" ry="68" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" strokeWidth="2.5" />
+        <path d="M105 162 Q165 135 225 162" fill="none" stroke="#facc15" strokeWidth="6" />
+        <circle cx="165" cy="108" r="10" fill="#a78bfa" />
+        <ellipse cx="315" cy="206" rx="95" ry="72" fill="rgba(45,212,191,0.14)" stroke="#2dd4bf" strokeWidth="2.5" />
+        <line x1="230" y1="215" x2="400" y2="215" stroke="#94a3b8" strokeWidth="2" strokeDasharray="5 4" />
+        <ellipse cx="445" cy="285" rx="84" ry="64" fill="rgba(244,63,94,0.14)" stroke="#f43f5e" strokeWidth="2.5" />
+        <circle cx="425" cy="318" r="16" fill="rgba(250,204,21,0.28)" stroke="#facc15" strokeWidth="2" />
+        <circle cx="465" cy="318" r="16" fill="rgba(250,204,21,0.28)" stroke="#facc15" strokeWidth="2" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S08-C04') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Cerebellar vermis + hemispheres + 4 deep nuclei (Dentate) + 3 peduncles */}
+        <ellipse cx="315" cy="206" rx="185" ry="135" fill="rgba(45,212,191,0.14)" stroke="#2dd4bf" strokeWidth="3" />
+        <rect x="275" y="75" width="80" height="262" rx="34" fill="rgba(56,189,248,0.2)" stroke="#38bdf8" strokeWidth="2.5" />
+        <path d="M185 175 C165 205, 185 245, 225 235" fill="none" stroke="#facc15" strokeWidth="5" />
+        <path d="M445 175 C465 205, 445 245, 405 235" fill="none" stroke="#facc15" strokeWidth="5" />
+        <ellipse cx="315" cy="145" rx="58" ry="18" fill="none" stroke="#f43f5e" strokeWidth="3" strokeDasharray="5 4" />
+        <path d="M155 125 L235 165 M145 206 H235 M155 288 L235 248" fill="none" stroke="#a78bfa" strokeWidth="5" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S08-C05') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Diencephalon & Basal Ganglia: paired Thalami, Hypothalamus, Caudate, Putamen/GP & Internal Capsule */}
+        <ellipse cx="248" cy="192" rx="44" ry="54" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" strokeWidth="2.5" />
+        <ellipse cx="352" cy="192" rx="44" ry="54" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" strokeWidth="2.5" />
+        <path d="M262 262 H338 L315 332 H285 Z" fill="rgba(244,63,94,0.22)" stroke="#f43f5e" strokeWidth="2.5" />
+        <circle cx="195" cy="118" r="24" fill="rgba(250,204,21,0.24)" stroke="#facc15" strokeWidth="2.5" />
+        <polygon points="105,205 168,155 168,255" fill="rgba(167,139,250,0.24)" stroke="#a78bfa" strokeWidth="2.5" />
+        <path d="M175 112 L202 192 L175 278" fill="none" stroke="#2dd4bf" strokeWidth="7" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S08-C06') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Cerebral Hemisphere functional lobes (Broca/Wernicke/M1/S1/V1) + Internal Capsule & Limbic ring */}
+        <path d="M105 225 C105 85, 445 62, 488 188 C505 268, 425 322, 335 288 C265 265, 225 318, 155 292 Z" fill="rgba(56,189,248,0.12)" stroke="#cbd5e1" strokeWidth="3" />
+        <line x1="278" y1="88" x2="255" y2="218" stroke="#f43f5e" strokeWidth="4" />
+        <path d="M185 235 L365 198" fill="none" stroke="#2dd4bf" strokeWidth="4" />
+        <circle cx="205" cy="185" r="20" fill="rgba(250,204,21,0.28)" stroke="#facc15" strokeWidth="2.5" />
+        <circle cx="375" cy="205" r="20" fill="rgba(167,139,250,0.28)" stroke="#a78bfa" strokeWidth="2.5" />
+        <path d="M235 162 C295 135, 365 148, 395 215 C365 258, 285 262, 245 235" fill="none" stroke="#fb7185" strokeWidth="4" strokeDasharray="5 4" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S08-C07') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Ventricular CSF system (left) + Circle of Willis polygon (right) + Superior Sagittal Sinus */}
+        <path d="M95 148 C145 92, 235 95, 242 155 C245 205, 195 215, 195 245 L195 318" fill="none" stroke="#38bdf8" strokeWidth="9" strokeLinecap="round" />
+        <circle cx="195" cy="222" r="22" fill="rgba(56,189,248,0.24)" stroke="#38bdf8" strokeWidth="2.5" />
+        <polygon points="435,98 492,155 475,248 395,248 378,155" fill="rgba(244,63,94,0.16)" stroke="#f43f5e" strokeWidth="4" />
+        <line x1="435" y1="248" x2="435" y2="338" stroke="#f43f5e" strokeWidth="6" />
+        <path d="M378 155 L312 135 M492 155 L555 135" fill="none" stroke="#f43f5e" strokeWidth="4" />
+        <path d="M125 65 Q300 32 475 65" fill="none" stroke="#2dd4bf" strokeWidth="6" strokeDasharray="7 4" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S08-C08') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Visual Pathway (Eyes -> Optic Chiasm -> Tract -> LGB -> Radiations/Meyer's Loop -> Calcarine Cortex) */}
+        <circle cx="115" cy="128" r="28" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" strokeWidth="2.5" />
+        <circle cx="115" cy="284" r="28" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" strokeWidth="2.5" />
+        <path d="M142 135 L235 206 L142 278 M235 206 H335" fill="none" stroke="#facc15" strokeWidth="5" />
+        <circle cx="342" cy="206" r="18" fill="rgba(167,139,250,0.3)" stroke="#a78bfa" strokeWidth="2.5" />
+        <path d="M358 195 Q425 115 495 178 M358 218 Q425 308 495 235" fill="none" stroke="#2dd4bf" strokeWidth="5" />
+        <ellipse cx="505" cy="206" rx="22" ry="48" fill="rgba(244,63,94,0.22)" stroke="#f43f5e" strokeWidth="2.5" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S08-C09') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Herniation & Axial CT: Falx midline (Subfalcine), Uncal transtentorial, Tonsillar foramen magnum & Stroke/EDH */}
+        <ellipse cx="300" cy="206" rx="195" ry="152" fill="rgba(15,23,42,0.72)" stroke="#cbd5e1" strokeWidth="3.5" />
+        <line x1="300" y1="54" x2="300" y2="358" stroke="#64748b" strokeWidth="3" strokeDasharray="6 4" />
+        <path d="M145 105 Q205 145 165 235 Q125 185 145 105 Z" fill="rgba(244,63,94,0.35)" stroke="#f43f5e" strokeWidth="2.5" />
+        <circle cx="292" cy="128" r="18" fill="rgba(250,204,21,0.28)" stroke="#facc15" strokeWidth="2.5" />
+        <circle cx="268" cy="222" r="20" fill="rgba(167,139,250,0.28)" stroke="#a78bfa" strokeWidth="2.5" />
+        <circle cx="300" cy="318" r="20" fill="rgba(45,212,191,0.28)" stroke="#2dd4bf" strokeWidth="2.5" />
+        <ellipse cx="378" cy="195" rx="34" ry="52" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" strokeWidth="2.5" />
+      </svg>
+    );
+  }
+
   return (
     <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
       {/* Axial CT / Radiological vertebral plate */}
