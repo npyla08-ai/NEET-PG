@@ -759,6 +759,91 @@ function renderPlateArtwork(diagramType: string, unitId: string) {
     );
   }
 
+  if (ch === 'ANAT-S06-C01') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Pelvis ring, conjugate diameters, SI/sacrospinous ligaments & levator ani funnel */}
+        <path d="M125 95 C140 50, 240 65, 300 98 C360 65, 460 50, 475 95 C495 165, 455 245, 395 292 L345 322 H255 L205 292 C145 245, 105 165, 125 95 Z" fill="rgba(226,232,240,0.12)" stroke="#e2e8f0" strokeWidth="2.5" />
+        <ellipse cx="300" cy="188" rx="108" ry="72" fill="rgba(56,189,248,0.1)" stroke="#38bdf8" strokeWidth="2.5" strokeDasharray="6 4" />
+        {/* Levator ani pelvic diaphragm funnel + sacrospinous/sacrotuberous ties */}
+        <path d="M170 210 L265 320 M430 210 L335 320" fill="none" stroke="#2dd4bf" strokeWidth="8" strokeOpacity="0.6" strokeLinecap="round" />
+        <path d="M300 116 L300 322" fill="none" stroke="#f43f5e" strokeWidth="3" strokeDasharray="5 4" />
+        <circle cx="202" cy="235" r="14" fill="rgba(250,204,21,0.28)" stroke="#facc15" strokeWidth="2" />
+        <circle cx="398" cy="235" r="14" fill="rgba(250,204,21,0.28)" stroke="#facc15" strokeWidth="2" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S06-C02') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Internal iliac anterior/posterior divisions, Batson venous plexus & S1-S4 sacral plexus */}
+        <path d="M260 65 L300 120 L215 245 M300 120 L385 245" fill="none" stroke="#f43f5e" strokeWidth="8" strokeLinecap="round" />
+        <path d="M215 175 L155 245 M215 210 L175 315 M385 185 L445 255" fill="none" stroke="#fb7185" strokeWidth="4.5" />
+        <ellipse cx="300" cy="240" rx="68" ry="52" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" strokeWidth="2.5" strokeDasharray="5 4" />
+        <path d="M345 95 Q385 165 395 295 M360 135 Q410 195 435 280 M355 185 Q400 225 415 315" fill="none" stroke="#facc15" strokeWidth="4" />
+        <circle cx="245" cy="195" r="18" fill="rgba(167,139,250,0.25)" stroke="#a78bfa" strokeWidth="2.5" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S06-C03') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Sagittal bladder, trigone/ureter, prostate/urethra segments & rectum/anal sphincters */}
+        <path d="M165 190 Q245 145 285 235 Q255 295 165 270 Z" fill="rgba(45,212,191,0.16)" stroke="#2dd4bf" strokeWidth="2.5" />
+        <path d="M180 75 L235 225 M235 235 L235 355" fill="none" stroke="#facc15" strokeWidth="5" />
+        <path d="M345 75 Q375 180 355 265 V355" fill="none" stroke="#f43f5e" strokeWidth="14" strokeOpacity="0.45" strokeLinecap="round" />
+        <ellipse cx="355" cy="308" rx="48" ry="16" fill="rgba(167,139,250,0.22)" stroke="#a78bfa" strokeWidth="2.5" />
+        <line x1="305" y1="322" x2="405" y2="322" stroke="#38bdf8" strokeWidth="3" strokeDasharray="4 3" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S06-C04') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Male pelvic organs: Bladder -> Prostate (McNeal zones) -> Seminal vesicle -> Vas deferens -> Testis & Penile compartments */}
+        <path d="M195 115 Q295 95 315 175 Q275 215 195 195 Z" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" strokeWidth="2.5" />
+        <ellipse cx="265" cy="212" rx="42" ry="28" fill="rgba(45,212,191,0.18)" stroke="#2dd4bf" strokeWidth="2.5" />
+        <path d="M312 165 Q375 135 365 188 Z" fill="rgba(250,204,21,0.18)" stroke="#facc15" strokeWidth="2" />
+        <path d="M265 195 V315 L145 345" fill="none" stroke="#f43f5e" strokeWidth="5" strokeLinecap="round" />
+        <ellipse cx="285" cy="325" rx="34" ry="44" fill="rgba(167,139,250,0.16)" stroke="#a78bfa" strokeWidth="2.5" />
+        <path d="M300 285 Q385 185 335 125" fill="none" stroke="#facc15" strokeWidth="3" strokeDasharray="5 4" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S06-C05') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Coronal uterus, tubes, ovaries, cardinal/uterosacral ligaments, uterine artery crossing ureter */}
+        <path d="M245 125 Q300 95 355 125 L335 235 H265 Z" fill="rgba(244,63,94,0.16)" stroke="#f43f5e" strokeWidth="2.5" />
+        <path d="M250 135 Q165 110 135 168 M350 135 Q435 110 465 168" fill="none" stroke="#2dd4bf" strokeWidth="6" strokeLinecap="round" />
+        <ellipse cx="165" cy="185" rx="28" ry="18" fill="rgba(250,204,21,0.22)" stroke="#facc15" strokeWidth="2.5" />
+        <ellipse cx="435" cy="185" rx="28" ry="18" fill="rgba(250,204,21,0.22)" stroke="#facc15" strokeWidth="2.5" />
+        <path d="M265 235 V348 H335 V235" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" strokeWidth="2.5" />
+        {/* Uterine artery over Ureter ('Water under bridge') + Pouch of Douglas */}
+        <path d="M185 255 L265 235 M415 255 L335 235" fill="none" stroke="#f43f5e" strokeWidth="4" />
+        <path d="M215 175 L215 315 M385 175 L385 315" fill="none" stroke="#fde047" strokeWidth="3.5" strokeDasharray="5 4" />
+      </svg>
+    );
+  }
+
+  if (ch === 'ANAT-S06-C06') {
+    return (
+      <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
+        {/* Perineal diamond: UG triangle (anterior) + Anal triangle (posterior), Ischioanal fossae & Alcock canals */}
+        <polygon points="300,52 465,198 300,355 135,198" fill="rgba(15,23,42,0.55)" stroke="#cbd5e1" strokeWidth="3" />
+        <line x1="135" y1="198" x2="465" y2="198" stroke="#facc15" strokeWidth="4" />
+        <circle cx="300" cy="198" r="16" fill="rgba(45,212,191,0.3)" stroke="#2dd4bf" strokeWidth="2.5" />
+        <ellipse cx="220" cy="260" rx="44" ry="34" fill="rgba(167,139,250,0.18)" stroke="#a78bfa" strokeWidth="2.5" />
+        <ellipse cx="380" cy="260" rx="44" ry="34" fill="rgba(167,139,250,0.18)" stroke="#a78bfa" strokeWidth="2.5" />
+        <path d="M135 198 L215 125 M465 198 L385 125" fill="none" stroke="#f43f5e" strokeWidth="4" />
+      </svg>
+    );
+  }
+
   return (
     <svg viewBox="0 0 600 412" style={{ width: '100%', height: '100%', display: 'block' }} aria-hidden="true">
       {/* Axial CT / Radiological vertebral plate */}
